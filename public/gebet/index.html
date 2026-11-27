@@ -126,6 +126,11 @@ input:disabled{background:var(--paper);color:var(--muted)}
 .thanks p{margin:0;color:#3D3A36;max-width:480px}
 .thanks .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 
+.privacy{display:flex;gap:14px;align-items:flex-start;background:var(--paper);border-left:2px solid var(--ember);padding:16px 18px;font-size:14px;line-height:1.6;color:#3D3A36;margin:0}
+.privacy svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--ink)}
+.privacy b{color:var(--ink);font-weight:500}
+select{width:100%;font:16px/1.4 var(--text);color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:0;padding:14px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+select:focus{border-color:var(--ink)}
 /* Versprechen */
 .promise{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);margin-top:8px}
 .promise div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:30px 26px;display:grid;gap:10px;align-content:start}
@@ -177,11 +182,10 @@ input:disabled{background:var(--paper);color:var(--muted)}
 
     <div class="form-card" id="box">
       <div id="form-view">
-        <form name="gebetsanliegen" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="pform" novalidate>
-          <input type="hidden" name="form-name" value="gebetsanliegen">
-          <input type="hidden" name="themen" id="h-themen" value="">
-          <input type="hidden" name="anzahl_themen" id="h-anzahl" value="">
-          <p class="hp"><label>Nicht ausfüllen <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <form id="pform" novalidate>
+          <p class="hp"><label>Nicht ausfüllen <input name="website" tabindex="-1" autocomplete="off"></label></p>
+
+          <p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span><b>Streng vertraulich.</b> Was du hier teilst, sieht nur ein kleines Gebetsteam von POWERHOUSE. Wir geben nichts weiter, zeigen nichts öffentlich und nennen beim Gebetsabend nur Themen, nie Namen. Du kannst ganz anonym bleiben.</span></p>
 
           <fieldset class="step">
             <legend><span class="n">01</span> Aktuell kämpfe ich mit …</legend>
@@ -235,6 +239,19 @@ input:disabled{background:var(--paper);color:var(--muted)}
             <label class="check" id="contact-wrap" hidden><input type="checkbox" name="kontakt_erwuenscht" value="ja" id="f-contact" disabled> Bitte meldet euch bei mir, ich möchte, dass jemand mit mir betet.</label>
           </fieldset>
 
+          <fieldset class="step">
+            <legend><span class="n">04</span> Für unsere Statistik <small style="text-transform:none;letter-spacing:0;font-family:var(--text);color:var(--muted)">(freiwillig, bleibt anonym)</small></legend>
+            <div class="two">
+              <label class="f" for="f-gender">Du bist
+                <select id="f-gender"><option>keine Angabe</option><option>Frau</option><option>Mann</option></select>
+              </label>
+              <label class="f" for="f-age">Altersgruppe
+                <select id="f-age"><option>keine Angabe</option><option>unter 16</option><option>16–20</option><option>21–25</option><option>26–30</option><option>31–40</option><option>über 40</option></select>
+              </label>
+            </div>
+            <p class="hint">So sehen wir, wen wir erreichen, und können besser für Mainz &amp; Wiesbaden beten.</p>
+          </fieldset>
+
           <div class="step">
             <label class="check"><input type="checkbox" name="mitbeten" value="ja"> Ich möchte auch für andere mitbeten und einer Gebetsgruppe beitreten.</label>
           </div>
@@ -242,7 +259,7 @@ input:disabled{background:var(--paper);color:var(--muted)}
           <div class="step">
             <button class="btn" type="submit" id="f-submit">Gebetsanliegen senden</button>
             <p class="msg" id="f-msg" role="status" aria-live="polite"></p>
-            <p class="note">Dein Anliegen wird nirgends öffentlich angezeigt. Nur das POWERHOUSE-Gebetsteam liest es. Beim Gebetsabend nennen wir nur Themen, nie Namen.</p>
+            <p class="note">Mit dem Absenden vertraust du uns dein Anliegen an. Wir gehen sorgsam damit um und löschen es auf Wunsch jederzeit, schreib uns dafür einfach auf Instagram.</p>
           </div>
         </form>
       </div>
@@ -269,7 +286,7 @@ input:disabled{background:var(--paper);color:var(--muted)}
     <div class="promise">
       <div><span class="no">I</span><h3>Beim Gebetsabend</h3><p>Wir sammeln alle Gebetspunkte und bringen sie beim Gebetsabend gemeinsam vor Gott. Die Themen schreiben wir an die Tafel, ohne Namen.</p></div>
       <div><span class="no">II</span><h3>In unserer Gebetsgruppe</h3><p>Wir versuchen, jeden Punkt beim Abend aufzugreifen. Wenn die Zeit nicht reicht, beten wir in unserer Gebetsgruppe weiter für jedes Anliegen.</p></div>
-      <div><span class="no">III</span><h3>Für dich da</h3><p>Wenn du deine Nummer dagelassen hast und es dir wünschst, meldet sich jemand aus dem Team und betet mit dir.</p></div>
+      <div><span class="no">III</span><h3>Vertraulich</h3><p>Nur unser Gebetsteam sieht deine Angaben. Wenn du deine Nummer dagelassen hast und es dir wünschst, meldet sich jemand und betet mit dir.</p></div>
     </div>
   </div>
 </section>
@@ -333,12 +350,14 @@ form.addEventListener("submit", async (e) => {
   const eigen = $("f-eigen").value.trim(), text = $("f-text").value.trim();
   if (!chosen.length && !eigen && !text) { msg.className = "msg err"; msg.textContent = "Wähle mindestens einen Punkt aus oder schreib dein Anliegen auf."; return; }
   if ($("f-contact").checked && !$("f-tel").value.trim()) { msg.className = "msg err"; msg.textContent = "Damit wir uns melden können, trag bitte deine Telefonnummer ein."; $("f-tel").focus(); return; }
-  $("h-themen").value = chosen.join("; ");
-  $("h-anzahl").value = String(chosen.length);
+  const anonymous = form.querySelector('input[name=absender]:checked').value === "anonym";
+  const body = { topics: chosen, own: eigen, text, anonymous,
+    name: anonymous ? "" : $("f-name").value.trim(), phone: anonymous ? "" : $("f-tel").value.trim(),
+    contact: !anonymous && $("f-contact").checked, pray: form.mitbeten.checked,
+    gender: $("f-gender").value, age: $("f-age").value, website: form.website.value };
   const btn = $("f-submit"); btn.disabled = true; btn.textContent = "Wird gesendet …";
   try {
-    const res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams(new FormData(form)).toString() });
+    const res = await fetch("/api/prayer", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     if (!res.ok) throw new Error(res.status);
     $("form-view").hidden = true; $("done-view").hidden = false;
     $("box").scrollIntoView({ behavior: "smooth", block: "center" });

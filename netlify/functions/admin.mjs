@@ -1,0 +1,97 @@
+// POST /api/admin – alles für die Admin-Seite (nur mit gültigem Login)
+import {
+  json, readBody, clean, oneOf, MODES, store, listKeys, getMany, rid,
+  loadEvents, saveEvents, takenSeats, isPast, checkPassword, makeToken, checkToken,
+} from "../lib/core.mjs";
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const slug = (s) => clean(s, 60).toLowerCase()
+  .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+  .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "event";
+const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v);
+const isTime = (v) => /^\d{2}:\d{2}$/.test(v);
+
+export default async (req) => {
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  let b; try { b = await readBody(req); } catch { return json({ error: "bad_request" }, 400); }
+
+  if (b.action === "login") {
+    if (!checkPassword(b.password)) { await sleep(900); return json({ error: "falsches_passwort" }, 401); }
+    return json({ token: makeToken() });
+  }
+  if (!checkToken(b.token)) return json({ error: "login" }, 401);
+
+  switch (b.action) {
+    case "data": {
+      const events = await loadEvents();
+      const withSeats = await Promise.all(events.map(async (e) => ({ ...e, taken: await takenSeats(e.id), past: isPast(e) })));
+      const pst = await store("prayers");
+      const prayers = await getMany(pst, await listKeys(pst, "p/"));
+      const rst = await store("registrations");
+      const registrations = await getMany(rst, await listKeys(rst, "reg/"));
+      return json({ events: withSeats, prayers, registrations });
+    }
+
+    case "saveEvent": {
+      const e = b.event || {};
+      if (!clean(e.title) || !isDate(e.date) || !isTime(e.time)) return json({ error: "pflichtfelder" }, 400);
+      const list = await loadEvents();
+      const old = list.find((x) => x.id === e.id);
+      const cap = parseInt(e.capacity, 10);
+      const ev = {
+        ...(old || {}),
+        id: old ? old.id : `${slug(e.title)}-${e.date}-${rid(2)}`,
+        title: clean(e.title, 80), subtitle: clean(e.subtitle, 120),
+        date: e.date, time: e.time, endTime: isTime(e.endTime) ? e.endTime : "",
+        place: clean(e.place, 100), address: clean(e.address, 160),
+        description: clean(e.description, 1500), verse: clean(e.verse, 400), verseRef: clean(e.verseRef, 60),
+        mode: oneOf(e.mode, MODES, "frei"),
+        capacity: Number.isFinite(cap) && cap > 0 ? cap : null,
+        published: e.published !== false,
+        image: old?.image || "",
+        createdAt: old?.createdAt || new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      if (e.removeImage) ev.image = "";
+      if (typeof b.imageData === "string" && b.imageData.startsWith("data:image/")) {
+        const m = b.imageData.match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
+        if (!m) return json({ error: "bildformat" }, 400);
+        const bytes = Buffer.from(m[2], "base64");
+        if (bytes.length > 4_000_000) return json({ error: "bild_zu_gross" }, 400);
+        const imgId = `img-${Date.now()}-${rid(3)}`;
+        const ist = await store("images");
+        await ist.set(imgId, bytes, { metadata: { type: m[1] } });
+        ev.image = `/api/image/${imgId}`;
+      }
+      const next = old ? list.map((x) => (x.id === ev.id ? ev : x)) : [...list, ev];
+      await saveEvents(next);
+      return json({ ok: true, event: ev });
+    }
+
+    case "deleteEvent": {
+      const list = await loadEvents();
+      await saveEvents(list.filter((x) => x.id !== b.id));
+      if (b.withRegistrations) {
+        const rst = await store("registrations");
+        for (const k of await listKeys(rst, `reg/${b.id}/`)) await rst.delete(k);
+      }
+      return json({ ok: true });
+    }
+
+    case "deletePrayer": {
+      if (!String(b.key).startsWith("p/")) return json({ error: "key" }, 400);
+      await (await store("prayers")).delete(b.key);
+      return json({ ok: true });
+    }
+
+    case "deleteRegistration": {
+      if (!String(b.key).startsWith("reg/")) return json({ error: "key" }, 400);
+      await (await store("registrations")).delete(b.key);
+      return json({ ok: true });
+    }
+
+    default:
+      return json({ error: "action" }, 400);
+  }
+};
+export const config = { path: "/api/admin" };

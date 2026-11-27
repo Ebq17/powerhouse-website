@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · POWERHOUSE</title>
+<link rel="icon" href="/images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@400;500&display=swap">
+<style>
+:root{--black:#0B0B0B;--ink:#161616;--white:#fff;--paper:#F2F1EF;--line:#DCDAD6;--muted:#6E6B66;--ember:#C8102E;--ok:#1F7A4D;
+--display:"Jost","Futura","Helvetica Neue",Arial,sans-serif;--text:"Inter","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--text);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:300;text-transform:uppercase;letter-spacing:.16em;margin:0}
+h1{font-size:clamp(20px,3vw,28px)}
+h2{font-size:17px}
+h3{font-size:14px;letter-spacing:.14em}
+.eyebrow{font:400 11px/1.3 var(--display);text-transform:uppercase;letter-spacing:.2em;color:var(--muted);margin:0}
+.muted{color:var(--muted);margin:0}
+
+/* Kopf */
+header{background:var(--black);color:#fff;position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top,0px)}
+header .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.mark{font:400 14px/1 var(--display);letter-spacing:.3em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.mark small{color:var(--ember);letter-spacing:.2em;margin-left:8px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{background:none;border:0;color:rgba(255,255,255,.65);font:400 12px/1 var(--display);text-transform:uppercase;letter-spacing:.16em;padding:22px 12px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
+.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--ember)}
+.tabs button:hover{color:#fff}
+.out{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;padding:9px 12px;font:400 11px/1 var(--display);text-transform:uppercase;letter-spacing:.16em;cursor:pointer;white-space:nowrap}
+
+main{padding:28px 0 80px}
+.page{display:grid;gap:20px}
+.card{background:#fff;border:1px solid var(--line);padding:24px;display:grid;gap:16px;min-width:0;align-content:start}
+.card-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));background:#fff;border:1px solid var(--line)}
+.kpi{padding:20px 22px;display:grid;gap:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.kpi span{font:400 11px/1.3 var(--display);text-transform:uppercase;letter-spacing:.18em;color:var(--muted)}
+.kpi b{font:300 34px/1 var(--display);font-variant-numeric:tabular-nums}
+.kpi small{color:var(--muted);font-size:12px}
+.kpi.hot b{color:var(--ember)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;font:400 11px/1 var(--display);text-transform:uppercase;letter-spacing:.18em;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:transparent;color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+.btn.red{background:transparent;color:var(--ember);border-color:var(--ember)}
+.btn.red:hover{background:var(--ember);color:#fff}
+.btn.sm{padding:9px 12px;font-size:10.5px}
+.btn[disabled]{opacity:.5;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+
+/* Balken */
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) 1fr 74px;gap:12px;align-items:center;font-size:14px}
+.bar .l{overflow-wrap:anywhere}
+.bar .t{height:12px;background:var(--paper);position:relative}
+.bar .t i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.bar.top .t i{background:var(--ember)}
+.bar .v{font:400 13px/1 var(--display);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{color:var(--muted);font-size:14px;margin:0}
+
+/* Listen */
+.list{display:grid;border-top:1px solid var(--line)}
+.item{padding:14px 0;border-bottom:1px solid var(--line);display:grid;gap:7px}
+.item-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.meta{font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{font-size:12px;border:1px solid var(--line);padding:3px 8px;background:#fff}
+.tags span.own{border-color:var(--ember);color:var(--ember)}
+.txt{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:12px;text-decoration:underline;padding:4px;flex:none}
+.x:hover{color:var(--ember)}
+.private{border-color:#EBC9CE;background:#FFFAFA}
+.pill{font:400 10px/1 var(--display);text-transform:uppercase;letter-spacing:.16em;padding:5px 8px;border:1px solid currentColor;white-space:nowrap}
+.pill.ok{color:var(--ok)}
+.pill.red{color:var(--ember)}
+.pill.grey{color:var(--muted)}
+
+/* Formulare */
+label.f{display:grid;gap:7px;font:400 11px/1.2 var(--display);text-transform:uppercase;letter-spacing:.16em;min-width:0}
+label.f small{text-transform:none;letter-spacing:0;font-family:var(--text);color:var(--muted);font-size:12px}
+input[type=text],input[type=password],input[type=number],input[type=date],input[type=time],textarea,select{width:100%;font:15px/1.4 var(--text);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:0;padding:12px;min-width:0;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--ink);outline:none}
+.check{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--ink);margin:0}
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.s2{grid-column:span 2}.s4{grid-column:1/-1}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--ink)}
+.modes label{cursor:pointer;position:relative}
+.modes input{position:absolute;opacity:0;width:1px;height:1px}
+.modes span{display:grid;gap:3px;padding:12px;height:100%}
+.modes b{font:400 11px/1.2 var(--display);text-transform:uppercase;letter-spacing:.16em;font-weight:400}
+.modes small{font-size:12px;color:var(--muted)}
+.modes label+label span{border-left:1px solid var(--line)}
+.modes input:checked+span{background:var(--ink);color:#fff}
+.modes input:checked+span small{color:rgba(255,255,255,.7)}
+.modes input:focus-visible+span{outline:2px solid var(--ember);outline-offset:-4px}
+.poster{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.poster img{width:120px;border:1px solid var(--line)}
+.msg{margin:0;font-size:14px;min-height:1em}
+.msg.err{color:var(--ember)}
+.msg.ok{color:var(--ok)}
+
+/* Event-Karten */
+.events{display:grid;gap:0;border-top:1px solid var(--line)}
+.ev{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:18px;padding:18px 0;border-bottom:1px solid var(--line);align-items:center}
+.ev .date{display:grid;justify-items:center;border:1px solid var(--line);padding:8px 4px;font-family:var(--display);text-transform:uppercase}
+.ev .date b{font:300 26px/1 var(--display)}
+.ev .date span{font-size:10px;letter-spacing:.16em;color:var(--muted)}
+.ev .info{display:grid;gap:6px;min-width:0}
+.ev .info h3{font-size:16px}
+.seatbar{height:6px;background:var(--paper);position:relative;max-width:320px}
+.seatbar i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.seatbar i.full{background:var(--ember)}
+.ev .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.ev.past{opacity:.6}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:400 10.5px/1.2 var(--display);text-transform:uppercase;letter-spacing:.16em;color:var(--muted)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+.code{font-family:var(--display);letter-spacing:.1em}
+
+/* Login */
+.login{min-height:100vh;display:grid;place-items:center;background:var(--black);padding:20px}
+.login .box{background:#fff;padding:36px;width:100%;max-width:400px;display:grid;gap:18px;text-align:center}
+.login img{width:64px;height:64px;border-radius:50%;margin:0 auto}
+.login form{display:grid;gap:12px;text-align:left}
+
+/* Tafel */
+#tafel{position:fixed;inset:0;background:var(--black);color:#fff;z-index:60;overflow:auto;padding:6vh 6vw}
+#tafel .top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:5vh}
+#tafel h2{font-size:clamp(26px,4vw,56px);letter-spacing:.2em}
+#tafel ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4vh 5vw;counter-reset:t}
+#tafel li{font:300 clamp(18px,2.4vw,34px)/1.3 var(--display);letter-spacing:.05em;counter-increment:t;display:flex;gap:18px}
+#tafel li::before{content:counter(t,decimal-leading-zero);color:var(--ember);font-size:.7em;padding-top:.35em}
+#tafel .btn{background:#fff;color:var(--ink);border-color:#fff}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;font-size:14px;z-index:80}
+
+@media (max-width:900px){
+  .grid2,.grid3{grid-template-columns:1fr}
+  .fgrid{grid-template-columns:1fr 1fr}
+  .ev{grid-template-columns:60px minmax(0,1fr)}
+  .ev .acts{grid-column:1/-1;justify-content:flex-start}
+}
+@media (max-width:700px){
+  header .wrap{flex-wrap:wrap;height:auto;gap:0 12px;padding-top:12px}
+  .mark{flex:1}
+  .tabs{order:3;flex-basis:100%;justify-content:space-between}
+  .tabs button{padding:14px 6px;font-size:11px;letter-spacing:.12em}
+}
+@media (max-width:560px){
+  .fgrid{grid-template-columns:1fr}.s2{grid-column:auto}
+  .modes{grid-template-columns:1fr}.modes label+label span{border-left:0;border-top:1px solid var(--line)}
+  .bar{grid-template-columns:1fr 64px}.bar .t{grid-column:1/-1;grid-row:2}
+  .card{padding:18px}
+  .mark small{display:none}
+  #tafel ol{grid-template-columns:1fr}
+}
+@media print{
+  header,.noprint,.tabs{display:none!important}
+  body{background:#fff}
+  .card{border:0;padding:0}
+  #tafel{position:static;background:#fff;color:#000}
+}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div class="login" id="login-view">
+  <div class="box">
+    <img src="/images/logo.png" alt="POWERHOUSE">
+    <div><p class="eyebrow">Powerhouse</p><h1>Admin</h1></div>
+    <form id="login-form">
+      <label class="f" for="pw">Passwort<input type="password" id="pw" autocomplete="current-password" required></label>
+      <button class="btn" type="submit" id="login-btn">Anmelden</button>
+      <p class="msg" id="login-msg" role="status"></p>
+    </form>
+    <p class="muted" style="font-size:12px">Nur für das POWERHOUSE-Team. Alle Angaben hier sind vertraulich.</p>
+  </div>
+</div>
+
+<!-- App -->
+<div id="app" hidden>
+<header>
+  <div class="wrap">
+    <a class="mark" href="/" target="_blank" rel="noopener">Powerhouse<small>Admin</small></a>
+    <nav class="tabs" role="tablist" aria-label="Bereiche">
+      <button role="tab" data-tab="overview" aria-selected="true">Übersicht</button>
+      <button role="tab" data-tab="prayer" aria-selected="false">Gebet</button>
+      <button role="tab" data-tab="events" aria-selected="false">Events</button>
+      <button role="tab" data-tab="regs" aria-selected="false">Anmeldungen</button>
+    </nav>
+    <button class="out" id="logout" type="button">Abmelden</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- Übersicht -->
+<div class="page" id="tab-overview">
+  <div class="card-head"><div><p class="eyebrow" id="ov-date"></p><h1>Übersicht</h1></div>
+    <button class="btn ghost sm noprint" id="reload" type="button">Aktualisieren</button></div>
+  <div class="kpis" id="ov-kpis"></div>
+  <div class="grid2">
+    <div class="card"><div class="card-head"><div><p class="eyebrow">Was die Leute gerade beschäftigt</p><h2>Top Gebetsthemen</h2></div><span class="muted" style="font-size:12px">letzte 30 Tage</span></div><div class="bars" id="ov-topics"></div></div>
+    <div class="card"><p class="eyebrow">Als Nächstes</p><h2>Kommende Events</h2><div class="events" id="ov-events"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><p class="eyebrow">Wen wir erreichen</p><h2>Alter &amp; Geschlecht</h2></div>
+      <select id="ov-src" style="width:auto"><option value="all">Gebet + Anmeldungen</option><option value="prayer">Nur Gebetsanliegen</option><option value="regs">Nur Anmeldungen</option></select></div>
+    <div class="grid2"><div><h3 style="margin-bottom:12px">Geschlecht</h3><div class="bars" id="ov-gender"></div></div><div><h3 style="margin-bottom:12px">Altersgruppen</h3><div class="bars" id="ov-age"></div></div></div>
+    <p class="muted" style="font-size:12px">Bei Anmeldungen zählt die Person, die angemeldet hat. Mitgebrachte Personen haben keine eigenen Angaben.</p>
+  </div>
+</div>
+
+<!-- Gebet -->
+<div class="page" id="tab-prayer" hidden>
+  <div class="card-head">
+    <div><p class="eyebrow">Vertraulich · nur fürs Team</p><h1>Gebetsanliegen</h1></div>
+    <div class="row noprint">
+      <select id="pr-range" style="width:auto"><option value="7">Letzte 7 Tage</option><option value="30" selected>Letzte 30 Tage</option><option value="90">Letzte 3 Monate</option><option value="0">Alle</option></select>
+      <button class="btn" id="pr-tafel" type="button">Tafel-Ansicht</button>
+      <button class="btn ghost" id="pr-csv" type="button">CSV</button>
+    </div>
+  </div>
+  <div class="kpis" id="pr-kpis"></div>
+  <div class="card"><h2>Häufigste Themen</h2><div class="bars" id="pr-topics"></div></div>
+  <div class="grid2">
+    <div class="card"><h2>Geschlecht</h2><div class="bars" id="pr-gender"></div></div>
+    <div class="card"><h2>Altersgruppen</h2><div class="bars" id="pr-age"></div></div>
+  </div>
+  <div class="card private">
+    <div><p class="eyebrow">Bitte melden</p><h2>Kontaktwünsche</h2></div>
+    <p class="muted">Diese Personen möchten, dass jemand mit ihnen betet. Vertraulich behandeln und nicht weitergeben.</p>
+    <div class="list" id="pr-contacts"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Alle Anliegen</h2><label class="check noprint"><input type="checkbox" id="pr-names"> Namen &amp; Nummern zeigen</label></div>
+    <div class="list" id="pr-list"></div>
+  </div>
+</div>
+
+<!-- Events -->
+<div class="page" id="tab-events" hidden>
+  <div class="card-head"><div><p class="eyebrow">Programme planen</p><h1>Events</h1></div><button class="btn" id="ev-new" type="button">+ Neues Event</button></div>
+
+  <div class="card" id="ev-form-card" hidden>
+    <div class="card-head"><h2 id="ev-form-title">Neues Event</h2><button class="x" type="button" id="ev-cancel">Schließen</button></div>
+    <form id="ev-form" novalidate>
+      <div class="fgrid">
+        <label class="f s2" for="e-title">Titel *<input id="e-title" type="text" maxlength="80" required placeholder="z. B. Thron der Gnade"></label>
+        <label class="f s2" for="e-sub">Untertitel<input id="e-sub" type="text" maxlength="120" placeholder="z. B. Ein Ort der Zuflucht"></label>
+        <label class="f" for="e-date">Datum *<input id="e-date" type="date" required></label>
+        <label class="f" for="e-time">Beginn *<input id="e-time" type="time" required value="19:30"></label>
+        <label class="f" for="e-end">Ende <small>(optional)</small><input id="e-end" type="time"></label>
+        <label class="f" for="e-cap">Max. Plätze <small>(leer = unbegrenzt)</small><input id="e-cap" type="number" min="1" step="1" inputmode="numeric" placeholder="z. B. 150"></label>
+        <label class="f s2" for="e-place">Ort<input id="e-place" type="text" maxlength="100" placeholder="z. B. Bürgerhaus Lerchenberg"></label>
+        <label class="f s2" for="e-addr">Adresse<input id="e-addr" type="text" maxlength="160" placeholder="Straße, PLZ Ort"></label>
+        <label class="f s4" for="e-desc">Beschreibung<textarea id="e-desc" maxlength="1500" placeholder="Worum geht es an dem Abend?"></textarea></label>
+        <label class="f s2" for="e-verse">Bibelvers <small>(optional)</small><input id="e-verse" type="text" maxlength="400"></label>
+        <label class="f s2" for="e-ref">Bibelstelle<input id="e-ref" type="text" maxlength="60" placeholder="z. B. Hebräer 4,16"></label>
+        <fieldset class="s4" style="border:0;margin:0;padding:0;display:grid;gap:8px">
+          <legend class="eyebrow" style="margin-bottom:8px">Eintritt</legend>
+          <div class="modes">
+            <label><input type="radio" name="mode" value="frei" checked><span><b>Freier Eintritt</b><small>Keine Anmeldung, alle können kommen</small></span></label>
+            <label><input type="radio" name="mode" value="anmeldung"><span><b>Mit Anmeldung</b><small>Kostenlose Tickets, Platzlimit möglich</small></span></label>
+            <label><input type="radio" name="mode" value="geschlossen"><span><b>Anmeldung zu</b><small>Keine weiteren Tickets</small></span></label>
+          </div>
+        </fieldset>
+        <div class="s4 poster">
+          <img id="e-preview" alt="Plakat-Vorschau" hidden>
+          <div style="display:grid;gap:8px">
+            <label class="f" for="e-img">Plakat <small>(JPG/PNG, wird automatisch verkleinert)</small><input id="e-img" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <label class="check" id="e-rm-wrap" hidden><input type="checkbox" id="e-rm"> Plakat entfernen</label>
+          </div>
+        </div>
+        <label class="check s4"><input type="checkbox" id="e-pub" checked> Auf der Website anzeigen <small class="muted">(aus = Entwurf, nur hier sichtbar)</small></label>
+      </div>
+      <div class="row" style="margin-top:18px">
+        <button class="btn" type="submit" id="e-save">Speichern</button>
+        <p class="msg" id="e-msg" role="status"></p>
+      </div>
+    </form>
+  </div>
+
+  <div class="card"><h2>Kommend</h2><div class="events" id="ev-up"></div></div>
+  <div class="card"><div><p class="eyebrow">Automatisch von der Website entfernt</p><h2>Vergangen</h2></div><div class="events" id="ev-past"></div></div>
+</div>
+
+<!-- Anmeldungen -->
+<div class="page" id="tab-regs" hidden>
+  <div class="card-head">
+    <div><p class="eyebrow">Tickets &amp; Teilnehmer</p><h1>Anmeldungen</h1></div>
+    <div class="row noprint"><select id="rg-event" style="width:auto;max-width:100%"></select><button class="btn ghost" id="rg-csv" type="button">CSV</button><button class="btn ghost" type="button" onclick="window.print()">Liste drucken</button></div>
+  </div>
+  <div class="kpis" id="rg-kpis"></div>
+  <div class="grid3">
+    <div class="card"><h2>Geschlecht</h2><div class="bars" id="rg-gender"></div></div>
+    <div class="card"><h2>Altersgruppen</h2><div class="bars" id="rg-age"></div></div>
+    <div class="card"><h2>Gemeinden</h2><div class="bars" id="rg-church"></div></div>
+  </div>
+  <div class="card"><h2>Teilnehmerliste</h2><div class="tablewrap"><table id="rg-table"></table></div></div>
+</div>
+
+</main>
+</div>
+
+<div id="tafel" hidden>
+  <div class="top"><div><p class="eyebrow" style="color:rgba(255,255,255,.6);margin-bottom:12px">Powerhouse · Wir beten für</p><h2>Gebetspunkte</h2></div>
+    <div class="row noprint"><button class="btn" type="button" onclick="window.print()">Drucken</button><button class="btn" type="button" id="tafel-close">Schließen</button></div></div>
+  <ol id="tafel-list"></ol>
+</div>
+
+<script>
+const SITE = "powerhouse-mainz.netlify.app";
+const GENDERS = ["Frau", "Mann", "keine Angabe"];
+const AGES = ["unter 16", "16–20", "21–25", "26–30", "31–40", "über 40", "keine Angabe"];
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const WD = ["So","Mo","Di","Mi","Do","Fr","Sa"], WDL = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+const MON = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+const pd = (d) => { const [y, m, da] = d.split("-").map(Number); return new Date(y, m - 1, da); };
+const fmtDate = (d) => { const x = pd(d); return WD[x.getDay()] + ", " + String(x.getDate()).padStart(2, "0") + "." + String(x.getMonth() + 1).padStart(2, "0") + "." + x.getFullYear(); };
+const fmtTs = (iso) => { try { return new Date(iso).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); } catch { return ""; } };
+const safeImg = (u) => (typeof u === "string" && (u.startsWith("/images/") || u.startsWith("/api/image/"))) ? u : "";
+
+let TOKEN = null; try { TOKEN = sessionStorage.getItem("ph_admin"); } catch {}
+let D = { events: [], prayers: [], registrations: [] };
+
+function toast(t) { const d = el("div", "toast", t); document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+
+async function api(action, extra = {}) {
+  const res = await fetch("/api/admin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, token: TOKEN, ...extra }) });
+  const d = await res.json().catch(() => ({}));
+  if (res.status === 401 && action !== "login") { logout(); throw new Error("login"); }
+  if (!res.ok) throw Object.assign(new Error(d.error || "fehler"), { data: d });
+  return d;
+}
+
+/* ── Login ── */
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const m = $("login-msg"); m.className = "msg"; m.textContent = "";
+  const btn = $("login-btn"); btn.disabled = true;
+  try {
+    const d = await api("login", { password: $("pw").value });
+    TOKEN = d.token; try { sessionStorage.setItem("ph_admin", TOKEN); } catch {}
+    $("pw").value = ""; start();
+  } catch (err) { m.className = "msg err"; m.textContent = err.message === "falsches_passwort" ? "Passwort ist falsch." : "Anmeldung nicht möglich. Bitte später erneut versuchen."; }
+  finally { btn.disabled = false; }
+});
+function logout() { TOKEN = null; try { sessionStorage.removeItem("ph_admin"); } catch {} $("app").hidden = true; $("login-view").hidden = false; }
+$("logout").addEventListener("click", logout);
+
+async function start() {
+  $("login-view").hidden = true; $("app").hidden = false;
+  await reload();
+}
+async function reload() {
+  try { D = await api("data"); renderAll(); } catch (e) { if (e.message !== "login") toast("Daten konnten nicht geladen werden."); }
+}
+$("reload").addEventListener("click", reload);
+
+/* ── Tabs ── */
+document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+  document.querySelectorAll(".page").forEach((p) => { p.hidden = p.id !== "tab-" + b.dataset.tab; });
+  window.scrollTo({ top: 0 });
+}));
+
+/* ── Bausteine ── */
+function bars(target, entries, { total, order } = {}) {
+  const box = $(target); box.textContent = "";
+  let list = order ? order.map((k) => [k, entries.get(k) || 0]) : [...entries.entries()].sort((a, b) => b[1] - a[1]);
+  if (!order) list = list.filter(([, n]) => n > 0);
+  const max = Math.max(1, ...list.map(([, n]) => n));
+  const sum = total ?? list.reduce((s, [, n]) => s + n, 0);
+  if (!sum) { box.appendChild(el("p", "empty", "Noch keine Daten.")); return; }
+  list.forEach(([k, n], i) => {
+    const r = el("div", "bar" + (i === 0 && !order && n > 0 ? " top" : ""));
+    const t = el("div", "t"); const f = el("i"); f.style.width = (n / max * 100) + "%"; t.appendChild(f);
+    r.append(el("div", "l", k), t, el("div", "v", n + " · " + Math.round(n / sum * 100) + " %"));
+    box.appendChild(r);
+  });
+}
+const count = (arr, fn) => { const m = new Map(); arr.forEach((x) => { const v = fn(x); (Array.isArray(v) ? v : [v]).forEach((k) => { if (k) m.set(k, (m.get(k) || 0) + 1); }); }); return m; };
+function kpis(target, items) {
+  const k = $(target); k.textContent = "";
+  items.forEach(([label, value, sub, hot]) => { const d = el("div", "kpi" + (hot ? " hot" : "")); d.append(el("span", null, label), el("b", null, String(value))); if (sub) d.appendChild(el("small", null, sub)); k.appendChild(d); });
+}
+const since = (days) => days ? Date.now() - days * 86400_000 : 0;
+const inRange = (iso, days) => !days || new Date(iso).getTime() >= since(days);
+function csv(name, header, rows) {
+  const esc = (v) => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const text = "﻿" + [header, ...rows].map((r) => r.map(esc).join(";")).join("\r\n");
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ── Übersicht ── */
+function renderOverview() {
+  $("ov-date").textContent = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+  const p = D.prayers, up = D.events.filter((e) => !e.past);
+  const regsUp = D.registrations.filter((r) => up.some((e) => e.id === r.eventId));
+  const open = p.filter((x) => x.contact).length;
+  kpis("ov-kpis", [
+    ["Gebetsanliegen", p.length, p.filter((x) => inRange(x.createdAt, 7)).length + " in den letzten 7 Tagen"],
+    ["Kontaktwünsche", open, "Bitte melden", open > 0],
+    ["Wollen mitbeten", p.filter((x) => x.pray).length, "für Gebetsgruppen"],
+    ["Kommende Events", up.length, up[0] ? "nächstes: " + fmtDate(up.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0].date) : "keins geplant"],
+    ["Angemeldet", regsUp.reduce((s, r) => s + (r.persons || 1), 0), "Personen für kommende Events"],
+  ]);
+  bars("ov-topics", count(p.filter((x) => inRange(x.createdAt, 30)), (x) => x.topics));
+  const box = $("ov-events"); box.textContent = "";
+  const ups = D.events.filter((e) => !e.past).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  if (!ups.length) box.appendChild(el("p", "empty", "Kein Event geplant. Die Website zeigt gerade „Neues Programm in Planung“ mit Link zu Instagram."));
+  ups.slice(0, 4).forEach((e) => box.appendChild(eventRow(e, true)));
+  renderDemo();
+}
+function renderDemo() {
+  const src = $("ov-src").value;
+  const people = [...(src !== "regs" ? D.prayers : []), ...(src !== "prayer" ? D.registrations : [])];
+  bars("ov-gender", count(people, (x) => x.gender || "keine Angabe"), { order: GENDERS });
+  bars("ov-age", count(people, (x) => x.age || "keine Angabe"), { order: AGES });
+}
+$("ov-src").addEventListener("change", renderDemo);
+
+/* ── Gebet ── */
+function prFiltered() { const d = Number($("pr-range").value); return D.prayers.filter((x) => inRange(x.createdAt, d)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)); }
+function renderPrayer() {
+  const p = prFiltered();
+  kpis("pr-kpis", [
+    ["Anliegen", p.length], ["Davon anonym", p.filter((x) => x.anonymous).length],
+    ["Kontaktwünsche", p.filter((x) => x.contact).length, null, p.some((x) => x.contact)],
+    ["Wollen mitbeten", p.filter((x) => x.pray).length],
+  ]);
+  bars("pr-topics", count(p, (x) => x.topics), { total: p.length });
+  bars("pr-gender", count(p, (x) => x.gender || "keine Angabe"), { order: GENDERS });
+  bars("pr-age", count(p, (x) => x.age || "keine Angabe"), { order: AGES });
+
+  const c = $("pr-contacts"); c.textContent = "";
+  const cl = p.filter((x) => x.contact);
+  if (!cl.length) c.appendChild(el("p", "empty", "Niemand hat in diesem Zeitraum um Kontakt gebeten."));
+  cl.forEach((x) => {
+    const it = el("div", "item"); const top = el("div", "item-top");
+    const who = el("b", null, x.name || "Ohne Namen");
+    const right = el("div", "row");
+    if (x.phone) { const a = el("a", "btn sm", "Anrufen"); a.href = "tel:" + x.phone.replace(/[^\d+]/g, ""); right.appendChild(a);
+      const w = el("a", "btn ghost sm", "WhatsApp"); w.href = "https://wa.me/" + x.phone.replace(/\D/g, "").replace(/^0/, "49"); w.target = "_blank"; w.rel = "noopener"; right.appendChild(w); }
+    top.append(who, right); it.appendChild(top);
+    if (x.phone) it.appendChild(el("span", "meta", x.phone));
+    it.appendChild(tagList(x)); if (x.text) it.appendChild(el("p", "txt", x.text));
+    c.appendChild(it);
+  });
+
+  const show = $("pr-names").checked; const l = $("pr-list"); l.textContent = "";
+  if (!p.length) l.appendChild(el("p", "empty", "Keine Anliegen in diesem Zeitraum."));
+  p.forEach((x) => {
+    const it = el("div", "item"); const top = el("div", "item-top");
+    top.appendChild(tagList(x));
+    const del = el("button", "x noprint", "Löschen"); del.type = "button";
+    del.onclick = async () => { if (!confirm("Dieses Anliegen endgültig löschen? Das kann nicht rückgängig gemacht werden.")) return;
+      try { await api("deletePrayer", { key: x.key }); D.prayers = D.prayers.filter((y) => y.key !== x.key); renderAll(); toast("Gelöscht"); } catch { toast("Löschen fehlgeschlagen"); } };
+    top.appendChild(del); it.appendChild(top);
+    if (x.text) it.appendChild(el("p", "txt", x.text));
+    const meta = el("div", "meta");
+    meta.appendChild(el("span", null, x.anonymous || !x.name ? "Anonym" : (show ? x.name : "Name verborgen")));
+    if (show && x.phone) meta.appendChild(el("span", null, x.phone));
+    if (x.gender && x.gender !== "keine Angabe") meta.appendChild(el("span", null, x.gender));
+    if (x.age && x.age !== "keine Angabe") meta.appendChild(el("span", null, x.age));
+    if (x.pray) meta.appendChild(el("span", null, "möchte mitbeten"));
+    meta.appendChild(el("span", null, fmtTs(x.createdAt)));
+    it.appendChild(meta); l.appendChild(it);
+  });
+}
+function tagList(x) { const t = el("div", "tags"); (x.topics || []).forEach((s) => t.appendChild(el("span", null, s))); if (x.own) t.appendChild(el("span", "own", x.own)); if (!t.childElementCount) t.appendChild(el("span", null, "Freitext")); return t; }
+$("pr-range").addEventListener("change", renderPrayer);
+$("pr-names").addEventListener("change", renderPrayer);
+$("pr-tafel").addEventListener("click", () => {
+  const p = prFiltered(); const ol = $("tafel-list"); ol.textContent = "";
+  [...count(p, (x) => x.topics).entries()].sort((a, b) => b[1] - a[1]).forEach(([k]) => ol.appendChild(el("li", null, k)));
+  [...new Set(p.map((x) => (x.own || "").trim()).filter(Boolean))].forEach((s) => ol.appendChild(el("li", null, s)));
+  if (!ol.childElementCount) ol.appendChild(el("li", null, "Noch keine Gebetspunkte"));
+  $("tafel").hidden = false;
+});
+$("tafel-close").addEventListener("click", () => { $("tafel").hidden = true; });
+$("pr-csv").addEventListener("click", () => {
+  const show = $("pr-names").checked;
+  csv("gebetsanliegen.csv", ["Datum", "Themen", "Eigener Punkt", "Beschreibung", "Geschlecht", "Alter", "Anonym", "Name", "Telefon", "Kontakt gewünscht", "Möchte mitbeten"],
+    prFiltered().map((x) => [fmtTs(x.createdAt), (x.topics || []).join(", "), x.own, x.text, x.gender, x.age, x.anonymous ? "ja" : "nein", show ? x.name : "", show ? x.phone : "", x.contact ? "ja" : "", x.pray ? "ja" : ""]));
+});
+
+/* ── Events ── */
+const MODE_TXT = { frei: ["Freier Eintritt", "ok"], anmeldung: ["Anmeldung offen", "ok"], geschlossen: ["Anmeldung zu", "grey"] };
+function eventRow(e, compact) {
+  const r = el("div", "ev" + (e.past ? " past" : ""));
+  const d = pd(e.date); const dt = el("div", "date"); dt.append(el("span", null, WD[d.getDay()]), el("b", null, String(d.getDate())), el("span", null, MON[d.getMonth()] + " " + String(d.getFullYear()).slice(2)));
+  const info = el("div", "info"); const h = el("h3", null, e.title); info.appendChild(h);
+  const meta = el("div", "row");
+  meta.appendChild(el("span", "muted", e.time + " Uhr" + (e.place ? " · " + e.place : "")));
+  const full = e.mode === "anmeldung" && e.capacity && e.taken >= e.capacity;
+  const [mt, mc] = full ? ["Ausgebucht", "red"] : MODE_TXT[e.mode] || ["", "grey"];
+  meta.appendChild(el("span", "pill " + mc, mt));
+  if (!e.published) meta.appendChild(el("span", "pill grey", "Entwurf"));
+  if (e.past) meta.appendChild(el("span", "pill grey", "Vorbei"));
+  info.appendChild(meta);
+  if (e.mode === "anmeldung" || e.taken) {
+    const cap = e.capacity; info.appendChild(el("span", "muted", e.taken + (cap ? " von " + cap + " Plätzen belegt · " + Math.max(0, cap - e.taken) + " frei" : " Personen angemeldet")));
+    if (cap) { const sb = el("div", "seatbar"); const i = el("i", full ? "full" : ""); i.style.width = Math.min(100, e.taken / cap * 100) + "%"; sb.appendChild(i); info.appendChild(sb); }
+  }
+  r.append(dt, info);
+  if (!compact) {
+    const a = el("div", "acts noprint");
+    const ed = el("button", "btn ghost sm", "Bearbeiten"); ed.type = "button"; ed.onclick = () => openForm(e);
+    const ig = el("button", "btn ghost sm", "Instagram-Text"); ig.type = "button"; ig.onclick = () => copyInsta(e);
+    const rg = el("button", "btn ghost sm", "Anmeldungen"); rg.type = "button"; rg.onclick = () => { $("rg-event").value = e.id; renderRegs(); document.querySelector('[data-tab=regs]').click(); };
+    const dl = el("button", "btn red sm", "Löschen"); dl.type = "button"; dl.onclick = () => deleteEvent(e);
+    if (!e.past) a.appendChild(ig);
+    a.append(ed); if (e.mode === "anmeldung" || e.taken) a.appendChild(rg); a.appendChild(dl);
+    r.appendChild(a);
+  }
+  return r;
+}
+function renderEvents() {
+  const sorted = [...D.events].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const up = $("ev-up"), past = $("ev-past"); up.textContent = ""; past.textContent = "";
+  const u = sorted.filter((e) => !e.past), p = sorted.filter((e) => e.past).reverse();
+  if (!u.length) up.appendChild(el("p", "empty", "Kein Event geplant. Leg mit „+ Neues Event“ das nächste Programm an."));
+  if (!p.length) past.appendChild(el("p", "empty", "Noch keine vergangenen Events."));
+  u.forEach((e) => up.appendChild(eventRow(e)));
+  p.forEach((e) => past.appendChild(eventRow(e)));
+}
+async function deleteEvent(e) {
+  const n = D.registrations.filter((r) => r.eventId === e.id).length;
+  if (!confirm(`„${e.title}“ endgültig löschen?` + (n ? `\n\nDie ${n} Anmeldungen zu diesem Event werden ebenfalls gelöscht.` : "") + "\n\nDas kann nicht rückgängig gemacht werden.")) return;
+  try { await api("deleteEvent", { id: e.id, withRegistrations: true }); await reload(); toast("Event gelöscht"); } catch { toast("Löschen fehlgeschlagen"); }
+}
+function copyInsta(e) {
+  const free = e.capacity ? Math.max(0, e.capacity - e.taken) : null;
+  const line = e.mode === "frei" ? "Freier Eintritt – alle sind willkommen! Bring deine Freunde mit."
+    : e.mode === "anmeldung" ? (free != null ? (free > 0 ? `Sichere dir jetzt deinen kostenlosen Platz – nur noch ${free} Plätze frei!` : "Aktuell ausgebucht – wir melden uns hier, sobald wieder Plätze frei werden.") : "Sichere dir jetzt deinen kostenlosen Platz!")
+    : "Die Anmeldung ist geschlossen. Danke an alle, die dabei sind!";
+  const d = pd(e.date);
+  const text = [`🔥 ${e.title.toUpperCase()}`, e.subtitle, "", `📅 ${WDL[d.getDay()]}, ${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`,
+    `🕢 ${e.time} Uhr`, e.place ? `📍 ${e.place}${e.address ? ", " + e.address : ""}` : "", "", e.verse ? `„${e.verse}“${e.verseRef ? " – " + e.verseRef : ""}` : "", e.verse ? "" : null,
+    line, `👉 Infos & Gebetsanliegen: ${SITE} (Link in Bio)`, "", "#powerhouse #mainz #wiesbaden #gebet #jesus #lobpreis #gemeinschaft"]
+    .filter((x) => x !== null && x !== undefined).join("\n").replace(/\n{3,}/g, "\n\n");
+  navigator.clipboard.writeText(text).then(() => toast("Instagram-Text kopiert"), () => { prompt("Text kopieren:", text); });
+}
+
+let EDIT = null, IMG = null;
+function openForm(e) {
+  EDIT = e || null; IMG = null;
+  $("ev-form").reset(); $("e-msg").textContent = "";
+  $("ev-form-title").textContent = e ? "Event bearbeiten" : "Neues Event";
+  const set = (id, v) => { $(id).value = v ?? ""; };
+  if (e) {
+    set("e-title", e.title); set("e-sub", e.subtitle); set("e-date", e.date); set("e-time", e.time); set("e-end", e.endTime);
+    set("e-cap", e.capacity); set("e-place", e.place); set("e-addr", e.address); set("e-desc", e.description); set("e-verse", e.verse); set("e-ref", e.verseRef);
+    document.querySelector(`input[name=mode][value="${e.mode}"]`).checked = true; $("e-pub").checked = e.published !== false;
+  } else { $("e-time").value = "19:30"; }
+  const img = e && safeImg(e.image);
+  $("e-preview").hidden = !img; if (img) $("e-preview").src = img; $("e-rm-wrap").hidden = !img;
+  $("ev-form-card").hidden = false; $("ev-form-card").scrollIntoView({ behavior: "smooth", block: "start" }); $("e-title").focus({ preventScroll: true });
+}
+$("ev-new").addEventListener("click", () => openForm(null));
+$("ev-cancel").addEventListener("click", () => { $("ev-form-card").hidden = true; });
+$("e-img").addEventListener("change", async (ev) => {
+  const f = ev.target.files[0]; if (!f) return;
+  try { IMG = await shrink(f); $("e-preview").src = IMG; $("e-preview").hidden = false; }
+  catch { IMG = null; $("e-msg").className = "msg err"; $("e-msg").textContent = "Bild konnte nicht gelesen werden."; }
+});
+function shrink(file, max = 1400) {
+  return new Promise((res, rej) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.86)); };
+    img.onerror = rej; img.src = url;
+  });
+}
+$("ev-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const m = $("e-msg"); m.className = "msg"; m.textContent = "";
+  const event = { id: EDIT?.id, title: $("e-title").value.trim(), subtitle: $("e-sub").value.trim(), date: $("e-date").value, time: $("e-time").value, endTime: $("e-end").value,
+    capacity: $("e-cap").value, place: $("e-place").value.trim(), address: $("e-addr").value.trim(), description: $("e-desc").value.trim(),
+    verse: $("e-verse").value.trim(), verseRef: $("e-ref").value.trim(), mode: document.querySelector("input[name=mode]:checked").value,
+    published: $("e-pub").checked, removeImage: $("e-rm").checked };
+  if (!event.title || !event.date || !event.time) { m.className = "msg err"; m.textContent = "Bitte Titel, Datum und Beginn ausfüllen."; return; }
+  if (EDIT && event.capacity && Number(event.capacity) < EDIT.taken) { if (!confirm(`Es sind schon ${EDIT.taken} Personen angemeldet. Trotzdem auf ${event.capacity} Plätze begrenzen?`)) return; }
+  const btn = $("e-save"); btn.disabled = true; btn.textContent = "Speichert …";
+  try {
+    await api("saveEvent", { event, imageData: IMG });
+    $("ev-form-card").hidden = true; await reload(); toast("Event gespeichert – die Website ist aktualisiert");
+  } catch (err) { m.className = "msg err"; m.textContent = err.message === "bild_zu_gross" ? "Das Bild ist zu groß." : "Speichern fehlgeschlagen. Bitte prüfen und erneut versuchen."; }
+  finally { btn.disabled = false; btn.textContent = "Speichern"; }
+});
+
+/* ── Anmeldungen ── */
+function renderRegSelect() {
+  const sel = $("rg-event"); const cur = sel.value; sel.textContent = "";
+  const evs = [...D.events].filter((e) => e.mode === "anmeldung" || e.taken).sort((a, b) => (b.past - a.past) || (a.date + a.time).localeCompare(b.date + b.time)).reverse();
+  const ordered = [...evs.filter((e) => !e.past).reverse(), ...evs.filter((e) => e.past)];
+  if (!ordered.length) { const o = el("option", null, "Noch kein Event mit Anmeldung"); o.value = ""; sel.appendChild(o); }
+  ordered.forEach((e) => { const o = el("option", null, `${e.title} · ${fmtDate(e.date)}${e.past ? " (vorbei)" : ""}`); o.value = e.id; sel.appendChild(o); });
+  if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
+}
+function regsOf() { const id = $("rg-event").value; return D.registrations.filter((r) => r.eventId === id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)); }
+function renderRegs() {
+  const e = D.events.find((x) => x.id === $("rg-event").value);
+  const r = regsOf(); const people = r.reduce((s, x) => s + (x.persons || 1), 0);
+  kpis("rg-kpis", [["Anmeldungen", r.length], ["Personen", people], ["Plätze", e?.capacity || "∞"], ["Noch frei", e?.capacity ? Math.max(0, e.capacity - people) : "∞", null, e?.capacity && people >= e.capacity]]);
+  bars("rg-gender", count(r, (x) => x.gender || "keine Angabe"), { order: GENDERS });
+  bars("rg-age", count(r, (x) => x.age || "keine Angabe"), { order: AGES });
+  bars("rg-church", count(r, (x) => x.church || "keine Angabe"));
+  const t = $("rg-table"); t.textContent = "";
+  if (!r.length) { const tr = el("tr"); const td = el("td", "empty", "Noch keine Anmeldungen."); tr.appendChild(td); t.appendChild(tr); return; }
+  const head = el("tr"); ["#", "Ticket", "Name", "Pers.", "Geschlecht", "Alter", "Gemeinde", "E-Mail", "Angemeldet", ""].forEach((h) => head.appendChild(el("th", null, h))); t.appendChild(head);
+  r.forEach((x, i) => {
+    const tr = el("tr");
+    [String(i + 1), x.code, x.name, String(x.persons), x.gender, x.age, x.church || "–", x.email || "–", fmtTs(x.createdAt)].forEach((v, j) => tr.appendChild(el("td", j === 3 ? "num" : j === 1 ? "code" : "", v)));
+    const td = el("td", "noprint"); const del = el("button", "x", "Löschen"); del.type = "button";
+    del.onclick = async () => { if (!confirm(`Anmeldung von ${x.name} (${x.code}) löschen? Der Platz wird wieder frei.`)) return;
+      try { await api("deleteRegistration", { key: x.key }); await reload(); toast("Anmeldung gelöscht"); } catch { toast("Löschen fehlgeschlagen"); } };
+    td.appendChild(del); tr.appendChild(td); t.appendChild(tr);
+  });
+}
+$("rg-event").addEventListener("change", renderRegs);
+$("rg-csv").addEventListener("click", () => {
+  const e = D.events.find((x) => x.id === $("rg-event").value);
+  csv(`anmeldungen-${e ? e.id : "event"}.csv`, ["Ticket", "Name", "Personen", "Geschlecht", "Alter", "Gemeinde", "E-Mail", "Angemeldet"],
+    regsOf().map((x) => [x.code, x.name, x.persons, x.gender, x.age, x.church, x.email, fmtTs(x.createdAt)]));
+});
+
+function renderAll() { renderOverview(); renderPrayer(); renderEvents(); renderRegSelect(); renderRegs(); }
+
+if (TOKEN) start();
+</script>
+</body>
+</html>
