@@ -142,3 +142,45 @@ export function checkToken(token) {
   if (good.length !== sig.length || !timingSafeEqual(Buffer.from(good), Buffer.from(sig))) return false;
   return Number(payload) > Date.now();
 }
+
+/* ── Google-Drive-Brücke (Apps Script) ────────────────────────── */
+export const driveConfigured = () => !!(env("GDRIVE_BRIDGE_URL") && env("GDRIVE_BRIDGE_SECRET"));
+
+// Schickt eine Datei an die Apps-Script-Web-App, die sie in Google Drive ablegt.
+export async function driveSend({ kind = "upload", folder = "Sonstiges", name, mimeType, base64, description = "" }) {
+  if (!driveConfigured()) return { ok: false, error: "nicht_eingerichtet" };
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 9000);
+  try {
+    const res = await fetch(env("GDRIVE_BRIDGE_URL"), {
+      method: "POST", redirect: "follow", signal: ctrl.signal,
+      headers: { "content-type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ secret: env("GDRIVE_BRIDGE_SECRET"), kind, folder, name, mimeType, data: base64, description }),
+    });
+    const text = await res.text();
+    let d; try { d = JSON.parse(text); } catch { return { ok: false, error: "antwort_" + res.status }; }
+    return d.ok ? { ok: true, id: d.id, url: d.url } : { ok: false, error: d.error || "fehler" };
+  } catch (e) {
+    return { ok: false, error: e.name === "AbortError" ? "zeitueberschreitung" : "verbindung" };
+  } finally { clearTimeout(t); }
+}
+
+/* ── Dokumente ────────────────────────────────────────────────── */
+export const DOC_CATS = ["Vision & Leitbild", "Glaubensgrundlagen", "Finanzen & Belege", "Ordnung & Protokolle", "Events", "Team & Dienste", "Sonstiges"];
+export const DEFAULT_LINKS = [
+  { id: "l1", title: "Vision 2027–2036", cat: "Vision & Leitbild", desc: "Wo wir in 2, 4, 5 und 10 Jahren stehen wollen", url: "https://docs.google.com/document/d/1Fezo7lXtPDnyyyx9xO-e7MivMq-4rl_dDIYFF49aRs8/edit" },
+  { id: "l2", title: "Glaubensgrundlagen", cat: "Glaubensgrundlagen", desc: "Was wir gemeinsam glauben", url: "https://docs.google.com/document/d/1yIRYJagAIPFiOz95Fpj5mACh8pMJA3zG9ReGIjFZDuM/edit" },
+  { id: "l3", title: "Finanzplan", cat: "Finanzen & Belege", desc: "Budget, Einzahlungen, Ausgaben, Kontostand", url: "https://docs.google.com/spreadsheets/d/18t7TBC-ULElZyZZwwacqvqNx4gd-eg1hIG8GtRUvDaY/edit" },
+  { id: "l4", title: "Ordnung & Transparenz", cat: "Ordnung & Protokolle", desc: "Leitung, Finanzregeln, Datenschutz, Beschlüsse", url: "https://docs.google.com/document/d/1w_ocZsMg7Xm_wEKmhmdk3iTguMJy6ECNotfC9QJjeS8/edit" },
+  { id: "l5", title: "Google-Drive-Ordner", cat: "Sonstiges", desc: "Die komplette POWERHOUSE-Zentrale in Google Drive", url: "https://drive.google.com/drive/folders/1aGIdIJi1qa_mNZW-WTjChJ4Io1FROiaY" },
+];
+
+// Komplett-Sicherung aller Website-Daten (ohne Dateiinhalte).
+export async function buildBackup() {
+  const events = await loadEvents();
+  const pst = await store("prayers"); const prayers = await getMany(pst, await listKeys(pst, "p/"));
+  const rst = await store("registrations"); const registrations = await getMany(rst, await listKeys(rst, "reg/"));
+  const dst = await store("docs"); const docs = await getMany(dst, await listKeys(dst, "meta/"));
+  const links = (await (await store("settings")).get("links", { type: "json" })) || DEFAULT_LINKS;
+  return { createdAt: new Date().toISOString(), site: "powerhouse-mainz.netlify.app", events, prayers, registrations, docs, links };
+}

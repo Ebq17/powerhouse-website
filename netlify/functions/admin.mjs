@@ -2,7 +2,21 @@
 import {
   json, readBody, clean, oneOf, MODES, store, listKeys, getMany, rid,
   loadEvents, saveEvents, takenSeats, isPast, checkPassword, makeToken, checkToken,
+  driveSend, driveConfigured, DOC_CATS, DEFAULT_LINKS, buildBackup,
 } from "../lib/core.mjs";
+
+const MAX_FILE = 4_200_000; // ca. 4 MB pro Datei (Grenze der Server-Funktion)
+const safeName = (n) => clean(n, 140).replace(/[\\/:*?"<>|]+/g, "_") || "datei";
+
+async function syncDoc(dst, meta) {
+  const bytes = await dst.get("file/" + meta.id, { type: "arrayBuffer" });
+  if (!bytes) return { ...meta, drive: { ok: false, error: "datei_fehlt" } };
+  const r = await driveSend({ folder: meta.cat, name: meta.name, mimeType: meta.mime, base64: Buffer.from(bytes).toString("base64"),
+    description: (meta.note ? meta.note + " · " : "") + "Hochgeladen über powerhouse-mainz.netlify.app am " + meta.createdAt.slice(0, 10) });
+  const next = { ...meta, drive: r.ok ? { ok: true, url: r.url, id: r.id, at: new Date().toISOString() } : { ok: false, error: r.error, at: new Date().toISOString() } };
+  await dst.setJSON("meta/" + meta.id, next);
+  return next;
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const slug = (s) => clean(s, 60).toLowerCase()
@@ -88,6 +102,76 @@ export default async (req) => {
       if (!String(b.key).startsWith("reg/")) return json({ error: "key" }, 400);
       await (await store("registrations")).delete(b.key);
       return json({ ok: true });
+    }
+
+    case "docs": {
+      const dst = await store("docs");
+      const files = await getMany(dst, await listKeys(dst, "meta/"));
+      const sst = await store("settings");
+      const links = (await sst.get("links", { type: "json" })) || DEFAULT_LINKS;
+      const lastBackup = await sst.get("lastBackup", { type: "json" });
+      return json({ files, links, cats: DOC_CATS, driveConfigured: driveConfigured(), lastBackup });
+    }
+
+    case "uploadDoc": {
+      const m = String(b.data || "");
+      if (!m) return json({ error: "keine_datei" }, 400);
+      const bytes = Buffer.from(m, "base64");
+      if (!bytes.length) return json({ error: "keine_datei" }, 400);
+      if (bytes.length > MAX_FILE) return json({ error: "zu_gross" }, 413);
+      const id = `${Date.now()}-${rid(4)}`;
+      const meta = {
+        id, name: safeName(b.name), mime: clean(b.mime, 100) || "application/octet-stream", size: bytes.length,
+        cat: oneOf(b.cat, DOC_CATS, "Sonstiges"), note: clean(b.note, 300), createdAt: new Date().toISOString(), drive: { ok: false, error: "ausstehend" },
+      };
+      const dst = await store("docs");
+      await dst.set("file/" + id, bytes);
+      await dst.setJSON("meta/" + id, meta);
+      const saved = await syncDoc(dst, meta);
+      return json({ ok: true, file: saved });
+    }
+
+    case "retryDrive": {
+      const dst = await store("docs");
+      const meta = await dst.get("meta/" + String(b.id), { type: "json" });
+      if (!meta) return json({ error: "nicht_gefunden" }, 404);
+      return json({ ok: true, file: await syncDoc(dst, meta) });
+    }
+
+    case "getDoc": {
+      const dst = await store("docs");
+      const meta = await dst.get("meta/" + String(b.id), { type: "json" });
+      const bytes = meta && await dst.get("file/" + meta.id, { type: "arrayBuffer" });
+      if (!bytes) return json({ error: "nicht_gefunden" }, 404);
+      return json({ name: meta.name, mime: meta.mime, data: Buffer.from(bytes).toString("base64") });
+    }
+
+    case "deleteDoc": {
+      const dst = await store("docs");
+      await dst.delete("file/" + String(b.id)); await dst.delete("meta/" + String(b.id));
+      return json({ ok: true });
+    }
+
+    case "saveLinks": {
+      const links = (Array.isArray(b.links) ? b.links : []).slice(0, 60).map((l) => ({
+        id: clean(l.id, 20) || rid(3), title: clean(l.title, 80), desc: clean(l.desc, 160),
+        cat: oneOf(l.cat, DOC_CATS, "Sonstiges"), url: /^https:\/\//.test(String(l.url)) ? clean(l.url, 500) : "",
+      })).filter((l) => l.title && l.url);
+      await (await store("settings")).setJSON("links", links);
+      return json({ ok: true, links });
+    }
+
+    case "backup":
+      return json(await buildBackup());
+
+    case "backupToDrive": {
+      const data = await buildBackup();
+      const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+      const r = await driveSend({ kind: "backup", folder: "Backups", name: `powerhouse-backup-${stamp}.json`, mimeType: "application/json",
+        base64: Buffer.from(JSON.stringify(data, null, 2)).toString("base64"), description: "Manuelle Sicherung aus dem Admin" });
+      const info = { at: new Date().toISOString(), ok: r.ok, error: r.error || "", url: r.url || "", auto: false };
+      await (await store("settings")).setJSON("lastBackup", info);
+      return json(info, r.ok ? 200 : 502);
     }
 
     default:

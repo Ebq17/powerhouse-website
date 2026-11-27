@@ -144,6 +144,28 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .login img{width:64px;height:64px;border-radius:50%;margin:0 auto}
 .login form{display:grid;gap:12px;text-align:left}
 
+
+/* Dokumente */
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.lk{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px;display:grid;gap:8px;align-content:start;background:#fff;text-decoration:none;position:relative;transition:background .2s}
+.lk:hover{background:#FBFAF8}
+.lk .c{font:400 10px/1.2 var(--display);text-transform:uppercase;letter-spacing:.18em;color:var(--ember)}
+.lk b{font:400 15px/1.3 var(--display);letter-spacing:.08em;text-transform:uppercase}
+.lk p{margin:0;font-size:13px;color:var(--muted)}
+.lk .open{font-size:12px;text-decoration:underline;color:var(--ink)}
+.lk .rm{position:absolute;top:10px;right:10px}
+.drop{border:1px dashed #9A968F;background:#FBFAF8;padding:30px 20px;text-align:center;display:grid;gap:8px;cursor:pointer;transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--ember);background:#fff}
+.drop b{font:400 13px/1.3 var(--display);letter-spacing:.16em;text-transform:uppercase}
+.up-list{display:grid;gap:6px}
+.up-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:8px 10px;background:var(--paper)}
+.up-row.ok{color:var(--ok)}.up-row.err{color:var(--ember)}
+.drv{display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
+.drv.ok{color:var(--ok)}.drv.bad{color:var(--ember)}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-left:2px solid var(--ember);background:#FFF7F7;font-size:14px}
+.banner.ok{border-color:var(--ok);background:#F3FAF6}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:700px){.mini{grid-template-columns:1fr}}
 /* Tafel */
 #tafel{position:fixed;inset:0;background:var(--black);color:#fff;z-index:60;overflow:auto;padding:6vh 6vw}
 #tafel .top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:5vh}
@@ -209,6 +231,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
       <button role="tab" data-tab="prayer" aria-selected="false">Gebet</button>
       <button role="tab" data-tab="events" aria-selected="false">Events</button>
       <button role="tab" data-tab="regs" aria-selected="false">Anmeldungen</button>
+      <button role="tab" data-tab="docs" aria-selected="false">Dokumente</button>
     </nav>
     <button class="out" id="logout" type="button">Abmelden</button>
   </div>
@@ -322,6 +345,49 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="card"><h2>Teilnehmerliste</h2><div class="tablewrap"><table id="rg-table"></table></div></div>
 </div>
 
+<!-- Dokumente -->
+<div class="page" id="tab-docs" hidden>
+  <div class="card-head"><div><p class="eyebrow">Alles an einem Ort · doppelt gesichert</p><h1>Dokumente</h1></div>
+    <a class="btn ghost" href="https://drive.google.com/drive/folders/1aGIdIJi1qa_mNZW-WTjChJ4Io1FROiaY" target="_blank" rel="noopener">Google Drive öffnen</a></div>
+  <div class="banner" id="dc-banner"></div>
+
+  <div class="card">
+    <div class="card-head"><div><p class="eyebrow">Vision, Glaube, Finanzen, Ordnung</p><h2>Grundlagen</h2></div>
+      <button class="btn ghost sm noprint" id="lk-add" type="button">+ Link hinzufügen</button></div>
+    <form id="lk-form" class="mini" hidden novalidate>
+      <label class="f" for="lk-title">Titel<input id="lk-title" type="text" maxlength="80" placeholder="z. B. Protokoll Leitungstreffen"></label>
+      <label class="f" for="lk-url">Link (Google Doc, Sheet …)<input id="lk-url" type="text" placeholder="https://docs.google.com/…"></label>
+      <label class="f" for="lk-cat">Kategorie<select id="lk-cat"></select></label>
+      <label class="f" for="lk-desc">Kurzbeschreibung<input id="lk-desc" type="text" maxlength="160"></label>
+      <div class="row s4" style="grid-column:1/-1"><button class="btn sm" type="submit">Link speichern</button><button class="x" type="button" id="lk-cancel">Abbrechen</button><p class="msg" id="lk-msg"></p></div>
+    </form>
+    <div class="links" id="lk-list"></div>
+  </div>
+
+  <div class="card">
+    <div><p class="eyebrow">Belege, Protokolle, Präsentationen, Fotos</p><h2>Datei hochladen</h2></div>
+    <div class="mini">
+      <label class="f" for="up-cat">Kategorie<select id="up-cat"></select></label>
+      <label class="f" for="up-note" style="grid-column:span 3">Notiz <small>(optional, z. B. „Beleg Getränke 04.12.“)</small><input id="up-note" type="text" maxlength="300"></label>
+    </div>
+    <label class="drop" id="up-drop"><input type="file" id="up-file" multiple hidden>
+      <b>Dateien hier ablegen</b><span class="muted">oder klicken zum Auswählen · bis 4 MB pro Datei · wird automatisch in Google Drive gesichert</span></label>
+    <div class="up-list" id="up-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Alle Dateien</h2><select id="dc-filter" style="width:auto"><option value="">Alle Kategorien</option></select></div>
+    <div class="tablewrap"><table id="dc-table"></table></div>
+  </div>
+
+  <div class="card">
+    <div><p class="eyebrow">Damit nichts verloren geht</p><h2>Sicherung</h2></div>
+    <p class="muted" id="bk-info"></p>
+    <div class="row"><button class="btn" id="bk-drive" type="button">Jetzt in Google Drive sichern</button><button class="btn ghost" id="bk-dl" type="button">Backup herunterladen</button></div>
+    <p class="msg" id="bk-msg"></p>
+  </div>
+</div>
+
 </main>
 </div>
 
@@ -377,6 +443,7 @@ async function start() {
   await reload();
 }
 async function reload() {
+  loadDocs();
   try { D = await api("data"); renderAll(); } catch (e) { if (e.message !== "login") toast("Daten konnten nicht geladen werden."); }
 }
 $("reload").addEventListener("click", reload);
@@ -650,6 +717,101 @@ $("rg-csv").addEventListener("click", () => {
   const e = D.events.find((x) => x.id === $("rg-event").value);
   csv(`anmeldungen-${e ? e.id : "event"}.csv`, ["Ticket", "Name", "Personen", "Geschlecht", "Alter", "Gemeinde", "E-Mail", "Angemeldet"],
     regsOf().map((x) => [x.code, x.name, x.persons, x.gender, x.age, x.church, x.email, fmtTs(x.createdAt)]));
+});
+
+
+/* ── Dokumente ── */
+let DOCS = { files: [], links: [], cats: [], driveConfigured: false, lastBackup: null };
+const fmtSize = (n) => n > 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB";
+const DRV_ERR = { nicht_eingerichtet: "Drive-Sync noch nicht eingerichtet", zeitueberschreitung: "Drive hat nicht rechtzeitig geantwortet", verbindung: "keine Verbindung zu Drive", ausstehend: "noch nicht gesichert", auth: "Drive-Schlüssel falsch" };
+async function loadDocs() { try { DOCS = await api("docs"); renderDocs(); } catch (e) { if (e.message !== "login") toast("Dokumente konnten nicht geladen werden."); } }
+function fillCats(sel, withAll) { const cur = sel.value; sel.textContent = ""; if (withAll) { const o = el("option", null, "Alle Kategorien"); o.value = ""; sel.appendChild(o); }
+  DOCS.cats.forEach((c) => { const o = el("option", null, c); o.value = c; sel.appendChild(o); }); if ([...sel.options].some((o) => o.value === cur)) sel.value = cur; }
+function renderDocs() {
+  const bn = $("dc-banner"); bn.textContent = "";
+  bn.className = "banner" + (DOCS.driveConfigured ? " ok" : "");
+  bn.append(DOCS.driveConfigured ? "Google-Drive-Sync ist aktiv: Jede hochgeladene Datei wird automatisch zusätzlich in Google Drive (POWERHOUSE – Zentrale › 05 Website-Uploads) gespeichert. Jede Nacht wird außerdem ein Komplett-Backup aller Daten in „06 Backups“ abgelegt."
+    : "Google-Drive-Sync ist noch nicht eingerichtet. Dateien werden sicher auf der Website gespeichert, aber noch nicht zusätzlich in Google Drive.");
+  fillCats($("up-cat"), false); fillCats($("lk-cat"), false); fillCats($("dc-filter"), true);
+  // Grundlagen
+  const ll = $("lk-list"); ll.textContent = "";
+  DOCS.links.forEach((l) => {
+    const a = el("a", "lk"); a.href = l.url; a.target = "_blank"; a.rel = "noopener";
+    a.append(el("span", "c", l.cat), el("b", null, l.title)); if (l.desc) a.appendChild(el("p", null, l.desc)); a.appendChild(el("span", "open", "Öffnen ↗"));
+    const rm = el("button", "x rm noprint", "Entfernen"); rm.type = "button";
+    rm.onclick = async (ev) => { ev.preventDefault(); ev.stopPropagation(); if (!confirm(`Link „${l.title}“ aus dem Admin entfernen? (Das Dokument selbst bleibt in Google Drive.)`)) return;
+      try { const d = await api("saveLinks", { links: DOCS.links.filter((x) => x !== l) }); DOCS.links = d.links; renderDocs(); } catch { toast("Speichern fehlgeschlagen"); } };
+    a.appendChild(rm); ll.appendChild(a);
+  });
+  // Dateien
+  const f = $("dc-filter").value; const t = $("dc-table"); t.textContent = "";
+  const files = DOCS.files.filter((x) => !f || x.cat === f).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  if (!files.length) { const tr = el("tr"); tr.appendChild(el("td", "empty", f ? "Keine Dateien in dieser Kategorie." : "Noch keine Dateien hochgeladen.")); t.appendChild(tr); }
+  else {
+    const h = el("tr"); ["Datei", "Kategorie", "Größe", "Hochgeladen", "Google Drive", ""].forEach((x) => h.appendChild(el("th", null, x))); t.appendChild(h);
+    files.forEach((x) => {
+      const tr = el("tr");
+      const n = el("td"); n.appendChild(el("b", null, x.name)); if (x.note) { n.appendChild(el("br")); n.appendChild(el("span", "muted", x.note)); }
+      tr.append(n, el("td", null, x.cat), el("td", "num", fmtSize(x.size)), el("td", null, fmtTs(x.createdAt)));
+      const dv = el("td");
+      if (x.drive?.ok) { const a = el("a", "drv ok", "✓ gesichert"); a.href = x.drive.url; a.target = "_blank"; a.rel = "noopener"; dv.appendChild(a); }
+      else { dv.appendChild(el("span", "drv bad", "⚠ " + (DRV_ERR[x.drive?.error] || "nicht gesichert"))); if (DOCS.driveConfigured) { const r = el("button", "x", "Erneut senden"); r.type = "button";
+        r.onclick = async () => { r.disabled = true; r.textContent = "Sendet …"; try { const d = await api("retryDrive", { id: x.id }); Object.assign(x, d.file); renderDocs(); toast(d.file.drive.ok ? "In Google Drive gesichert" : "Hat nicht geklappt"); } catch { toast("Hat nicht geklappt"); r.disabled = false; } }; dv.appendChild(el("br")); dv.appendChild(r); } }
+      const act = el("td", "noprint"); act.style.whiteSpace = "nowrap";
+      const dl = el("button", "x", "Herunterladen"); dl.type = "button";
+      dl.onclick = async () => { try { const d = await api("getDoc", { id: x.id }); const bin = atob(d.data); const arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        const a = el("a"); a.href = URL.createObjectURL(new Blob([arr], { type: d.mime })); a.download = d.name; document.body.appendChild(a); a.click(); a.remove(); } catch { toast("Download fehlgeschlagen"); } };
+      const del = el("button", "x", "Löschen"); del.type = "button";
+      del.onclick = async () => { if (!confirm(`„${x.name}“ von der Website löschen?` + (x.drive?.ok ? "\n\nDie Kopie in Google Drive bleibt erhalten." : "\n\nAchtung: Es gibt keine Kopie in Google Drive. Das kann nicht rückgängig gemacht werden."))) return;
+        try { await api("deleteDoc", { id: x.id }); DOCS.files = DOCS.files.filter((y) => y.id !== x.id); renderDocs(); toast("Gelöscht"); } catch { toast("Löschen fehlgeschlagen"); } };
+      act.append(dl, del); tr.appendChild(dv); tr.appendChild(act); t.appendChild(tr);
+    });
+  }
+  // Sicherung
+  const lb = DOCS.lastBackup;
+  $("bk-info").textContent = (DOCS.driveConfigured ? "Automatisch jede Nacht um 3 Uhr in Google Drive. " : "") +
+    (lb ? `Letzte Sicherung: ${fmtTs(lb.at)}${lb.auto ? " (automatisch)" : ""} – ${lb.ok ? "erfolgreich" : "fehlgeschlagen"}.` : "Noch keine Sicherung in Google Drive.") +
+    " Gesichert werden Events, Anmeldungen, Gebetsanliegen, Links und die Dateiliste.";
+  $("bk-drive").disabled = !DOCS.driveConfigured;
+}
+$("dc-filter").addEventListener("change", renderDocs);
+$("lk-add").addEventListener("click", () => { $("lk-form").hidden = false; $("lk-title").focus(); });
+$("lk-cancel").addEventListener("click", () => { $("lk-form").hidden = true; $("lk-form").reset(); });
+$("lk-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("lk-msg"); m.className = "msg"; m.textContent = "";
+  const l = { id: Date.now().toString(36), title: $("lk-title").value.trim(), url: $("lk-url").value.trim(), cat: $("lk-cat").value, desc: $("lk-desc").value.trim() };
+  if (!l.title || !/^https:\/\//.test(l.url)) { m.className = "msg err"; m.textContent = "Bitte Titel und einen Link mit https:// eintragen."; return; }
+  try { const d = await api("saveLinks", { links: [...DOCS.links, l] }); DOCS.links = d.links; $("lk-form").hidden = true; $("lk-form").reset(); renderDocs(); toast("Link gespeichert"); }
+  catch { m.className = "msg err"; m.textContent = "Speichern fehlgeschlagen."; }
+});
+const readB64 = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(file); });
+async function uploadFiles(list) {
+  const box = $("up-list");
+  for (const file of list) {
+    const row = el("div", "up-row"); const nm = el("span", null, file.name); const st = el("span", null, "Lädt hoch …"); row.append(nm, st); box.prepend(row);
+    if (file.size > 4_200_000) { row.classList.add("err"); st.textContent = "Zu groß (max. 4 MB) – bitte direkt in Google Drive ablegen"; continue; }
+    try {
+      const d = await api("uploadDoc", { name: file.name, mime: file.type, cat: $("up-cat").value, note: $("up-note").value.trim(), data: await readB64(file) });
+      DOCS.files.push(d.file); row.classList.add("ok");
+      st.textContent = d.file.drive?.ok ? "✓ Gespeichert + in Google Drive gesichert" : "✓ Gespeichert (Drive: " + (DRV_ERR[d.file.drive?.error] || "nicht gesichert") + ")";
+    } catch (e) { row.classList.add("err"); st.textContent = e.message === "zu_gross" ? "Zu groß (max. 4 MB)" : "Fehlgeschlagen"; }
+  }
+  $("up-note").value = ""; renderDocs();
+}
+$("up-file").addEventListener("change", (e) => { if (e.target.files.length) uploadFiles([...e.target.files]); e.target.value = ""; });
+const drop = $("up-drop");
+["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (e) => { if (e.dataTransfer.files.length) uploadFiles([...e.dataTransfer.files]); });
+$("bk-drive").addEventListener("click", async () => {
+  const b = $("bk-drive"), m = $("bk-msg"); b.disabled = true; m.className = "msg"; m.textContent = "Sichert …";
+  try { const d = await api("backupToDrive"); DOCS.lastBackup = d; m.className = "msg ok"; m.textContent = "Backup in Google Drive gespeichert."; renderDocs(); }
+  catch { m.className = "msg err"; m.textContent = "Sicherung hat nicht geklappt. Bitte später erneut versuchen."; b.disabled = false; }
+});
+$("bk-dl").addEventListener("click", async () => {
+  try { const d = await api("backup"); const a = el("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }));
+    a.download = "powerhouse-backup-" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove(); }
+  catch { toast("Backup fehlgeschlagen"); }
 });
 
 function renderAll() { renderOverview(); renderPrayer(); renderEvents(); renderRegSelect(); renderRegs(); }
