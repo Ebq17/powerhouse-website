@@ -12,7 +12,7 @@ async function syncDoc(dst, meta) {
   const bytes = await dst.get("file/" + meta.id, { type: "arrayBuffer" });
   if (!bytes) return { ...meta, drive: { ok: false, error: "datei_fehlt" } };
   const r = await driveSend({ folder: meta.cat, name: meta.name, mimeType: meta.mime, base64: Buffer.from(bytes).toString("base64"),
-    description: (meta.note ? meta.note + " · " : "") + "Hochgeladen über powerhouse-mainz.netlify.app am " + meta.createdAt.slice(0, 10) });
+    description: (meta.note ? meta.note + " · " : "") + "Hochgeladen über powerhouse-ministries.netlify.app am " + meta.createdAt.slice(0, 10) });
   const next = { ...meta, drive: r.ok ? { ok: true, url: r.url, id: r.id, at: new Date().toISOString() } : { ok: false, error: r.error, at: new Date().toISOString() } };
   await dst.setJSON("meta/" + meta.id, next);
   return next;

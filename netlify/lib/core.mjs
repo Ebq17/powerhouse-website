@@ -182,5 +182,5 @@ export async function buildBackup() {
   const rst = await store("registrations"); const registrations = await getMany(rst, await listKeys(rst, "reg/"));
   const dst = await store("docs"); const docs = await getMany(dst, await listKeys(dst, "meta/"));
   const links = (await (await store("settings")).get("links", { type: "json" })) || DEFAULT_LINKS;
-  return { createdAt: new Date().toISOString(), site: "powerhouse-mainz.netlify.app", events, prayers, registrations, docs, links };
+  return { createdAt: new Date().toISOString(), site: "powerhouse-ministries.netlify.app", events, prayers, registrations, docs, links };
 }
