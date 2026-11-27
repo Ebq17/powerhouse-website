@@ -61,7 +61,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 
 
 /* Gruppen */
-.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .group{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:30px 26px;display:grid;gap:12px;align-content:start;background:var(--white)}
 .group h3{font-size:16px;letter-spacing:.16em}
 .group p{margin:0;color:#3D3A36;font-size:15px}
@@ -297,7 +297,7 @@ select:focus{border-color:var(--ink)}
     <div class="head">
       <p class="eyebrow">Gemeinsam beten</p>
       <h2>Gebetsgruppen</h2>
-      <p class="lead">Du bist herzlich eingeladen, mitzubeten. Tritt unserer WhatsApp-Community bei und such dir die Gruppe aus, die zu dir passt.</p>
+      <p class="lead">Du bist herzlich eingeladen, mitzubeten. Folge unserem WhatsApp-Kanal für alle Infos und tritt unserer Gebetsgruppe bei.</p>
     </div>
     <div class="groups" id="groups"></div>
   </div>
@@ -321,9 +321,8 @@ select:focus{border-color:var(--ink)}
    den Link kopieren und zwischen die Anführungszeichen setzen.
    Leer lassen = Kachel zeigt „Link folgt bald“.                      */
 const GROUPS = [
-  { main: true, title: "POWERHOUSE Community", text: "Alle Infos, Gebetsabende und Ankündigungen an einem Ort.", link: "" },
-  { title: "Gebetsgruppe", text: "Hier beten wir füreinander und stehen für die gesammelten Anliegen ein.", link: "" },
-  { title: "Fürbitte für Mainz & Wiesbaden", text: "Gemeinsam beten wir für unsere Städte.", link: "" }
+  { main: true, title: "POWERHOUSE Kanal", text: "Unser WhatsApp-Kanal: neue Events, freie Plätze und alle Ankündigungen immer zuerst hier.", link: "https://whatsapp.com/channel/0029Vb9ar0cCHDyjeT0ZvI0x", label: "Kanal folgen" },
+  { title: "Gebetsgruppe", text: "Hier beten wir füreinander und stehen gemeinsam für die gesammelten Anliegen ein. Jeder ist willkommen.", link: "https://chat.whatsapp.com/DBQtObaNqxQKb7IJDy6aDh", label: "Gruppe beitreten" }
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -388,7 +387,7 @@ GROUPS.forEach(g => {
   el.append(h, p);
   if (/^https:\/\/(chat\.whatsapp\.com|(www\.)?whatsapp\.com)\//.test(g.link)) {
     const a = document.createElement("a"); a.className = "btn" + (g.main ? "" : " ghost");
-    a.href = g.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Auf WhatsApp beitreten";
+    a.href = g.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = g.label || "Auf WhatsApp beitreten";
     el.appendChild(a);
   } else {
     const s = document.createElement("span"); s.className = "soon"; s.textContent = "Link folgt bald"; el.appendChild(s);
