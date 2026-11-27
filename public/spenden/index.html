@@ -299,7 +299,9 @@ async function load() {
   if (/^https:\/\/(www\.)?paypal\.(me|com)\//i.test(d.paypal || "")) {
     any = true;
     const c = el("article", "way"); c.append(el("h3", null, "PayPal"), el("p", null, "Schnell und einfach mit PayPal spenden."));
-    const a = el("a", "btn", "Mit PayPal spenden"); a.href = d.paypal; a.target = "_blank"; a.rel = "noopener"; c.appendChild(a); w.appendChild(c);
+    const a = el("a", "btn", "Mit PayPal spenden"); a.href = d.paypal; a.target = "_blank"; a.rel = "noopener"; c.appendChild(a);
+    if (d.paypalQr === "/images/paypal-qr.png") { const q = el("img"); q.src = d.paypalQr; q.alt = "PayPal-QR-Code zum Spenden"; q.width = 220; q.height = 220; q.style.cssText = "width:220px;height:auto;margin:6px auto 0;display:block"; c.append(el("p", "note", "Oder mit dem Handy scannen:"), q); }
+    w.appendChild(c);
   }
   const cash = el("article", "way"); cash.append(el("h3", null, "Bei unseren Abenden"), el("p", null, "Du kannst auch direkt vor Ort bei unseren Gebetsabenden geben. Sprich uns gerne an."));
   w.appendChild(cash);
