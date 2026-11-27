@@ -199,6 +199,7 @@ footer{background:var(--black);color:rgba(255,255,255,.75);padding-block:64px 40
 .more p{margin:0;color:#3D3A36;font-size:14px}
 @media (max-width:520px){.two{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="/assets/motion.css">
 </head>
 <body>
 
@@ -328,7 +329,7 @@ footer{background:var(--black);color:rgba(255,255,255,.75);padding-block:64px 40
           </dl>
         </div>
         <div class="after">
-          <p><b>Du bist dabei.</b> Mach am besten einen Screenshot von deinem Ticket. Wir freuen uns auf dich!</p>
+          <p><b>Du bist dabei – Gott liebt dich!</b> Mach am besten einen Screenshot von deinem Ticket. Wir freuen uns auf dich.</p>
           <button class="btn ghost" type="button" id="again">Weitere Person anmelden</button>
         </div>
       </div>
@@ -402,6 +403,7 @@ footer{background:var(--black);color:rgba(255,255,255,.75);padding-block:64px 40
   </div>
 </footer>
 
+<script src="/assets/motion.js"></script>
 <script>
 const INSTA = "https://www.instagram.com/__powerhousee/";
 const $ = (id) => document.getElementById(id);
@@ -511,6 +513,7 @@ async function load() {
     const d = await r.json(); EVENTS = d.events || [];
   } catch { EVENTS = []; }
   renderEvent(EVENTS[0]); renderMore(EVENTS.slice(1)); setupForm(); renderFooter(EVENTS[0]);
+  if (window.phReveal) window.phReveal();
 }
 load();
 
@@ -537,7 +540,13 @@ $("ticket-form").addEventListener("submit", async (e) => {
     $("t-time").textContent = d.event.time + " Uhr"; $("t-place").textContent = [d.event.place, d.event.address].filter(Boolean).join(", ") || "wird bekannt gegeben";
     $("t-code").textContent = d.code;
     $("form-view").hidden = true; $("done-view").hidden = false;
-    $("ticket-box").scrollIntoView({ behavior: "smooth", block: "center" });
+    const showTicket = () => $("ticket-box").scrollIntoView({ behavior: "smooth", block: "center" });
+    if (window.phCelebrate) {
+      window.phCelebrate({ kicker: "Anmeldung bestätigt", title: "Danke, " + name.split(" ")[0],
+        text: "Dein Platz für „" + d.event.title + "“ am " + fmtDate(d.event.date) + " ist gesichert. Wir freuen uns riesig auf dich!",
+        code: d.code, verse: "Ich habe dich je und je geliebt.", ref: "Jeremia 31,3",
+        actions: [{ label: "Mein Ticket ansehen", onClick: showTicket }] });
+    } else showTicket();
     load();
   } catch {
     msg.className = "msg err"; msg.textContent = "Das hat nicht geklappt. Prüf deine Internetverbindung und versuch es noch einmal.";

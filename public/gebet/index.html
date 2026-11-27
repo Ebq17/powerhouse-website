@@ -148,6 +148,7 @@ select:focus{border-color:var(--ink)}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.chip span{transition:none}}
 </style>
+<link rel="stylesheet" href="/assets/motion.css">
 </head>
 <body>
 
@@ -265,8 +266,8 @@ select:focus{border-color:var(--ink)}
       </div>
 
       <div class="thanks" id="done-view" hidden>
-        <h3>Wir beten für dich</h3>
-        <p>Dein Anliegen ist angekommen. „Alle eure Sorge werft auf ihn; denn er sorgt für euch.“ (1. Petrus 5,7)</p>
+        <h3>Danke – Gott liebt dich</h3>
+        <p>Dein Anliegen ist angekommen und wir beten für dich. „Alle eure Sorge werft auf ihn; denn er sorgt für euch.“ (1. Petrus 5,7)</p>
         <p>Magst du Teil unserer Gebetsgemeinschaft werden? Dort beten wir weiter füreinander.</p>
         <div class="btns">
           <a class="btn" href="#gruppen">Gebetsgruppe beitreten</a>
@@ -313,6 +314,7 @@ select:focus{border-color:var(--ink)}
 
 <footer>© 2026 Powerhouse · Mainz</footer>
 
+<script src="/assets/motion.js"></script>
 <script>
 /* ── Hier anpassen ─────────────────────────────────────────────
    WhatsApp-Links: In WhatsApp › Community/Gruppe › „Über Link einladen“
@@ -360,7 +362,14 @@ form.addEventListener("submit", async (e) => {
     const res = await fetch("/api/prayer", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     if (!res.ok) throw new Error(res.status);
     $("form-view").hidden = true; $("done-view").hidden = false;
-    $("box").scrollIntoView({ behavior: "smooth", block: "center" });
+    const toBox = () => $("box").scrollIntoView({ behavior: "smooth", block: "center" });
+    const toGroups = () => $("gruppen").scrollIntoView({ behavior: "smooth" });
+    if (window.phCelebrate) {
+      window.phCelebrate({ kicker: "Gebetsanliegen bestätigt", title: "Danke",
+        text: "Dein Anliegen ist sicher bei uns angekommen. Wir stehen jetzt mit dir im Gebet. Du bist nicht allein.",
+        verse: "Alle eure Sorge werft auf ihn; denn er sorgt für euch.", ref: "1. Petrus 5,7",
+        actions: [{ label: "Gebetsgruppe beitreten", onClick: toGroups }, { label: "Schließen", ghost: true, onClick: toBox }] });
+    } else toBox();
   } catch {
     msg.className = "msg err"; msg.textContent = "Das hat nicht geklappt. Prüf deine Internetverbindung und versuch es noch einmal.";
   } finally { btn.disabled = false; btn.textContent = "Gebetsanliegen senden"; }
