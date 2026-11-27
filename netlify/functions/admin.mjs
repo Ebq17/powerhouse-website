@@ -161,6 +161,21 @@ export default async (req) => {
       return json({ ok: true, links });
     }
 
+    case "getDonate":
+      return json((await (await store("settings")).get("donate", { type: "json" })) || {});
+
+    case "saveDonate": {
+      const d = b.donate || {};
+      const iban = clean(d.iban, 40).toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (iban && !/^[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}$/.test(iban)) return json({ error: "iban" }, 400);
+      const paypal = clean(d.paypal, 200);
+      if (paypal && !/^https:\/\/(www\.)?paypal\.(me|com)\//i.test(paypal)) return json({ error: "paypal" }, 400);
+      const out = { holder: clean(d.holder, 80), iban, bic: clean(d.bic, 20).toUpperCase(), bank: clean(d.bank, 80), paypal,
+        purpose: clean(d.purpose, 80) || "Spende POWERHOUSE", note: clean(d.note, 300), updatedAt: new Date().toISOString() };
+      await (await store("settings")).setJSON("donate", out);
+      return json({ ok: true, donate: out });
+    }
+
     case "backup":
       return json(await buildBackup());
 

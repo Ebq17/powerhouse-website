@@ -380,6 +380,20 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
     <div class="tablewrap"><table id="dc-table"></table></div>
   </div>
 
+
+  <div class="card">
+    <div><p class="eyebrow">Wird auf powerhouse-ministries.netlify.app/spenden angezeigt</p><h2>Spendendaten</h2></div>
+    <form id="dn-form" class="mini" novalidate>
+      <label class="f" for="dn-holder">Kontoinhaber<input id="dn-holder" type="text" maxlength="80"></label>
+      <label class="f" for="dn-iban">IBAN<input id="dn-iban" type="text" maxlength="40" autocomplete="off" spellcheck="false"></label>
+      <label class="f" for="dn-bic">BIC <small>(optional)</small><input id="dn-bic" type="text" maxlength="20" autocomplete="off"></label>
+      <label class="f" for="dn-bank">Bank <small>(optional)</small><input id="dn-bank" type="text" maxlength="80"></label>
+      <label class="f" for="dn-paypal" style="grid-column:span 2">PayPal-Link <small>(z. B. https://paypal.me/…)</small><input id="dn-paypal" type="text" maxlength="200"></label>
+      <label class="f" for="dn-purpose">Verwendungszweck<input id="dn-purpose" type="text" maxlength="80" placeholder="Spende POWERHOUSE"></label>
+      <label class="f" for="dn-note">Hinweis <small>(optional)</small><input id="dn-note" type="text" maxlength="300"></label>
+      <div class="row" style="grid-column:1/-1"><button class="btn sm" type="submit">Speichern</button><a class="x" href="/spenden/" target="_blank" rel="noopener">Spendenseite ansehen ↗</a><p class="msg" id="dn-msg"></p></div>
+    </form>
+  </div>
   <div class="card">
     <div><p class="eyebrow">Damit nichts verloren geht</p><h2>Sicherung</h2></div>
     <p class="muted" id="bk-info"></p>
@@ -443,7 +457,7 @@ async function start() {
   await reload();
 }
 async function reload() {
-  loadDocs();
+  loadDocs(); loadDonate();
   try { D = await api("data"); renderAll(); } catch (e) { if (e.message !== "login") toast("Daten konnten nicht geladen werden."); }
 }
 $("reload").addEventListener("click", reload);
@@ -812,6 +826,15 @@ $("bk-dl").addEventListener("click", async () => {
   try { const d = await api("backup"); const a = el("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }));
     a.download = "powerhouse-backup-" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove(); }
   catch { toast("Backup fehlgeschlagen"); }
+});
+
+/* ── Spendendaten ── */
+async function loadDonate() { try { const d = await api("getDonate"); ["holder","iban","bic","bank","paypal","purpose","note"].forEach((k) => { $("dn-" + k).value = d[k] || ""; }); } catch {} }
+$("dn-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("dn-msg"); m.className = "msg"; m.textContent = "Speichert …";
+  const donate = {}; ["holder","iban","bic","bank","paypal","purpose","note"].forEach((k) => { donate[k] = $("dn-" + k).value.trim(); });
+  try { await api("saveDonate", { donate }); m.className = "msg ok"; m.textContent = "Gespeichert – die Spendenseite ist aktualisiert."; }
+  catch (err) { m.className = "msg err"; m.textContent = err.message === "iban" ? "Die IBAN sieht nicht richtig aus." : err.message === "paypal" ? "Der PayPal-Link muss mit https://paypal.me/ oder https://www.paypal.com/ beginnen." : "Speichern fehlgeschlagen."; }
 });
 
 function renderAll() { renderOverview(); renderPrayer(); renderEvents(); renderRegSelect(); renderRegs(); }

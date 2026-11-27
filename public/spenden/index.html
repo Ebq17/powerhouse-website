@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spenden · POWERHOUSE</title>
+<meta name="description" content="Warum wir geben und wie du POWERHOUSE mit einer Spende unterstützen kannst.">
+<meta name="theme-color" content="#0B0B0B">
+<link rel="icon" href="../images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@400;500&display=swap">
+<style>
+
+:root{
+  --black:#0B0B0B; --ink:#161616; --white:#FFFFFF; --paper:#F2F1EF; --line:#DCDAD6;
+  --muted:#6E6B66; --ember:#C8102E; --err:#B3261E;
+  --display:"Jost","Futura","Avenir Next","Helvetica Neue",Arial,sans-serif;
+  --text:"Inter","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--white);color:var(--ink);font:16px/1.7 var(--text);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px))}
+.eyebrow{font:400 13px/1.4 var(--display);text-transform:uppercase;letter-spacing:.2em;color:var(--muted);margin:0}
+h1,h2,h3{margin:0;font-family:var(--display);font-weight:300;text-transform:uppercase;letter-spacing:.24em;text-wrap:balance}
+
+.bar{position:sticky;top:0;z-index:20;background:var(--black);color:var(--white);padding-top:env(safe-area-inset-top,0px)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.mark{font:400 15px/1 var(--display);letter-spacing:.32em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.bar a.small{font:400 12px/1 var(--display);text-transform:uppercase;letter-spacing:.2em;text-decoration:none;opacity:.85}
+.bar a.small:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
+
+.hero{background:var(--black);color:var(--white);text-align:center;position:relative}
+.hero::after{content:"";position:absolute;left:50%;bottom:0;width:1px;height:60px;background:linear-gradient(180deg,transparent,var(--ember))}
+.hero .in{display:grid;gap:20px;justify-items:center;padding-block:70px 96px}
+.hero .logo{width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.hero .eyebrow{color:rgba(255,255,255,.7)}
+.hero h1{font-size:clamp(32px,6vw,64px);letter-spacing:.2em;padding-left:.2em}
+.hero p.sub{margin:0;font:300 clamp(16px,2vw,19px)/1.6 var(--display);letter-spacing:.06em;max-width:580px;color:rgba(255,255,255,.88)}
+.jump{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.jump a{font:400 12px/1 var(--display);text-transform:uppercase;letter-spacing:.18em;text-decoration:none;border:1px solid rgba(255,255,255,.5);padding:12px 16px}
+.jump a:hover{background:var(--white);color:var(--ink)}
+
+section{padding-block:84px}
+.head{text-align:center;display:grid;gap:14px;justify-items:center;margin-bottom:40px}
+.head h2{font-size:clamp(24px,3.4vw,36px)}
+.head p.lead{margin:0;max-width:640px;color:#3D3A36}
+.paper{background:var(--paper)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:220px;padding:17px 28px;font:400 13px/1 var(--display);text-transform:uppercase;letter-spacing:.2em;text-decoration:none;cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:var(--white);transition:background .2s,color .2s}
+.btn:hover{background:transparent;color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--white)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn[disabled]:hover{background:var(--ink);color:var(--white)}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+
+
+/* Gruppen */
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.group{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:30px 26px;display:grid;gap:12px;align-content:start;background:var(--white)}
+.group h3{font-size:16px;letter-spacing:.16em}
+.group p{margin:0;color:#3D3A36;font-size:15px}
+.group .btn{min-width:0;width:100%;margin-top:6px}
+.group.main{background:var(--black);color:var(--white)}
+.group.main p{color:rgba(255,255,255,.8)}
+.group.main .btn{background:var(--white);color:var(--ink);border-color:var(--white)}
+.group.main .btn:hover{background:transparent;color:var(--white)}
+.soon{font:400 11px/1 var(--display);text-transform:uppercase;letter-spacing:.18em;color:var(--ember)}
+
+.band{background:var(--black);color:var(--white);text-align:center;padding-block:80px}
+.band p.big{margin:0 auto;font:300 clamp(20px,3.4vw,34px)/1.45 var(--display);text-transform:uppercase;letter-spacing:.18em;max-width:860px}
+.band p.big b{font-weight:300;color:var(--ember)}
+.band .eyebrow{color:rgba(255,255,255,.6);margin-bottom:18px}
+.band .btns{display:flex;justify-content:center;margin-top:30px}
+.band .btn{background:var(--white);color:var(--ink);border-color:var(--white)}
+.band .btn:hover{background:transparent;color:var(--white)}
+
+footer{background:var(--black);color:rgba(255,255,255,.55);padding-block:28px;border-top:1px solid rgba(255,255,255,.12);font:400 11px/1.4 var(--display);text-transform:uppercase;letter-spacing:.22em;text-align:center}
+
+
+/* Formular */
+.form-card{max-width:760px;margin:0 auto;background:var(--white);border:1px solid var(--line);padding:40px}
+form{display:grid;gap:30px}
+.step{display:grid;gap:14px;border:0;margin:0;padding:0;min-width:0}
+.step legend,.step > .lbl{font:400 13px/1.3 var(--display);text-transform:uppercase;letter-spacing:.18em;padding:0;margin-bottom:4px;display:flex;gap:12px;align-items:baseline}
+.step .n{color:var(--ember);font-weight:400}
+.step .hint{margin:0;color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;cursor:pointer}
+.chip input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0}
+.chip span{display:inline-flex;align-items:center;gap:9px;font:400 14px/1.2 var(--text);padding:11px 14px;border:1px solid var(--line);background:var(--white);color:var(--ink);transition:background .15s,border-color .15s}
+.chip span::before{content:"";width:10px;height:10px;border:1px solid currentColor;flex:none}
+.chip:hover span{border-color:var(--ink)}
+.chip input:checked + span{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.chip input:checked + span::before{background:var(--ember);border-color:var(--ember)}
+.chip input:focus-visible + span{outline:2px solid var(--ember);outline-offset:2px}
+label.f{display:grid;gap:8px;font:400 12px/1.2 var(--display);text-transform:uppercase;letter-spacing:.16em}
+label.f small{text-transform:none;letter-spacing:0;font-family:var(--text);color:var(--muted);font-size:13px}
+input[type=text],input[type=tel],textarea{width:100%;font:16px/1.45 var(--text);color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:0;padding:14px;-webkit-appearance:none;appearance:none}
+textarea{min-height:130px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--ink)}
+input:disabled{background:var(--paper);color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink)}
+.seg label{cursor:pointer;position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:block;text-align:center;padding:14px 10px;font:400 12px/1.2 var(--display);text-transform:uppercase;letter-spacing:.16em}
+.seg input:checked + span{background:var(--ink);color:var(--white)}
+.seg input:focus-visible + span{outline:2px solid var(--ember);outline-offset:-4px}
+.check{display:flex;gap:12px;align-items:flex-start;font:15px/1.5 var(--text);cursor:pointer}
+.check input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--ink);flex:none}
+.hp{position:absolute;left:-9999px}
+.msg{font-size:14px;margin:0;min-height:1em}
+.msg.err{color:var(--err)}
+.note{font-size:13px;color:var(--muted);margin:0}
+.form-card .btn{width:100%}
+.counter{font:400 12px/1 var(--display);text-transform:uppercase;letter-spacing:.16em;color:var(--muted)}
+.counter b{color:var(--ember);font-weight:400}
+.thanks{display:grid;gap:16px;text-align:center;justify-items:center;padding:10px 0}
+.thanks h3{font-size:22px;letter-spacing:.18em}
+.thanks p{margin:0;color:#3D3A36;max-width:480px}
+.thanks .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+.privacy{display:flex;gap:14px;align-items:flex-start;background:var(--paper);border-left:2px solid var(--ember);padding:16px 18px;font-size:14px;line-height:1.6;color:#3D3A36;margin:0}
+.privacy svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--ink)}
+.privacy b{color:var(--ink);font-weight:500}
+select{width:100%;font:16px/1.4 var(--text);color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:0;padding:14px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+select:focus{border-color:var(--ink)}
+/* Versprechen */
+.promise{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);margin-top:8px}
+.promise div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:30px 26px;display:grid;gap:10px;align-content:start}
+.promise .no{font:300 12px/1 var(--display);letter-spacing:.2em;color:var(--ember)}
+.promise h3{font-size:16px;letter-spacing:.16em;line-height:1.4}
+.promise p{margin:0;color:#3D3A36;font-size:15px}
+
+@media (max-width:900px){ .groups,.promise{grid-template-columns:1fr} }
+@media (max-width:640px){
+  section{padding-block:64px}
+  .form-card{padding:26px 18px}
+  .two{grid-template-columns:1fr}
+  .btn{min-width:0;width:100%}
+  .chip span{font-size:14px;padding:10px 12px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.chip span{transition:none}}
+
+.reasons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.reason{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:32px 30px;display:grid;gap:12px;align-content:start;background:var(--white)}
+.reason .no{font:300 13px/1 var(--display);letter-spacing:.2em;color:var(--ember)}
+.reason h3{font-size:17px;letter-spacing:.14em;line-height:1.4}
+.reason p{margin:0;color:#3D3A36}
+.reason blockquote{margin:4px 0 0;padding-left:16px;border-left:1px solid var(--ember);font:300 17px/1.55 var(--display);letter-spacing:.02em;color:var(--ink)}
+.reason cite{display:block;margin-top:6px;font:400 11px/1 var(--display);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-style:normal}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;max-width:980px;margin:0 auto}
+.way{background:var(--white);border:1px solid var(--line);padding:30px;display:grid;gap:14px;align-content:start}
+.way h3{font-size:16px;letter-spacing:.16em}
+.way p{margin:0;color:#3D3A36;font-size:15px}
+.bank{display:grid;gap:0;border-top:1px solid var(--line)}
+.bank div{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+.bank dt{font:400 11px/1.2 var(--display);text-transform:uppercase;letter-spacing:.18em;color:var(--muted);flex:none}
+.bank dd{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:10px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.copy{background:none;border:1px solid var(--line);font:400 10.5px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;padding:7px 9px;cursor:pointer;color:var(--ink);flex:none;white-space:nowrap}
+.copy:hover{border-color:var(--ink)}
+.copy.ok{border-color:#1F7A4D;color:#1F7A4D}
+.way .btn{width:100%}
+.uses{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:760px;margin:0 auto}
+.uses span{border:1px solid var(--line);background:var(--white);padding:10px 14px;font-size:14px}
+.soon-box{color:var(--muted);font-size:14px;margin:0}
+@media (max-width:760px){.reasons{grid-template-columns:1fr}.reason{padding:26px 20px}.way{padding:24px 18px}}
+</style>
+<link rel="stylesheet" href="/assets/motion.css">
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="mark" href="../">Powerhouse</a>
+    <a class="small" href="#geben">Jetzt geben</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap in">
+    <img class="logo" src="../images/logo.png" alt="POWERHOUSE Logo" width="72" height="72">
+    <p class="eyebrow">Powerhouse · Spenden</p>
+    <h1>Geben</h1>
+    <p class="sub">Jede Gabe hilft, dass Menschen zusammenkommen, beten und Jesus begegnen.</p>
+    <nav class="jump" aria-label="Auf dieser Seite">
+      <a href="#warum">Warum wir geben</a>
+      <a href="#geben">So kannst du geben</a>
+    </nav>
+  </div>
+</div>
+
+<main>
+<section id="warum">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Ein kurzes Teaching</p>
+      <h2>Warum wir geben</h2>
+      <p class="lead">Geben ist kein Muss und kein Eintrittspreis. Es ist eine Antwort auf das, was Gott uns zuerst geschenkt hat.</p>
+    </div>
+    <div class="reasons">
+      <article class="reason"><span class="no">01</span><h3>Gott hat zuerst gegeben</h3>
+        <p>Bevor wir irgendetwas geben, hat Gott uns das Größte geschenkt: seinen Sohn. Unser Geben ist eine Antwort auf seine Liebe.</p>
+        <blockquote>„Also hat Gott die Welt geliebt, dass er seinen eingeborenen Sohn gab.“<cite>Johannes 3,16</cite></blockquote></article>
+      <article class="reason"><span class="no">02</span><h3>Alles gehört ihm</h3>
+        <p>Was wir haben, haben wir aus Gottes Hand bekommen. Wenn wir geben, geben wir ihm nur zurück, was ohnehin von ihm kommt. Geben ist Anbetung.</p>
+        <blockquote>„Von dir ist's alles gekommen, und von deiner Hand haben wir dir's gegeben.“<cite>1. Chronik 29,14</cite></blockquote></article>
+      <article class="reason"><span class="no">03</span><h3>Mit fröhlichem Herzen</h3>
+        <p>Gott schaut nicht auf die Höhe der Summe, sondern auf das Herz. Gib so, wie du es dir vorgenommen hast, frei und nicht aus Druck.</p>
+        <blockquote>„Ein jeglicher nach seiner Willkür, nicht mit Unwillen oder aus Zwang; denn einen fröhlichen Geber hat Gott lieb.“<cite>2. Korinther 9,7</cite></blockquote></article>
+      <article class="reason"><span class="no">04</span><h3>Gemeinsam etwas bewegen</h3>
+        <p>Die ersten Christen haben geteilt, damit niemand Mangel hatte und das Evangelium weitergehen konnte. Wenn wir zusammenlegen, wird möglich, was einer allein nicht schafft: Räume, Gebetsabende, Gemeinschaft über Gemeindegrenzen hinweg.</p>
+        <blockquote>„Alle aber, die gläubig waren geworden, waren beieinander und hielten alle Dinge gemein.“<cite>Apostelgeschichte 2,44</cite></blockquote></article>
+      <article class="reason"><span class="no">05</span><h3>Gott versorgt</h3>
+        <p>Geben ist auch Vertrauen: Wir lassen los und glauben, dass Gott für uns sorgt. Wer gibt, erlebt Gottes Treue.</p>
+        <blockquote>„Gebet, so wird euch gegeben.“<cite>Lukas 6,38</cite></blockquote></article>
+      <article class="reason"><span class="no">06</span><h3>Für die Menschen um uns</h3>
+        <p>Jede Spende hilft, dass Menschen in unseren Städten einen Ort finden, an dem für sie gebetet wird und sie Jesus begegnen können.</p>
+        <blockquote>„Suchet der Stadt Bestes … und betet für sie zum HERRN.“<cite>Jeremia 29,7</cite></blockquote></article>
+    </div>
+    <p class="note" style="text-align:center;margin-top:18px">Bibelzitate nach der Lutherbibel 1912.</p>
+  </div>
+</section>
+
+<section class="paper" id="geben">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Danke für dein Herz</p>
+      <h2>So kannst du geben</h2>
+      <p class="lead">Jeder Betrag hilft, ob einmalig oder regelmäßig.</p>
+    </div>
+    <div class="ways" id="ways">
+      <p class="soon-box" id="loading">Spendenmöglichkeiten werden geladen …</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Transparent</p>
+      <h2>Wofür deine Spende eingesetzt wird</h2>
+      <p class="lead">Jeder Euro wird im Finanzplan festgehalten. Ausgaben werden mit Beleg dokumentiert und im Leitungsteam gemeinsam freigegeben.</p>
+    </div>
+    <div class="uses">
+      <span>Räume für Gebetsabende</span><span>Ton- &amp; Technik</span><span>Essen &amp; Gastfreundschaft</span><span>Material &amp; Druck</span><span>Gebetsgruppen &amp; Lehre</span><span>Einsätze in unseren Städten</span>
+    </div>
+  </div>
+</section>
+
+<div class="band">
+  <div class="wrap">
+    <p class="eyebrow">2. Korinther 9,7</p>
+    <p class="big">Einen fröhlichen Geber<br><b>hat Gott lieb.</b></p>
+    <div class="btns"><a class="btn" href="../gebet/">Gebetsanliegen teilen</a></div>
+  </div>
+</div>
+</main>
+
+<footer>© 2026 Powerhouse</footer>
+
+<script src="/assets/motion.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const fmtIban = (s) => s.replace(/(.{4})/g, "$1 ").trim();
+
+function row(label, value, copyVal) {
+  const d = el("div"); d.appendChild(el("dt", null, label));
+  const dd = el("dd", null, value);
+  if (copyVal) { const b = el("button", "copy", "Kopieren"); b.type = "button";
+    b.onclick = async () => { try { await navigator.clipboard.writeText(copyVal); b.textContent = "Kopiert ✓"; b.classList.add("ok"); setTimeout(() => { b.textContent = "Kopieren"; b.classList.remove("ok"); }, 1800); } catch { prompt("Zum Kopieren:", copyVal); } };
+    dd.appendChild(b); }
+  d.appendChild(dd); return d;
+}
+
+async function load() {
+  let d = {};
+  try { d = await (await fetch("/api/donate", { cache: "no-store" })).json(); } catch {}
+  const w = $("ways"); w.textContent = "";
+  let any = false;
+  if (d.iban) {
+    any = true;
+    const c = el("article", "way"); c.append(el("h3", null, "Überweisung"), el("p", null, "Direkt von deinem Konto, auch als Dauerauftrag möglich."));
+    const dl = el("dl", "bank");
+    if (d.holder) dl.appendChild(row("Empfänger", d.holder, d.holder));
+    dl.appendChild(row("IBAN", fmtIban(d.iban), d.iban));
+    if (d.bic) dl.appendChild(row("BIC", d.bic, d.bic));
+    if (d.bank) dl.appendChild(row("Bank", d.bank));
+    dl.appendChild(row("Verwendungszweck", d.purpose || "Spende POWERHOUSE", d.purpose || "Spende POWERHOUSE"));
+    c.appendChild(dl); w.appendChild(c);
+  }
+  if (/^https:\/\/(www\.)?paypal\.(me|com)\//i.test(d.paypal || "")) {
+    any = true;
+    const c = el("article", "way"); c.append(el("h3", null, "PayPal"), el("p", null, "Schnell und einfach mit PayPal spenden."));
+    const a = el("a", "btn", "Mit PayPal spenden"); a.href = d.paypal; a.target = "_blank"; a.rel = "noopener"; c.appendChild(a); w.appendChild(c);
+  }
+  const cash = el("article", "way"); cash.append(el("h3", null, "Bei unseren Abenden"), el("p", null, "Du kannst auch direkt vor Ort bei unseren Gebetsabenden geben. Sprich uns gerne an."));
+  w.appendChild(cash);
+  if (!any) w.prepend(el("p", "soon-box", "Online-Spendenmöglichkeiten folgen in Kürze."));
+  if (d.note) { const n = el("p", "soon-box", d.note); n.style.gridColumn = "1/-1"; n.style.textAlign = "center"; w.appendChild(n); }
+  if (window.phReveal) window.phReveal();
+}
+load();
+</script>
+</body>
+</html>
