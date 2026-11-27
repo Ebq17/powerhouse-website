@@ -42,11 +42,11 @@
 .chip span,.persons label,.seg3 label,.seg span{transition:background .2s,color .2s,border-color .2s,transform .18s}
 .chip input:checked + span{animation:tap .35s ease}
 @keyframes tap{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
-.event figure img,.point,.pillar,.group,.more article,.promise div{transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
+.event figure img,.point,.pillar,.belief,.group,.more article,.promise div{transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
 .event figure:hover img{transform:translateY(-6px) rotate(-.6deg)}
-.pillar:hover,.group:hover,.more article:hover,.promise div:hover{transform:translateY(-4px)}
-.pillar .no,.promise .no{display:inline-block;transition:transform .4s}
-.pillar:hover .no,.promise div:hover .no{transform:translateX(6px)}
+.pillar:hover,.belief:hover,.group:hover,.more article:hover,.promise div:hover{transform:translateY(-4px)}
+.pillar .no,.belief .no,.promise .no{display:inline-block;transition:transform .4s}
+.pillar:hover .no,.belief:hover .no,.promise div:hover .no{transform:translateX(6px)}
 .band p.big b{background:linear-gradient(90deg,var(--ember) 0%,#ff5a6e 50%,var(--ember) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:-200% 0}}
 .status i{animation:dot 1.8s ease-in-out infinite}

@@ -174,6 +174,14 @@ footer{background:var(--black);color:rgba(255,255,255,.75);padding-block:64px 40
 
 
 [hidden]{display:none!important}
+.beliefs-sec{background:var(--paper)}
+.beliefs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);margin-top:24px;width:100%;text-align:left}
+.belief{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:30px 28px;display:grid;gap:10px;align-content:start;background:var(--white)}
+.belief .no{font:300 13px/1 var(--display);letter-spacing:.2em;color:var(--ember)}
+.belief h3{font-size:17px;letter-spacing:.14em;line-height:1.4}
+.belief p{margin:0;color:#3D3A36;font-size:15.5px}
+@media (max-width:760px){.beliefs{grid-template-columns:1fr}.belief{padding:24px 20px}}
+
 .ev-empty{max-width:640px;margin:0 auto}
 .status{display:inline-flex;align-items:center;gap:10px;font:400 13px/1 var(--display);text-transform:uppercase;letter-spacing:.2em}
 .status i{width:8px;height:8px;border-radius:50%;background:var(--ember);flex:none}
@@ -208,6 +216,7 @@ footer{background:var(--black);color:rgba(255,255,255,.75);padding-block:64px 40
     <nav aria-label="Hauptmenü">
       <a href="#event">Event</a>
       <a href="#ueber-uns">Über uns</a>
+      <a href="#glaube">Glaube</a>
       <a href="gebet/">Gebet</a>
     </nav>
     <a class="mark" href="#top">Powerhouse</a>
@@ -237,6 +246,23 @@ footer{background:var(--black);color:rgba(255,255,255,.75);padding-block:64px 40
     <p class="eyebrow">Powerhouse</p>
     <h2>Über uns</h2>
     <p class="prose">POWERHOUSE ist eine Gebets- und Event-Bewegung. Christen aus verschiedenen Gemeinden kommen zusammen, um gemeinsam zu beten, Gott anzubeten und für die Menschen in ihren Städten einzustehen. Gerade sind wir vor allem in Mainz und Wiesbaden unterwegs und gespannt, wohin Gott uns noch führt. Bei unseren Abenden erwarten dich Gebet, Lobpreis, eine Botschaft aus der Bibel und echte Gemeinschaft. Jeder ist herzlich willkommen.</p>
+  </div>
+</section>
+
+<section id="glaube" class="beliefs-sec">
+  <div class="wrap center">
+    <p class="eyebrow">Über uns</p>
+    <h2>Wofür wir stehen und was wir glauben</h2>
+    <div class="beliefs">
+        <div class="belief"><span class="no">01</span><h3>Der eine Gott in drei Personen (Dreieinigkeit)</h3><p>Wir glauben an den einen wahren Gott, der in drei Personen existiert – als Vater, Sohn und Heiliger Geist, die eins im Wesen sind. Gott ist also keine einzelne Person, sondern offenbart sich in dieser dreifaltigen Einigkeit.</p></div>
+        <div class="belief"><span class="no">02</span><h3>Die Heilige Schrift</h3><p>Wir glauben, dass die Bibel von Gott inspiriert und unfehlbar ist und als maßgebliche Grundlage für unseren Glauben dient.</p></div>
+        <div class="belief"><span class="no">03</span><h3>Jesus Christus</h3><p>Wir glauben an Jesus Christus, den einziggeborenen Sohn Gottes. Er wurde von einer Jungfrau geboren, starb stellvertretend für unsere Sünden am Kreuz, ist auferstanden und wird wiederkommen.</p></div>
+        <div class="belief"><span class="no">04</span><h3>Mensch, Sünde und Erlösung</h3><p>Der Mensch wurde als Ebenbild Gottes geschaffen, kam jedoch durch den Sündenfall in die Sünde. Die Errettung geschieht allein aus Gnade durch den persönlichen Glauben an Jesus Christus und sein Sühneopfer, und nicht durch äußere Handlungen.</p></div>
+        <div class="belief"><span class="no">05</span><h3>Wassertaufe</h3><p>Wir praktizieren die Wassertaufe durch Untertauchen als biblischen Schritt des Gehorsams. Dabei betonen wir klar, dass die Taufe allein den Menschen nicht errettet, sondern die Errettung ausschließlich durch den Glauben an Jesus Christus empfangen wird.</p></div>
+        <div class="belief"><span class="no">06</span><h3>Gaben des Heiligen Geistes</h3><p>Wir glauben an das kraftvolle Wirken und an alle Gaben des Heiligen Geistes, die den Gläubigen heute geschenkt sind.</p></div>
+        <div class="belief"><span class="no">07</span><h3>Zungensprache</h3><p>Wir glauben an die Zungensprache als einen geistlichen Ausdruck und ein Zeichen des Wirkens des Heiligen Geistes im Leben der Gläubigen.</p></div>
+        <div class="belief"><span class="no">08</span><h3>Göttliche Heilung</h3><p>Wir glauben an göttliche Heilung von Krankheiten durch die Kraft und das Sühnewerk Jesu Christi.</p></div>
+    </div>
   </div>
 </section>
 

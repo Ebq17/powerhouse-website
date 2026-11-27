@@ -25,7 +25,7 @@
   /* Einblenden beim Scrollen */
   const SEL = [
     "main section .eyebrow", "main section h2", "main section .prose", "main section .lead", ".event figure", ".ev-text > *",
-    ".pillar", ".more article", ".promise > div", ".group", ".form-card", ".send", ".seats", ".band .eyebrow", ".band .big",
+    ".pillar", ".belief", ".more article", ".promise > div", ".group", ".form-card", ".send", ".seats", ".band .eyebrow", ".band .big",
     ".band .btns", ".follow .handle", ".follow .btns", ".foot > div", ".rule",
   ].join(",");
   const io = "IntersectionObserver" in window && !reduce
