@@ -170,6 +170,23 @@ select:focus{border-color:var(--ink)}
 .uses{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:760px;margin:0 auto}
 .uses span{border:1px solid var(--line);background:var(--white);padding:10px 14px;font-size:14px}
 .soon-box{color:var(--muted);font-size:14px;margin:0}
+.way.live{position:relative;overflow:hidden;background:var(--black);color:var(--white);border-color:var(--black);min-height:320px;justify-items:center;text-align:center;align-content:center;gap:16px}
+.way.live::before{content:"";position:absolute;left:50%;top:38%;width:420px;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(200,16,46,.38),rgba(200,16,46,.08) 40%,transparent 66%);animation:breathe 7s ease-in-out infinite;pointer-events:none}
+.way.live > *{position:relative}
+.way.live img.lg{width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.3),0 0 40px 4px rgba(200,16,46,.35)}
+.way.live h3{color:var(--white);font-size:18px;letter-spacing:.2em}
+.way.live p{color:rgba(255,255,255,.8)}
+.way.live .btn{background:var(--white);color:var(--ink);border-color:var(--white);width:auto}
+.way.live .btn:hover{background:transparent;color:var(--white)}
+.qr-wrap{display:grid;gap:8px;justify-items:center}
+@media (max-width:760px){
+  .ways{gap:14px}
+  .qr-wrap{display:none}
+  .way.live{min-height:260px}
+  .bank dd{font-size:16px}
+  .copy{padding:10px 12px}
+  .hero .in{padding-block:56px 80px}
+}
 @media (max-width:760px){.reasons{grid-template-columns:1fr}.reason{padding:26px 20px}.way{padding:24px 18px}}
 </style>
 <link rel="stylesheet" href="/assets/motion.css">
@@ -300,10 +317,12 @@ async function load() {
     any = true;
     const c = el("article", "way"); c.append(el("h3", null, "PayPal"), el("p", null, "Schnell und einfach mit PayPal spenden."));
     const a = el("a", "btn", "Mit PayPal spenden"); a.href = d.paypal; a.target = "_blank"; a.rel = "noopener"; c.appendChild(a);
-    if (d.paypalQr === "/images/paypal-qr.png") { const q = el("img"); q.src = d.paypalQr; q.alt = "PayPal-QR-Code zum Spenden"; q.width = 220; q.height = 220; q.style.cssText = "width:220px;height:auto;margin:6px auto 0;display:block"; c.append(el("p", "note", "Oder mit dem Handy scannen:"), q); }
+    if (d.paypalQr === "/images/paypal-qr.png") { const qw = el("div", "qr-wrap"); const q = el("img"); q.src = d.paypalQr; q.alt = "PayPal-QR-Code zum Spenden"; q.width = 200; q.height = 200; q.style.cssText = "width:200px;height:auto"; qw.append(el("p", "note", "Oder mit dem Handy scannen:"), q); c.appendChild(qw); }
     w.appendChild(c);
   }
-  const cash = el("article", "way"); cash.append(el("h3", null, "Bei unseren Abenden"), el("p", null, "Du kannst auch direkt vor Ort bei unseren Gebetsabenden geben. Sprich uns gerne an."));
+  const cash = el("article", "way live"); const lg = el("img", "lg"); lg.src = "../images/logo.png"; lg.alt = ""; lg.width = 84; lg.height = 84;
+  const go = el("a", "btn", "Nächster Abend"); go.href = "../#event";
+  cash.append(lg, el("h3", null, "Bei unseren Abenden"), el("p", null, "Gib direkt vor Ort."), go);
   w.appendChild(cash);
   if (!any) w.prepend(el("p", "soon-box", "Online-Spendenmöglichkeiten folgen in Kürze."));
   if (d.note) { const n = el("p", "soon-box", d.note); n.style.gridColumn = "1/-1"; n.style.textAlign = "center"; w.appendChild(n); }

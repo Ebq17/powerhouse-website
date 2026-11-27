@@ -164,8 +164,9 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .drv.ok{color:var(--ok)}.drv.bad{color:var(--ember)}
 .banner{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-left:2px solid var(--ember);background:#FFF7F7;font-size:14px}
 .banner.ok{border-color:var(--ok);background:#F3FAF6}
-.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-@media (max-width:700px){.mini{grid-template-columns:1fr}}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.mini .wide{grid-column:span 2}.mini .wide3{grid-column:span 3}
+@media (max-width:700px){.mini{grid-template-columns:1fr}.mini .wide,.mini .wide3,.mini > *{grid-column:1/-1!important}}
 /* Tafel */
 #tafel{position:fixed;inset:0;background:var(--black);color:#fff;z-index:60;overflow:auto;padding:6vh 6vw}
 #tafel .top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:5vh}
@@ -368,7 +369,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
     <div><p class="eyebrow">Belege, Protokolle, Präsentationen, Fotos</p><h2>Datei hochladen</h2></div>
     <div class="mini">
       <label class="f" for="up-cat">Kategorie<select id="up-cat"></select></label>
-      <label class="f" for="up-note" style="grid-column:span 3">Notiz <small>(optional, z. B. „Beleg Getränke 04.12.“)</small><input id="up-note" type="text" maxlength="300"></label>
+      <label class="f wide3" for="up-note">Notiz <small>(optional, z. B. „Beleg Getränke 04.12.“)</small><input id="up-note" type="text" maxlength="300"></label>
     </div>
     <label class="drop" id="up-drop"><input type="file" id="up-file" multiple hidden>
       <b>Dateien hier ablegen</b><span class="muted">oder klicken zum Auswählen · bis 4 MB pro Datei · wird automatisch in Google Drive gesichert</span></label>
@@ -388,7 +389,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
       <label class="f" for="dn-iban">IBAN<input id="dn-iban" type="text" maxlength="40" autocomplete="off" spellcheck="false"></label>
       <label class="f" for="dn-bic">BIC <small>(optional)</small><input id="dn-bic" type="text" maxlength="20" autocomplete="off"></label>
       <label class="f" for="dn-bank">Bank <small>(optional)</small><input id="dn-bank" type="text" maxlength="80"></label>
-      <label class="f" for="dn-paypal" style="grid-column:span 2">PayPal-Link <small>(z. B. https://paypal.me/…)</small><input id="dn-paypal" type="text" maxlength="200"></label>
+      <label class="f wide" for="dn-paypal">PayPal-Link <small>(z. B. https://paypal.me/…)</small><input id="dn-paypal" type="text" maxlength="200"></label>
       <label class="f" for="dn-purpose">Verwendungszweck<input id="dn-purpose" type="text" maxlength="80" placeholder="Spende POWERHOUSE"></label>
       <label class="f" for="dn-note">Hinweis <small>(optional)</small><input id="dn-note" type="text" maxlength="300"></label>
       <div class="row" style="grid-column:1/-1"><button class="btn sm" type="submit">Speichern</button><a class="x" href="/spenden/" target="_blank" rel="noopener">Spendenseite ansehen ↗</a><p class="msg" id="dn-msg"></p></div>
