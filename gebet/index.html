@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gebet · POWERHOUSE Mainz</title>
+<meta name="description" content="Teile dein Gebetsanliegen mit POWERHOUSE, anonym oder mit Namen. Wir stehen für dich im Gebet ein.">
+<meta name="theme-color" content="#0B0B0B">
+<link rel="icon" href="../images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@400;500&display=swap">
+<style>
+
+:root{
+  --black:#0B0B0B; --ink:#161616; --white:#FFFFFF; --paper:#F2F1EF; --line:#DCDAD6;
+  --muted:#6E6B66; --ember:#C8102E; --err:#B3261E;
+  --display:"Jost","Futura","Avenir Next","Helvetica Neue",Arial,sans-serif;
+  --text:"Inter","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--white);color:var(--ink);font:16px/1.7 var(--text);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px))}
+.eyebrow{font:400 13px/1.4 var(--display);text-transform:uppercase;letter-spacing:.2em;color:var(--muted);margin:0}
+h1,h2,h3{margin:0;font-family:var(--display);font-weight:300;text-transform:uppercase;letter-spacing:.24em;text-wrap:balance}
+
+.bar{position:sticky;top:0;z-index:20;background:var(--black);color:var(--white);padding-top:env(safe-area-inset-top,0px)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.mark{font:400 15px/1 var(--display);letter-spacing:.32em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.bar a.small{font:400 12px/1 var(--display);text-transform:uppercase;letter-spacing:.2em;text-decoration:none;opacity:.85}
+.bar a.small:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
+
+.hero{background:var(--black);color:var(--white);text-align:center;position:relative}
+.hero::after{content:"";position:absolute;left:50%;bottom:0;width:1px;height:60px;background:linear-gradient(180deg,transparent,var(--ember))}
+.hero .in{display:grid;gap:20px;justify-items:center;padding-block:70px 96px}
+.hero .logo{width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.hero .eyebrow{color:rgba(255,255,255,.7)}
+.hero h1{font-size:clamp(32px,6vw,64px);letter-spacing:.2em;padding-left:.2em}
+.hero p.sub{margin:0;font:300 clamp(16px,2vw,19px)/1.6 var(--display);letter-spacing:.06em;max-width:580px;color:rgba(255,255,255,.88)}
+.jump{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.jump a{font:400 12px/1 var(--display);text-transform:uppercase;letter-spacing:.18em;text-decoration:none;border:1px solid rgba(255,255,255,.5);padding:12px 16px}
+.jump a:hover{background:var(--white);color:var(--ink)}
+
+section{padding-block:84px}
+.head{text-align:center;display:grid;gap:14px;justify-items:center;margin-bottom:40px}
+.head h2{font-size:clamp(24px,3.4vw,36px)}
+.head p.lead{margin:0;max-width:640px;color:#3D3A36}
+.paper{background:var(--paper)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:220px;padding:17px 28px;font:400 13px/1 var(--display);text-transform:uppercase;letter-spacing:.2em;text-decoration:none;cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:var(--white);transition:background .2s,color .2s}
+.btn:hover{background:transparent;color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--white)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn[disabled]:hover{background:var(--ink);color:var(--white)}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+
+
+/* Gruppen */
+.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.group{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:30px 26px;display:grid;gap:12px;align-content:start;background:var(--white)}
+.group h3{font-size:16px;letter-spacing:.16em}
+.group p{margin:0;color:#3D3A36;font-size:15px}
+.group .btn{min-width:0;width:100%;margin-top:6px}
+.group.main{background:var(--black);color:var(--white)}
+.group.main p{color:rgba(255,255,255,.8)}
+.group.main .btn{background:var(--white);color:var(--ink);border-color:var(--white)}
+.group.main .btn:hover{background:transparent;color:var(--white)}
+.soon{font:400 11px/1 var(--display);text-transform:uppercase;letter-spacing:.18em;color:var(--ember)}
+
+.band{background:var(--black);color:var(--white);text-align:center;padding-block:80px}
+.band p.big{margin:0 auto;font:300 clamp(20px,3.4vw,34px)/1.45 var(--display);text-transform:uppercase;letter-spacing:.18em;max-width:860px}
+.band p.big b{font-weight:300;color:var(--ember)}
+.band .eyebrow{color:rgba(255,255,255,.6);margin-bottom:18px}
+.band .btns{display:flex;justify-content:center;margin-top:30px}
+.band .btn{background:var(--white);color:var(--ink);border-color:var(--white)}
+.band .btn:hover{background:transparent;color:var(--white)}
+
+footer{background:var(--black);color:rgba(255,255,255,.55);padding-block:28px;border-top:1px solid rgba(255,255,255,.12);font:400 11px/1.4 var(--display);text-transform:uppercase;letter-spacing:.22em;text-align:center}
+
+
+/* Formular */
+.form-card{max-width:760px;margin:0 auto;background:var(--white);border:1px solid var(--line);padding:40px}
+form{display:grid;gap:30px}
+.step{display:grid;gap:14px;border:0;margin:0;padding:0;min-width:0}
+.step legend,.step > .lbl{font:400 13px/1.3 var(--display);text-transform:uppercase;letter-spacing:.18em;padding:0;margin-bottom:4px;display:flex;gap:12px;align-items:baseline}
+.step .n{color:var(--ember);font-weight:400}
+.step .hint{margin:0;color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;cursor:pointer}
+.chip input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0}
+.chip span{display:inline-flex;align-items:center;gap:9px;font:400 14px/1.2 var(--text);padding:11px 14px;border:1px solid var(--line);background:var(--white);color:var(--ink);transition:background .15s,border-color .15s}
+.chip span::before{content:"";width:10px;height:10px;border:1px solid currentColor;flex:none}
+.chip:hover span{border-color:var(--ink)}
+.chip input:checked + span{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.chip input:checked + span::before{background:var(--ember);border-color:var(--ember)}
+.chip input:focus-visible + span{outline:2px solid var(--ember);outline-offset:2px}
+label.f{display:grid;gap:8px;font:400 12px/1.2 var(--display);text-transform:uppercase;letter-spacing:.16em}
+label.f small{text-transform:none;letter-spacing:0;font-family:var(--text);color:var(--muted);font-size:13px}
+input[type=text],input[type=tel],textarea{width:100%;font:16px/1.45 var(--text);color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:0;padding:14px;-webkit-appearance:none;appearance:none}
+textarea{min-height:130px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--ink)}
+input:disabled{background:var(--paper);color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink)}
+.seg label{cursor:pointer;position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:block;text-align:center;padding:14px 10px;font:400 12px/1.2 var(--display);text-transform:uppercase;letter-spacing:.16em}
+.seg input:checked + span{background:var(--ink);color:var(--white)}
+.seg input:focus-visible + span{outline:2px solid var(--ember);outline-offset:-4px}
+.check{display:flex;gap:12px;align-items:flex-start;font:15px/1.5 var(--text);cursor:pointer}
+.check input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--ink);flex:none}
+.hp{position:absolute;left:-9999px}
+.msg{font-size:14px;margin:0;min-height:1em}
+.msg.err{color:var(--err)}
+.note{font-size:13px;color:var(--muted);margin:0}
+.form-card .btn{width:100%}
+.counter{font:400 12px/1 var(--display);text-transform:uppercase;letter-spacing:.16em;color:var(--muted)}
+.counter b{color:var(--ember);font-weight:400}
+.thanks{display:grid;gap:16px;text-align:center;justify-items:center;padding:10px 0}
+.thanks h3{font-size:22px;letter-spacing:.18em}
+.thanks p{margin:0;color:#3D3A36;max-width:480px}
+.thanks .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* Versprechen */
+.promise{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);margin-top:8px}
+.promise div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:30px 26px;display:grid;gap:10px;align-content:start}
+.promise .no{font:300 12px/1 var(--display);letter-spacing:.2em;color:var(--ember)}
+.promise h3{font-size:16px;letter-spacing:.16em;line-height:1.4}
+.promise p{margin:0;color:#3D3A36;font-size:15px}
+
+@media (max-width:900px){ .groups,.promise{grid-template-columns:1fr} }
+@media (max-width:640px){
+  section{padding-block:64px}
+  .form-card{padding:26px 18px}
+  .two{grid-template-columns:1fr}
+  .btn{min-width:0;width:100%}
+  .chip span{font-size:14px;padding:10px 12px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.chip span{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="mark" href="../">Powerhouse</a>
+    <a class="small" href="#gruppen">Gebetsgruppen</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap in">
+    <img class="logo" src="../images/logo.png" alt="POWERHOUSE Logo" width="72" height="72">
+    <p class="eyebrow">Powerhouse · Gebet</p>
+    <h1>Wir beten für dich</h1>
+    <p class="sub">Manchmal fehlt die Kraft, selbst viel zu beten. Genau dafür sind wir da: Wir stehen für dich ein.</p>
+    <nav class="jump" aria-label="Auf dieser Seite">
+      <a href="#anliegen">Anliegen teilen</a>
+      <a href="#gruppen">Gebetsgruppen beitreten</a>
+    </nav>
+  </div>
+</div>
+
+<main>
+<section id="anliegen">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Dein Gebetsanliegen</p>
+      <h2>Womit kämpfst du gerade?</h2>
+      <p class="lead">Tippe einfach an, was dich gerade beschäftigt. Mehrere Punkte sind möglich. Wenn du magst, kannst du unten mehr erzählen. Du kannst ganz anonym bleiben.</p>
+    </div>
+
+    <div class="form-card" id="box">
+      <div id="form-view">
+        <form name="gebetsanliegen" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="pform" novalidate>
+          <input type="hidden" name="form-name" value="gebetsanliegen">
+          <input type="hidden" name="themen" id="h-themen" value="">
+          <input type="hidden" name="anzahl_themen" id="h-anzahl" value="">
+          <p class="hp"><label>Nicht ausfüllen <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+
+          <fieldset class="step">
+            <legend><span class="n">01</span> Aktuell kämpfe ich mit …</legend>
+            <div class="chips" id="chips">
+          <label class="chip"><input type="checkbox" name="t_angst" value="ja" data-label="Ängste & Sorgen"><span>Ängste & Sorgen</span></label>
+          <label class="chip"><input type="checkbox" name="t_depression" value="ja" data-label="Depression & Niedergeschlagenheit"><span>Depression & Niedergeschlagenheit</span></label>
+          <label class="chip"><input type="checkbox" name="t_lust" value="ja" data-label="Lust & Reinheit"><span>Lust & Reinheit</span></label>
+          <label class="chip"><input type="checkbox" name="t_beziehung" value="ja" data-label="Beziehungen & Partnerschaft"><span>Beziehungen & Partnerschaft</span></label>
+          <label class="chip"><input type="checkbox" name="t_familie" value="ja" data-label="Familie"><span>Familie</span></label>
+          <label class="chip"><input type="checkbox" name="t_gesundheit" value="ja" data-label="Gesundheit & Heilung"><span>Gesundheit & Heilung</span></label>
+          <label class="chip"><input type="checkbox" name="t_finanzen" value="ja" data-label="Finanzen & Arbeit"><span>Finanzen & Arbeit</span></label>
+          <label class="chip"><input type="checkbox" name="t_studium" value="ja" data-label="Schule, Studium & Prüfungen"><span>Schule, Studium & Prüfungen</span></label>
+          <label class="chip"><input type="checkbox" name="t_einsamkeit" value="ja" data-label="Einsamkeit"><span>Einsamkeit</span></label>
+          <label class="chip"><input type="checkbox" name="t_sucht" value="ja" data-label="Sucht & Abhängigkeit"><span>Sucht & Abhängigkeit</span></label>
+          <label class="chip"><input type="checkbox" name="t_selbstwert" value="ja" data-label="Identität & Selbstwert"><span>Identität & Selbstwert</span></label>
+          <label class="chip"><input type="checkbox" name="t_vergebung" value="ja" data-label="Vergebung & Verletzungen"><span>Vergebung & Verletzungen</span></label>
+          <label class="chip"><input type="checkbox" name="t_trauer" value="ja" data-label="Trauer & Verlust"><span>Trauer & Verlust</span></label>
+          <label class="chip"><input type="checkbox" name="t_glaube" value="ja" data-label="Glaube & Nähe zu Gott"><span>Glaube & Nähe zu Gott</span></label>
+          <label class="chip"><input type="checkbox" name="t_fuehrung" value="ja" data-label="Führung & Entscheidungen"><span>Führung & Entscheidungen</span></label>
+          <label class="chip"><input type="checkbox" name="t_rettung" value="ja" data-label="Familie & Freunde, die Jesus kennenlernen sollen"><span>Familie & Freunde, die Jesus kennenlernen sollen</span></label>
+            </div>
+            <p class="counter" id="counter">Noch nichts ausgewählt</p>
+          </fieldset>
+
+          <div class="step">
+            <p class="lbl"><span class="n">02</span> Möchtest du mehr erzählen? <small style="text-transform:none;letter-spacing:0;font-family:var(--text);color:var(--muted)">(freiwillig)</small></p>
+            <label class="f" for="f-eigen">Ein Gebetspunkt, den es oben nicht gibt
+              <input id="f-eigen" name="eigener_punkt" type="text" maxlength="120" placeholder="z. B. Wohnungssuche, Aufenthalt, Führerschein …">
+            </label>
+            <label class="f" for="f-text">Genauer beschreiben
+              <textarea id="f-text" name="beschreibung" maxlength="2000" placeholder="Schreib so viel oder so wenig, wie du möchtest."></textarea>
+            </label>
+          </div>
+
+          <fieldset class="step">
+            <legend><span class="n">03</span> Wer bist du?</legend>
+            <div class="seg" role="radiogroup">
+              <label><input type="radio" name="absender" value="anonym" checked><span>Anonym senden</span></label>
+              <label><input type="radio" name="absender" value="mit Namen"><span>Mit Namen</span></label>
+            </div>
+            <div id="who" hidden>
+              <div class="two">
+                <label class="f" for="f-name">Dein Name
+                  <input id="f-name" name="name" type="text" autocomplete="given-name" placeholder="Vorname reicht" disabled>
+                </label>
+                <label class="f" for="f-tel">Telefon <small>(freiwillig)</small>
+                  <input id="f-tel" name="telefon" type="tel" autocomplete="tel" inputmode="tel" placeholder="Nur wenn wir uns melden dürfen" disabled>
+                </label>
+              </div>
+            </div>
+            <label class="check" id="contact-wrap" hidden><input type="checkbox" name="kontakt_erwuenscht" value="ja" id="f-contact" disabled> Bitte meldet euch bei mir, ich möchte, dass jemand mit mir betet.</label>
+          </fieldset>
+
+          <div class="step">
+            <label class="check"><input type="checkbox" name="mitbeten" value="ja"> Ich möchte auch für andere mitbeten und einer Gebetsgruppe beitreten.</label>
+          </div>
+
+          <div class="step">
+            <button class="btn" type="submit" id="f-submit">Gebetsanliegen senden</button>
+            <p class="msg" id="f-msg" role="status" aria-live="polite"></p>
+            <p class="note">Dein Anliegen wird nirgends öffentlich angezeigt. Nur das POWERHOUSE-Gebetsteam liest es. Beim Gebetsabend nennen wir nur Themen, nie Namen.</p>
+          </div>
+        </form>
+      </div>
+
+      <div class="thanks" id="done-view" hidden>
+        <h3>Wir beten für dich</h3>
+        <p>Dein Anliegen ist angekommen. „Alle eure Sorge werft auf ihn; denn er sorgt für euch.“ (1. Petrus 5,7)</p>
+        <p>Magst du Teil unserer Gebetsgemeinschaft werden? Dort beten wir weiter füreinander.</p>
+        <div class="btns">
+          <a class="btn" href="#gruppen">Gebetsgruppe beitreten</a>
+          <button class="btn ghost" type="button" id="again">Weiteres Anliegen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="paper">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Unser Versprechen</p>
+      <h2>Was mit deinem Anliegen passiert</h2>
+    </div>
+    <div class="promise">
+      <div><span class="no">I</span><h3>Beim Gebetsabend</h3><p>Wir sammeln alle Gebetspunkte und bringen sie beim Gebetsabend gemeinsam vor Gott. Die Themen schreiben wir an die Tafel, ohne Namen.</p></div>
+      <div><span class="no">II</span><h3>In unserer Gebetsgruppe</h3><p>Wir versuchen, jeden Punkt beim Abend aufzugreifen. Wenn die Zeit nicht reicht, beten wir in unserer Gebetsgruppe weiter für jedes Anliegen.</p></div>
+      <div><span class="no">III</span><h3>Für dich da</h3><p>Wenn du deine Nummer dagelassen hast und es dir wünschst, meldet sich jemand aus dem Team und betet mit dir.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="gruppen">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Gemeinsam beten</p>
+      <h2>Gebetsgruppen</h2>
+      <p class="lead">Du bist herzlich eingeladen, mitzubeten. Tritt unserer WhatsApp-Community bei und such dir die Gruppe aus, die zu dir passt.</p>
+    </div>
+    <div class="groups" id="groups"></div>
+  </div>
+</section>
+
+<div class="band">
+  <div class="wrap">
+    <p class="eyebrow">Powerhouse · Mainz &amp; Wiesbaden</p>
+    <p class="big">Wir stehen für die ein,<br><b>die gerade keine Kraft haben.</b></p>
+    <div class="btns"><a class="btn" href="../">Zur Startseite</a></div>
+  </div>
+</div>
+</main>
+
+<footer>© 2026 Powerhouse · Mainz</footer>
+
+<script>
+/* ── Hier anpassen ─────────────────────────────────────────────
+   WhatsApp-Links: In WhatsApp › Community/Gruppe › „Über Link einladen“
+   den Link kopieren und zwischen die Anführungszeichen setzen.
+   Leer lassen = Kachel zeigt „Link folgt bald“.                      */
+const GROUPS = [
+  { main: true, title: "POWERHOUSE Community", text: "Alle Infos, Gebetsabende und Ankündigungen an einem Ort.", link: "" },
+  { title: "Gebetsgruppe", text: "Hier beten wir füreinander und stehen für die gesammelten Anliegen ein.", link: "" },
+  { title: "Fürbitte für Mainz & Wiesbaden", text: "Gemeinsam beten wir für unsere Städte.", link: "" }
+];
+
+const $ = (id) => document.getElementById(id);
+const form = $("pform");
+const boxes = [...form.querySelectorAll('#chips input[type=checkbox]')];
+
+function updateCounter() {
+  const n = boxes.filter(b => b.checked).length;
+  const c = $("counter"); c.textContent = "";
+  if (!n) { c.textContent = "Noch nichts ausgewählt"; return; }
+  const b = document.createElement("b"); b.textContent = n + " ausgewählt"; c.appendChild(b);
+}
+boxes.forEach(b => b.addEventListener("change", updateCounter));
+
+function setWho() {
+  const named = form.querySelector('input[name=absender]:checked').value !== "anonym";
+  $("who").hidden = !named; $("contact-wrap").hidden = !named;
+  ["f-name", "f-tel", "f-contact"].forEach(id => { const el = $(id); el.disabled = !named; if (!named) { el.value = el.type === "checkbox" ? "ja" : ""; el.checked = false; } });
+}
+form.querySelectorAll('input[name=absender]').forEach(r => r.addEventListener("change", setWho));
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msg = $("f-msg"); msg.className = "msg"; msg.textContent = "";
+  const chosen = boxes.filter(b => b.checked).map(b => b.dataset.label);
+  const eigen = $("f-eigen").value.trim(), text = $("f-text").value.trim();
+  if (!chosen.length && !eigen && !text) { msg.className = "msg err"; msg.textContent = "Wähle mindestens einen Punkt aus oder schreib dein Anliegen auf."; return; }
+  if ($("f-contact").checked && !$("f-tel").value.trim()) { msg.className = "msg err"; msg.textContent = "Damit wir uns melden können, trag bitte deine Telefonnummer ein."; $("f-tel").focus(); return; }
+  $("h-themen").value = chosen.join("; ");
+  $("h-anzahl").value = String(chosen.length);
+  const btn = $("f-submit"); btn.disabled = true; btn.textContent = "Wird gesendet …";
+  try {
+    const res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams(new FormData(form)).toString() });
+    if (!res.ok) throw new Error(res.status);
+    $("form-view").hidden = true; $("done-view").hidden = false;
+    $("box").scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch {
+    msg.className = "msg err"; msg.textContent = "Das hat nicht geklappt. Prüf deine Internetverbindung und versuch es noch einmal.";
+  } finally { btn.disabled = false; btn.textContent = "Gebetsanliegen senden"; }
+});
+$("again").addEventListener("click", () => {
+  form.reset(); setWho(); updateCounter();
+  $("done-view").hidden = true; $("form-view").hidden = false;
+  $("anliegen").scrollIntoView({ behavior: "smooth" });
+});
+
+const gw = $("groups");
+GROUPS.forEach(g => {
+  const el = document.createElement("article"); el.className = "group" + (g.main ? " main" : "");
+  const h = document.createElement("h3"); h.textContent = g.title;
+  const p = document.createElement("p"); p.textContent = g.text;
+  el.append(h, p);
+  if (/^https:\/\/(chat\.whatsapp\.com|(www\.)?whatsapp\.com)\//.test(g.link)) {
+    const a = document.createElement("a"); a.className = "btn" + (g.main ? "" : " ghost");
+    a.href = g.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Auf WhatsApp beitreten";
+    el.appendChild(a);
+  } else {
+    const s = document.createElement("span"); s.className = "soon"; s.textContent = "Link folgt bald"; el.appendChild(s);
+  }
+  gw.appendChild(el);
+});
+</script>
+</body>
+</html>

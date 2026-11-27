@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Auswertung Gebetsanliegen · POWERHOUSE</title>
+<link rel="icon" href="../images/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@400;500&display=swap">
+<style>
+:root{--black:#0B0B0B;--ink:#161616;--white:#fff;--paper:#F2F1EF;--line:#DCDAD6;--muted:#6E6B66;--ember:#C8102E;
+--display:"Jost","Futura","Helvetica Neue",Arial,sans-serif;--text:"Inter","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--text)}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{background:var(--black);color:#fff}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+.mark{font:400 14px/1 var(--display);letter-spacing:.3em;text-transform:uppercase}
+h1,h2,h3{font-family:var(--display);font-weight:300;text-transform:uppercase;letter-spacing:.18em;margin:0}
+h1{font-size:clamp(22px,3vw,30px)}
+h2{font-size:18px}
+.eyebrow{font:400 12px/1.3 var(--display);text-transform:uppercase;letter-spacing:.2em;color:var(--muted);margin:0}
+main{padding:40px 0 80px;display:grid;gap:22px}
+.card{background:#fff;border:1px solid var(--line);padding:28px;display:grid;gap:16px;min-width:0}
+.drop{border:1px dashed #9A968F;padding:34px 20px;text-align:center;cursor:pointer;background:#FBFAF8}
+.drop.over{border-color:var(--ember);background:#fff}
+.drop b{font-family:var(--display);font-weight:400;letter-spacing:.14em;text-transform:uppercase}
+.steps{margin:0;padding-left:20px;color:#3D3A36}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 20px;font:400 12px/1 var(--display);text-transform:uppercase;letter-spacing:.18em;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);background:#fff}
+.kpi{padding:20px;display:grid;gap:4px}
+.kpi+.kpi{border-left:1px solid var(--line)}
+.kpi span{font:400 11px/1.3 var(--display);text-transform:uppercase;letter-spacing:.18em;color:var(--muted)}
+.kpi b{font:300 32px/1 var(--display)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,240px) 1fr 70px;gap:14px;align-items:center}
+.bar .l{font-size:14px;overflow-wrap:anywhere}
+.bar .t{height:14px;background:var(--paper);position:relative}
+.bar .t i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.bar:first-child .t i{background:var(--ember)}
+.bar .v{font:400 14px/1 var(--display);text-align:right;font-variant-numeric:tabular-nums}
+.list{display:grid;gap:0;border-top:1px solid var(--line)}
+.item{padding:14px 0;border-bottom:1px solid var(--line);display:grid;gap:6px}
+.item .meta{font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{font-size:12px;border:1px solid var(--line);padding:3px 8px}
+.private{background:#FFF7F7;border-color:#EBC9CE}
+.muted{color:var(--muted);margin:0}
+.err{color:#B3261E}
+/* Tafel */
+#tafel{position:fixed;inset:0;background:var(--black);color:#fff;z-index:50;overflow:auto;padding:5vh 6vw}
+#tafel h2{font-size:clamp(26px,4vw,54px);letter-spacing:.2em;margin-bottom:4vh}
+#tafel ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.2vh 5vw;counter-reset:t}
+#tafel li{font:300 clamp(18px,2.4vw,34px)/1.3 var(--display);letter-spacing:.06em;counter-increment:t;display:flex;gap:18px}
+#tafel li::before{content:counter(t,decimal-leading-zero);color:var(--ember);font-size:.7em;padding-top:.3em}
+#tafel .x{position:fixed;top:18px;right:18px}
+#tafel .x .btn{background:#fff;color:var(--ink);border-color:#fff}
+@media (max-width:700px){.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}.bar{grid-template-columns:1fr 60px}.bar .t{grid-column:1/-1;grid-row:2}#tafel ol{grid-template-columns:1fr}}
+@media print{header,.noprint{display:none!important}body{background:#fff}#tafel{position:static;background:#fff;color:#000}#tafel .x{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="mark">Powerhouse</span><span class="eyebrow" style="color:rgba(255,255,255,.6)">Nur fürs Team</span></div></header>
+<main class="wrap">
+  <div class="card noprint">
+    <p class="eyebrow">Gebetsanliegen</p>
+    <h1>Auswertung</h1>
+    <ol class="steps">
+      <li>In Netlify: <b>Projekt › Forms › gebetsanliegen</b> öffnen.</li>
+      <li>Oben rechts <b>„Download as CSV“</b> klicken.</li>
+      <li>Die Datei hier hineinziehen. Sie bleibt auf deinem Gerät und wird nirgends hochgeladen.</li>
+    </ol>
+    <label class="drop" id="drop"><input type="file" id="file" accept=".csv,text/csv" hidden><b>CSV hier ablegen</b><br><span class="muted">oder klicken und Datei auswählen</span></label>
+    <p class="err" id="err" hidden></p>
+  </div>
+
+  <div id="out" hidden style="display:grid;gap:22px">
+    <div class="kpis" id="kpis"></div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><p class="eyebrow">Was die Leute gerade beschäftigt</p><h2>Häufigste Themen</h2></div>
+        <div class="row noprint"><button class="btn" id="btn-tafel" type="button">Tafel-Ansicht</button><button class="btn ghost" type="button" onclick="window.print()">Drucken</button></div>
+      </div>
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">Selbst hinzugefügt</p><h2>Eigene Gebetspunkte</h2>
+      <div class="list" id="own"></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><p class="eyebrow">Ausführliche Anliegen</p><h2>Beschreibungen</h2></div>
+        <label class="row noprint" style="cursor:pointer"><input type="checkbox" id="show-names"> Namen &amp; Nummern zeigen</label>
+      </div>
+      <div class="list" id="texts"></div>
+    </div>
+
+    <div class="card private">
+      <p class="eyebrow">Bitte melden</p><h2>Kontaktwünsche</h2>
+      <p class="muted">Diese Personen möchten, dass sich jemand meldet und mit ihnen betet. Vertraulich behandeln.</p>
+      <div class="list" id="contacts"></div>
+    </div>
+  </div>
+</main>
+
+<div id="tafel" hidden>
+  <div class="x"><button class="btn" type="button" id="close-tafel">Schließen</button></div>
+  <p class="eyebrow" style="color:rgba(255,255,255,.6);margin-bottom:14px">Powerhouse · Wir beten für</p>
+  <h2>Gebetspunkte</h2>
+  <ol id="tafel-list"></ol>
+</div>
+
+<script>
+const TOPICS = [["angst", "Ängste & Sorgen"], ["depression", "Depression & Niedergeschlagenheit"], ["lust", "Lust & Reinheit"], ["beziehung", "Beziehungen & Partnerschaft"], ["familie", "Familie"], ["gesundheit", "Gesundheit & Heilung"], ["finanzen", "Finanzen & Arbeit"], ["studium", "Schule, Studium & Prüfungen"], ["einsamkeit", "Einsamkeit"], ["sucht", "Sucht & Abhängigkeit"], ["selbstwert", "Identität & Selbstwert"], ["vergebung", "Vergebung & Verletzungen"], ["trauer", "Trauer & Verlust"], ["glaube", "Glaube & Nähe zu Gott"], ["fuehrung", "Führung & Entscheidungen"], ["rettung", "Familie & Freunde, die Jesus kennenlernen sollen"]];
+const $ = (id) => document.getElementById(id);
+
+function parseCSV(text) {
+  const rows = []; let row = [], cur = "", q = false;
+  text = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+      else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cur); cur = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cur); cur = ""; if (row.some(c => c !== "")) rows.push(row); row = [];
+    } else cur += ch;
+  }
+  row.push(cur); if (row.some(c => c !== "")) rows.push(row);
+  const head = rows.shift().map(h => h.trim().toLowerCase());
+  return rows.map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
+}
+
+function topicsOf(r) {
+  const set = new Set();
+  (r.themen || "").split(";").map(s => s.trim()).filter(Boolean).forEach(t => set.add(t));
+  TOPICS.forEach(([k, l]) => { const v = (r["t_" + k] || "").toLowerCase(); if (v && v !== "false" && v !== "nein") set.add(l); });
+  return [...set];
+}
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+let DATA = [];
+function render() {
+  const rows = DATA, showNames = $("show-names").checked;
+  const counts = new Map(TOPICS.map(([, l]) => [l, 0]));
+  let anon = 0, contact = 0, helpers = 0;
+  rows.forEach(r => {
+    topicsOf(r).forEach(t => counts.set(t, (counts.get(t) || 0) + 1));
+    if ((r.absender || "anonym") === "anonym" || !r.name) anon++;
+    if (r.kontakt_erwuenscht === "ja" || (r.telefon && r.kontakt_erwuenscht !== "nein" && r.kontakt_erwuenscht)) contact++;
+    if (r.mitbeten === "ja") helpers++;
+  });
+  const k = $("kpis"); k.textContent = "";
+  [["Anliegen gesamt", rows.length], ["Davon anonym", anon], ["Kontakt gewünscht", rows.filter(r => r.kontakt_erwuenscht === "ja").length], ["Wollen mitbeten", helpers]]
+    .forEach(([l, v]) => { const d = el("div", "kpi"); d.append(el("span", null, l), el("b", null, String(v))); k.appendChild(d); });
+
+  const sorted = [...counts.entries()].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  const max = sorted.length ? sorted[0][1] : 1;
+  const bars = $("bars"); bars.textContent = "";
+  if (!sorted.length) bars.appendChild(el("p", "muted", "Noch keine Themen ausgewählt."));
+  sorted.forEach(([l, n]) => {
+    const b = el("div", "bar"); const t = el("div", "t"); const i = el("i"); i.style.width = (n / max * 100) + "%"; t.appendChild(i);
+    const pct = rows.length ? Math.round(n / rows.length * 100) : 0;
+    b.append(el("div", "l", l), t, el("div", "v", n + " · " + pct + " %")); bars.appendChild(b);
+  });
+
+  const own = $("own"); own.textContent = "";
+  const ownList = rows.map(r => r.eigener_punkt).filter(Boolean);
+  if (!ownList.length) own.appendChild(el("p", "muted", "Keine eigenen Punkte."));
+  ownList.forEach(t => own.appendChild(el("div", "item", t)));
+
+  const texts = $("texts"); texts.textContent = "";
+  const withText = rows.filter(r => r.beschreibung);
+  if (!withText.length) texts.appendChild(el("p", "muted", "Keine Beschreibungen."));
+  withText.forEach(r => {
+    const it = el("div", "item"); const tg = el("div", "tags");
+    topicsOf(r).forEach(t => tg.appendChild(el("span", null, t)));
+    if (r.eigener_punkt) tg.appendChild(el("span", null, r.eigener_punkt));
+    const meta = el("div", "meta");
+    meta.appendChild(el("span", null, showNames && r.name ? r.name : "Anonym"));
+    if (showNames && r.telefon) meta.appendChild(el("span", null, r.telefon));
+    const d = r.created_at || r.date || r["created at"]; if (d) meta.appendChild(el("span", null, new Date(d).toLocaleDateString("de-DE")));
+    it.append(tg, el("div", null, r.beschreibung), meta); texts.appendChild(it);
+  });
+
+  const c = $("contacts"); c.textContent = "";
+  const cl = rows.filter(r => r.kontakt_erwuenscht === "ja");
+  if (!cl.length) c.appendChild(el("p", "muted", "Niemand hat um Kontakt gebeten."));
+  cl.forEach(r => {
+    const it = el("div", "item"); it.appendChild(el("b", null, (r.name || "Ohne Namen") + (r.telefon ? " · " + r.telefon : "")));
+    const tg = el("div", "tags"); topicsOf(r).forEach(t => tg.appendChild(el("span", null, t))); if (r.eigener_punkt) tg.appendChild(el("span", null, r.eigener_punkt));
+    it.appendChild(tg); c.appendChild(it);
+  });
+
+  const tl = $("tafel-list"); tl.textContent = "";
+  sorted.forEach(([l]) => tl.appendChild(el("li", null, l)));
+  [...new Set(ownList.map(s => s.trim()))].forEach(s => tl.appendChild(el("li", null, s)));
+  $("out").hidden = false;
+}
+
+function load(file) {
+  $("err").hidden = true;
+  const r = new FileReader();
+  r.onload = () => {
+    try { DATA = parseCSV(String(r.result)); if (!DATA.length) throw 0; render(); }
+    catch { $("err").textContent = "Die Datei konnte nicht gelesen werden. Bitte die CSV aus Netlify › Forms › gebetsanliegen nehmen."; $("err").hidden = false; }
+  };
+  r.readAsText(file, "utf-8");
+}
+$("file").addEventListener("change", e => e.target.files[0] && load(e.target.files[0]));
+const drop = $("drop");
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => e.dataTransfer.files[0] && load(e.dataTransfer.files[0]));
+$("show-names").addEventListener("change", render);
+$("btn-tafel").addEventListener("click", () => { $("tafel").hidden = false; });
+$("close-tafel").addEventListener("click", () => { $("tafel").hidden = true; });
+</script>
+</body>
+</html>
