@@ -188,6 +188,54 @@ select:focus{border-color:var(--ink)}
   .hero .in{padding-block:56px 80px}
 }
 @media (max-width:760px){.reasons{grid-template-columns:1fr}.reason{padding:26px 20px}.way{padding:24px 18px}}
+
+/* ===== V2 Spenden: schnell, mobil, marketing ===== */
+.hero .in{padding-block:46px 56px;gap:14px}
+.hero h1{font-size:clamp(40px,8vw,72px)}
+.hero p.sub{font-size:clamp(17px,2.2vw,20px)}
+.quick{width:100%;max-width:520px;display:grid;gap:12px;margin-top:10px}
+.pp{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:20px 22px;border-radius:14px;background:#FFC439;color:#111;text-decoration:none;font:600 17px/1 var(--text);letter-spacing:.01em;box-shadow:0 10px 30px rgba(255,196,57,.25);transition:transform .15s,box-shadow .15s}
+.pp:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(255,196,57,.35)}
+.pp svg{height:24px;width:auto}
+.alt{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:17px 22px;border-radius:14px;border:1px solid rgba(255,255,255,.35);color:#fff;text-decoration:none;font:500 16px/1 var(--text);background:rgba(255,255,255,.04)}
+.alt:hover{background:rgba(255,255,255,.1)}
+.alt svg{width:20px;height:20px}
+.trust{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:6px;font:400 13px/1.3 var(--text);color:rgba(255,255,255,.7)}
+.trust span{display:inline-flex;align-items:center;gap:6px}
+.trust svg{width:15px;height:15px;color:#ff4d66}
+.impact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:980px;margin:0 auto}
+.imp{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:10px;align-content:start}
+.imp .ic{width:48px;height:48px;border-radius:12px;background:#FBE7EA;color:var(--ember);display:grid;place-items:center}
+.imp .ic svg{width:24px;height:24px}
+.imp h3{font:600 16px/1.3 var(--text);letter-spacing:0;text-transform:none}
+.imp p{margin:0;font-size:14.5px;color:#4A4743;line-height:1.55}
+.ways{max-width:980px}
+.way{border-radius:16px}
+.way.pay{border:2px solid #FFC439}
+.way .pp{box-shadow:none}
+.acc{max-width:860px;margin:0 auto;display:grid;gap:10px}
+.acc details{background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:18px 20px;font:600 16px/1.35 var(--text)}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary .no{font:400 12px/1 var(--display);letter-spacing:.18em;color:var(--ember);flex:none}
+.acc summary::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);transition:transform .2s;flex:none}
+.acc details[open] summary::after{transform:rotate(-135deg)}
+.acc .body{padding:0 20px 20px 20px;display:grid;gap:10px}
+.acc .body p{margin:0;color:#3D3A36}
+.acc blockquote{margin:0;padding-left:14px;border-left:2px solid var(--ember);font:400 16px/1.55 var(--text);font-style:italic;color:var(--ink)}
+.acc cite{display:block;margin-top:6px;font:500 11px/1 var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-style:normal}
+.sticky-give{display:none}
+@media (max-width:760px){
+  .impact{grid-template-columns:1fr 1fr;gap:10px}
+  .imp{padding:16px;border-radius:14px}
+  .imp .ic{width:40px;height:40px}
+  .imp p{display:none}
+  .imp h3{font-size:14.5px}
+  section{padding-block:52px}
+  .sticky-give{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;justify-content:center;gap:10px;padding:16px;border-radius:14px;background:#FFC439;color:#111;font:600 16px/1 var(--text);text-decoration:none;box-shadow:0 12px 30px rgba(0,0,0,.35);transform:translateY(140%);transition:transform .25s}
+  .sticky-give.on{transform:none}
+  body{padding-bottom:80px}
+}
 </style>
 <link rel="stylesheet" href="/assets/motion.css">
 </head>
@@ -203,71 +251,46 @@ select:focus{border-color:var(--ink)}
 <div class="hero">
   <div class="wrap in">
     <img class="logo" src="../images/logo.png" alt="POWERHOUSE Logo" width="72" height="72">
-    <p class="eyebrow">Powerhouse · Spenden</p>
     <h1>Geben</h1>
-    <p class="sub">Jede Gabe hilft, dass Menschen zusammenkommen, beten und Jesus begegnen.</p>
-    <nav class="jump" aria-label="Auf dieser Seite">
-      <a href="#warum">Warum wir geben</a>
-      <a href="#geben">So kannst du geben</a>
-    </nav>
+    <p class="sub">Deine Gabe macht Gebetsabende möglich, an denen Menschen Jesus begegnen.</p>
+    <div class="quick">
+      <a class="pp" id="ppHero" href="#geben" target="_blank" rel="noopener">Spenden mit <svg viewBox="0 0 101 32" aria-label="PayPal"><path fill="#003087" d="M12.2 4.4H4.5c-.5 0-1 .4-1.1.9L.3 25c-.1.4.2.7.6.7h3.7c.5 0 1-.4 1.1-.9l.8-5.3c.1-.5.5-.9 1.1-.9h2.4c5.1 0 8-2.5 8.8-7.3.3-2.1 0-3.8-1-5-1.1-1.3-3-2-5.6-2zm.9 7.2c-.4 2.8-2.5 2.8-4.6 2.8H7.3l.8-5.2c0-.3.3-.5.6-.5h.5c1.4 0 2.8 0 3.5.8.4.5.6 1.2.4 2.1zM35.6 11.5h-3.7c-.3 0-.6.2-.6.5l-.2 1-.3-.4c-.8-1.2-2.6-1.6-4.4-1.6-4.1 0-7.6 3.1-8.3 7.5-.4 2.2.1 4.3 1.4 5.7 1.1 1.3 2.8 1.9 4.7 1.9 3.3 0 5.2-2.1 5.2-2.1l-.2 1c-.1.4.2.7.6.7h3.4c.5 0 1-.4 1.1-.9l2-12.6c.1-.4-.3-.7-.7-.7zm-5.2 7.2c-.4 2.1-2 3.6-4.2 3.6-1.1 0-1.9-.3-2.5-1-.5-.6-.7-1.5-.6-2.6.3-2.1 2.1-3.6 4.2-3.6 1 0 1.9.4 2.4 1 .6.7.8 1.6.7 2.6zM55.3 11.5h-3.7c-.4 0-.7.2-.9.5l-5.1 7.5-2.2-7.2c-.1-.5-.6-.8-1.1-.8h-3.6c-.4 0-.7.4-.6.8l4.1 12-3.8 5.4c-.3.4 0 1 .5 1h3.7c.4 0 .7-.2.9-.5L56 12.5c.3-.4 0-1-.5-1z"/><path fill="#009cde" d="M67.5 4.4h-7.7c-.5 0-1 .4-1.1.9L55.6 25c-.1.4.2.7.6.7h4c.4 0 .7-.3.8-.6l.9-5.6c.1-.5.5-.9 1.1-.9h2.4c5.1 0 8-2.5 8.8-7.3.3-2.1 0-3.8-1-5-1.1-1.3-3-2-5.7-2zm.9 7.2c-.4 2.8-2.5 2.8-4.6 2.8h-1.2l.8-5.2c0-.3.3-.5.6-.5h.5c1.4 0 2.8 0 3.5.8.4.5.6 1.2.4 2.1zM90.9 11.5h-3.7c-.3 0-.6.2-.6.5l-.2 1-.3-.4c-.8-1.2-2.6-1.6-4.4-1.6-4.1 0-7.6 3.1-8.3 7.5-.4 2.2.1 4.3 1.4 5.7 1.1 1.3 2.8 1.9 4.7 1.9 3.3 0 5.2-2.1 5.2-2.1l-.2 1c-.1.4.2.7.6.7h3.4c.5 0 1-.4 1.1-.9l2-12.6c.1-.4-.3-.7-.7-.7zm-5.2 7.2c-.4 2.1-2 3.6-4.2 3.6-1.1 0-1.9-.3-2.5-1-.5-.6-.7-1.5-.6-2.6.3-2.1 2.1-3.6 4.2-3.6 1 0 1.9.4 2.4 1 .6.7.8 1.6.7 2.6zM95.1 4.9l-3.2 20.1c-.1.4.2.7.6.7h3.2c.5 0 1-.4 1.1-.9L100 5.1c.1-.4-.2-.7-.6-.7h-3.6c-.3 0-.6.2-.7.5z"/></svg></a>
+      <a class="alt" href="#ueberweisung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg>Per Überweisung geben</a>
+    </div>
+    <div class="trust"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Sicher über PayPal</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg>Jeder Betrag hilft</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>Transparent eingesetzt</span></div>
   </div>
 </div>
-
 <main>
-<section id="warum">
-  <div class="wrap">
-    <div class="head">
-      <p class="eyebrow">Ein kurzes Teaching</p>
-      <h2>Warum wir geben</h2>
-      <p class="lead">Geben ist kein Muss und kein Eintrittspreis. Es ist eine Antwort auf das, was Gott uns zuerst geschenkt hat.</p>
-    </div>
-    <div class="reasons">
-      <article class="reason"><span class="no">01</span><h3>Gott hat zuerst gegeben</h3>
-        <p>Bevor wir irgendetwas geben, hat Gott uns das Größte geschenkt: seinen Sohn. Unser Geben ist eine Antwort auf seine Liebe.</p>
-        <blockquote>„Also hat Gott die Welt geliebt, dass er seinen eingeborenen Sohn gab.“<cite>Johannes 3,16</cite></blockquote></article>
-      <article class="reason"><span class="no">02</span><h3>Alles gehört ihm</h3>
-        <p>Was wir haben, haben wir aus Gottes Hand bekommen. Wenn wir geben, geben wir ihm nur zurück, was ohnehin von ihm kommt. Geben ist Anbetung.</p>
-        <blockquote>„Von dir ist's alles gekommen, und von deiner Hand haben wir dir's gegeben.“<cite>1. Chronik 29,14</cite></blockquote></article>
-      <article class="reason"><span class="no">03</span><h3>Mit fröhlichem Herzen</h3>
-        <p>Gott schaut nicht auf die Höhe der Summe, sondern auf das Herz. Gib so, wie du es dir vorgenommen hast, frei und nicht aus Druck.</p>
-        <blockquote>„Ein jeglicher nach seiner Willkür, nicht mit Unwillen oder aus Zwang; denn einen fröhlichen Geber hat Gott lieb.“<cite>2. Korinther 9,7</cite></blockquote></article>
-      <article class="reason"><span class="no">04</span><h3>Gemeinsam etwas bewegen</h3>
-        <p>Die ersten Christen haben geteilt, damit niemand Mangel hatte und das Evangelium weitergehen konnte. Wenn wir zusammenlegen, wird möglich, was einer allein nicht schafft: Räume, Gebetsabende, Gemeinschaft über Gemeindegrenzen hinweg.</p>
-        <blockquote>„Alle aber, die gläubig waren geworden, waren beieinander und hielten alle Dinge gemein.“<cite>Apostelgeschichte 2,44</cite></blockquote></article>
-      <article class="reason"><span class="no">05</span><h3>Gott versorgt</h3>
-        <p>Geben ist auch Vertrauen: Wir lassen los und glauben, dass Gott für uns sorgt. Wer gibt, erlebt Gottes Treue.</p>
-        <blockquote>„Gebet, so wird euch gegeben.“<cite>Lukas 6,38</cite></blockquote></article>
-      <article class="reason"><span class="no">06</span><h3>Für die Menschen um uns</h3>
-        <p>Jede Spende hilft, dass Menschen in unseren Städten einen Ort finden, an dem für sie gebetet wird und sie Jesus begegnen können.</p>
-        <blockquote>„Suchet der Stadt Bestes … und betet für sie zum HERRN.“<cite>Jeremia 29,7</cite></blockquote></article>
-    </div>
-    <p class="note" style="text-align:center;margin-top:18px">Bibelzitate nach der Lutherbibel 1912.</p>
-  </div>
-</section>
-
 <section class="paper" id="geben">
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow">Danke für dein Herz</p>
+      <p class="eyebrow">In 30 Sekunden erledigt</p>
       <h2>So kannst du geben</h2>
-      <p class="lead">Jeder Betrag hilft, ob einmalig oder regelmäßig.</p>
     </div>
-    <div class="ways" id="ways">
-      <p class="soon-box" id="loading">Spendenmöglichkeiten werden geladen …</p>
-    </div>
+    <div class="ways" id="ways"><p class="soon-box" id="loading">Wird geladen …</p></div>
   </div>
 </section>
 
 <section>
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow">Transparent</p>
-      <h2>Wofür deine Spende eingesetzt wird</h2>
-      <p class="lead">Jeder Euro wird im Finanzplan festgehalten. Ausgaben werden mit Beleg dokumentiert und im Leitungsteam gemeinsam freigegeben.</p>
+      <p class="eyebrow">Was deine Gabe bewirkt</p>
+      <h2>Dein Beitrag</h2>
+      <p class="lead">Jeder Euro wird dokumentiert und vom Leitungsteam gemeinsam freigegeben.</p>
     </div>
-    <div class="uses">
-      <span>Räume für Gebetsabende</span><span>Ton- &amp; Technik</span><span>Essen &amp; Gastfreundschaft</span><span>Material &amp; Druck</span><span>Gebetsgruppen &amp; Lehre</span><span>Einsätze in unseren Städten</span>
+    <div class="impact"><div class="imp"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div><h3>Räume</h3><p>Ein Ort, an dem wir gemeinsam beten</p></div><div class="imp"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><h3>Ton & Technik</h3><p>Lobpreis, den man hört und fühlt</p></div><div class="imp"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17M8 2v3M12 2v3"/></svg></div><h3>Gastfreundschaft</h3><p>Essen & Gemeinschaft nach dem Abend</p></div><div class="imp"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M6 9h12"/></svg></div><h3>Gebet</h3><p>Gebetsgruppen & Lehre unter der Woche</p></div><div class="imp"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg></div><h3>Material</h3><p>Flyer, Bibeln & Druck</p></div><div class="imp"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l5-3v15M10 21V4l9 4v13M14 10h2M14 14h2"/></svg></div><h3>Unsere Städte</h3><p>Einsätze in Mainz & Wiesbaden</p></div></div>
+  </div>
+</section>
+
+<section class="paper" id="warum">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Kurzes Teaching</p>
+      <h2>Warum wir geben</h2>
+      <p class="lead">Geben ist kein Muss und kein Eintrittspreis – es ist eine Antwort auf Gottes Liebe. Tippe auf einen Punkt.</p>
     </div>
+    <div class="acc"><details><summary><span class="no">01</span>Gott hat zuerst gegeben</summary><div class="body"><p>Bevor wir irgendetwas geben, hat Gott uns das Größte geschenkt: seinen Sohn. Unser Geben ist eine Antwort auf seine Liebe.</p><blockquote>„Also hat Gott die Welt geliebt, dass er seinen eingeborenen Sohn gab.“<cite>Johannes 3,16</cite></blockquote></div></details><details><summary><span class="no">02</span>Alles gehört ihm</summary><div class="body"><p>Was wir haben, kommt aus Gottes Hand. Wenn wir geben, geben wir ihm zurück, was von ihm kommt. Geben ist Anbetung.</p><blockquote>„Von dir ist's alles gekommen, und von deiner Hand haben wir dir's gegeben.“<cite>1. Chronik 29,14</cite></blockquote></div></details><details><summary><span class="no">03</span>Mit fröhlichem Herzen</summary><div class="body"><p>Gott schaut nicht auf die Summe, sondern auf das Herz. Gib frei und nicht aus Druck.</p><blockquote>„Einen fröhlichen Geber hat Gott lieb.“<cite>2. Korinther 9,7</cite></blockquote></div></details><details><summary><span class="no">04</span>Gemeinsam etwas bewegen</summary><div class="body"><p>Wenn wir zusammenlegen, wird möglich, was einer allein nicht schafft: Räume, Gebetsabende, Gemeinschaft über Gemeindegrenzen hinweg.</p><blockquote>„Alle aber, die gläubig waren geworden, waren beieinander und hielten alle Dinge gemein.“<cite>Apostelgeschichte 2,44</cite></blockquote></div></details><details><summary><span class="no">05</span>Gott versorgt</summary><div class="body"><p>Geben ist Vertrauen: Wir lassen los und glauben, dass Gott für uns sorgt.</p><blockquote>„Gebet, so wird euch gegeben.“<cite>Lukas 6,38</cite></blockquote></div></details><details><summary><span class="no">06</span>Für die Menschen um uns</summary><div class="body"><p>Jede Spende hilft, dass Menschen in unseren Städten einen Ort finden, an dem für sie gebetet wird.</p><blockquote>„Suchet der Stadt Bestes … und betet für sie zum HERRN.“<cite>Jeremia 29,7</cite></blockquote></div></details></div>
+    <p class="note" style="text-align:center;margin-top:16px">Bibelzitate nach der Lutherbibel 1912.</p>
   </div>
 </section>
 
@@ -275,18 +298,20 @@ select:focus{border-color:var(--ink)}
   <div class="wrap">
     <p class="eyebrow">2. Korinther 9,7</p>
     <p class="big">Einen fröhlichen Geber<br><b>hat Gott lieb.</b></p>
-    <div class="btns"><a class="btn" href="../gebet/">Gebetsanliegen teilen</a></div>
+    <div class="btns"><a class="btn" href="#geben">Jetzt geben</a></div>
   </div>
 </div>
 </main>
 
 <footer>© 2026 Powerhouse</footer>
+<a class="sticky-give" id="sticky" href="#geben">Jetzt geben</a>
 
 <script src="/assets/motion.js"></script>
 <script src="/assets/i18n.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const PPSVG = document.querySelector("#ppHero svg").outerHTML;
 const fmtIban = (s) => s.replace(/(.{4})/g, "$1 ").trim();
 
 function row(label, value, copyVal) {
@@ -303,9 +328,10 @@ async function load() {
   try { d = await (await fetch("/api/donate", { cache: "no-store" })).json(); } catch {}
   const w = $("ways"); w.textContent = "";
   let any = false;
+  const ppFirst = true;
   if (d.iban) {
     any = true;
-    const c = el("article", "way"); c.append(el("h3", null, "Überweisung"), el("p", null, "Direkt von deinem Konto, auch als Dauerauftrag möglich."));
+    const c = el("article", "way"); c.id = "ueberweisung"; c.append(el("h3", null, "Überweisung"), el("p", null, "Direkt von deinem Konto, auch als Dauerauftrag möglich."));
     const dl = el("dl", "bank");
     if (d.holder) dl.appendChild(row("Empfänger", d.holder, d.holder));
     dl.appendChild(row("IBAN", fmtIban(d.iban), d.iban));
@@ -316,11 +342,13 @@ async function load() {
   }
   if (/^https:\/\/(www\.)?paypal\.(me|com)\//i.test(d.paypal || "")) {
     any = true;
-    const c = el("article", "way"); c.append(el("h3", null, "PayPal"), el("p", null, "Schnell und einfach mit PayPal spenden."));
-    const a = el("a", "btn", "Mit PayPal spenden"); a.href = d.paypal; a.target = "_blank"; a.rel = "noopener"; c.appendChild(a);
+    const c = el("article", "way pay"); c.append(el("h3", null, "PayPal"), el("p", null, "Am schnellsten: in wenigen Klicks, auch ohne PayPal-Konto mit Karte."));
+    const a = el("a", "pp"); a.innerHTML = 'Spenden mit ' + PPSVG; a.href = d.paypal; a.target = "_blank"; a.rel = "noopener"; c.appendChild(a);
+    document.getElementById("ppHero").href = d.paypal; document.getElementById("sticky").href = d.paypal; document.getElementById("sticky").target = "_blank";
     if (d.paypalQr === "/images/paypal-qr.png") { const qw = el("div", "qr-wrap"); const q = el("img"); q.src = d.paypalQr; q.alt = "PayPal-QR-Code zum Spenden"; q.width = 200; q.height = 200; q.style.cssText = "width:200px;height:auto"; qw.append(el("p", "note", "Oder mit dem Handy scannen:"), q); c.appendChild(qw); }
     w.appendChild(c);
   }
+  const pc = w.querySelector(".way.pay"); if (pc) w.prepend(pc);
   const cash = el("article", "way live"); const lg = el("img", "lg"); lg.src = "../images/logo.png"; lg.alt = ""; lg.width = 84; lg.height = 84;
   const go = el("a", "btn", "Nächster Abend"); go.href = "../#event";
   cash.append(lg, el("h3", null, "Bei unseren Abenden"), el("p", null, "Gib direkt vor Ort."), go);
@@ -330,6 +358,8 @@ async function load() {
   if (window.phReveal) window.phReveal();
 }
 load();
+const st = document.getElementById("sticky"), hero = document.querySelector(".hero");
+new IntersectionObserver(([e]) => st.classList.toggle("on", !e.isIntersecting)).observe(hero);
 </script>
 </body>
 </html>
