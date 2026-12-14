@@ -220,7 +220,7 @@
     "Jeder Euro wird im Finanzplan festgehalten. Ausgaben werden mit Beleg dokumentiert und im Leitungsteam gemeinsam freigegeben.": "Every euro is recorded in our financial plan. Expenses are documented with receipts and approved together by the leadership team.",
     "Räume für Gebetsabende": "Venues for prayer nights", "Ton- & Technik": "Sound & tech", "Essen & Gastfreundschaft": "Food & hospitality",
     "Material & Druck": "Materials & printing", "Gebetsgruppen & Lehre": "Prayer groups & teaching", "Einsätze in unseren Städten": "Outreach in our cities",
-    "Einen fröhlichen Geber": "God loveth", "hat Gott lieb.": "a cheerful giver.", "© 2026 Powerhouse": "© 2026 Powerhouse",
+    "Einen fröhlichen Geber": "God loveth", "hat Gott lieb.": "a cheerful giver.", "© 2026 Powerhouse": "© 2026 Powerhouse", "Website von Emmanuels Webdesign": "Website by Emmanuels Webdesign",
   };
 
   const DAYS = { Montag: "Monday", Dienstag: "Tuesday", Mittwoch: "Wednesday", Donnerstag: "Thursday", Freitag: "Friday", Samstag: "Saturday", Sonntag: "Sunday",
