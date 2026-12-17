@@ -390,6 +390,21 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
       <p class="muted" style="font-size:12px;margin-top:-4px">Haupt-Admin: Benutzername leer lassen.</p>
       <button class="btn" type="submit" id="login-btn">Anmelden</button>
       <p class="msg" id="login-msg" role="status"></p>
+      <button class="x" type="button" id="fg-open" style="justify-self:center">Passwort vergessen?</button>
+    </form>
+    <form id="fg-form" hidden novalidate>
+      <p class="muted" style="font-size:14px">Gib deinen Benutzernamen ein. Ein Admin bekommt sofort Bescheid und schickt dir einen Link per WhatsApp, mit dem du ein neues Passwort festlegst.</p>
+      <label class="f" for="fg-un">Benutzername<input type="text" id="fg-un" autocapitalize="none" spellcheck="false" placeholder="z. B. stephan"></label>
+      <button class="btn" type="submit" id="fg-btn">Link anfordern</button>
+      <p class="msg" id="fg-msg" role="status"></p>
+      <button class="x" type="button" id="fg-back" style="justify-self:center">‹ Zurück zur Anmeldung</button>
+    </form>
+    <form id="rs-form" hidden novalidate>
+      <p class="muted" style="font-size:14px" id="rs-hello">Leg ein neues Passwort fest.</p>
+      <label class="f" for="rs-pw">Neues Passwort<input type="password" id="rs-pw" autocomplete="new-password" placeholder="mind. 8 Zeichen"></label>
+      <label class="f" for="rs-pw2">Neues Passwort wiederholen<input type="password" id="rs-pw2" autocomplete="new-password"></label>
+      <button class="btn" type="submit" id="rs-btn">Passwort speichern &amp; anmelden</button>
+      <p class="msg" id="rs-msg" role="status"></p>
     </form>
     <p class="muted" style="font-size:12px">Nur für das POWERHOUSE-Team. Alle Angaben hier sind vertraulich.</p>
   </div>
@@ -423,6 +438,7 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
   <div class="card-head"><div><p class="eyebrow" id="ov-date"></p><h1>Übersicht</h1></div>
     <button class="btn ghost sm noprint" id="reload" type="button">Aktualisieren</button></div>
   <div class="notice" id="ov-pwnote" hidden>Du meldest dich noch mit deinem Startpasswort an. Bitte vergib unter <a href="#" id="ov-pwlink">Team → Mein Passwort</a> ein eigenes.</div>
+  <div class="notice push-note" id="ov-reset" hidden></div>
   <div class="notice push-note" id="ov-push" hidden><span>🔔 Erinnerungen direkt aufs Handy bekommen, auch wenn die Seite geschlossen ist.</span> <button class="btn sm" type="button" id="ov-push-btn">Aktivieren</button> <button class="x" type="button" id="ov-push-x">Später</button></div>
   <div class="kpis" id="ov-kpis"></div>
   <div class="grid2">
@@ -778,6 +794,15 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
   </div>
   <div class="row"><button class="btn" type="submit">Speichern</button><button class="btn red sm" type="button" id="u-del" hidden>Konto löschen</button><p class="msg" id="u-msg"></p></div>
 </form></dialog>
+
+<!-- Dialog: Reset-Link -->
+<dialog id="rl-dlg"><div class="dlg">
+  <div class="dlg-h"><div><p class="eyebrow">Gilt 48 Stunden · nur einmal benutzbar</p><h2 id="rl-h">Link zum Zurücksetzen</h2></div><button class="x" type="button" data-close>Schließen</button></div>
+  <p class="muted" id="rl-txt"></p>
+  <div class="sub-box"><code id="rl-url"></code>
+    <div class="row"><a class="btn sm wa" id="rl-wa" target="_blank" rel="noopener">Per WhatsApp schicken</a><button class="btn ghost sm" type="button" id="rl-copy">Link kopieren</button></div></div>
+  <p class="muted" style="font-size:12px">Schick den Link nur direkt an die Person. Wer ihn hat, kann das Passwort dieses Kontos neu setzen.</p>
+</div></dialog>
 
 <!-- Dialog: Projekt -->
 <dialog id="pj-dlg"><form class="dlg" id="pj-form" method="dialog" novalidate>
@@ -1521,7 +1546,10 @@ function renderTeam() {
   ALLUSERS.forEach((u) => {
     const tr = el("tr"); const n = el("td"); n.appendChild(whoTag(u.id));
     const st = el("td"); st.appendChild(el("span", "pill " + (u.active ? "ok" : "red"), u.active ? "Aktiv" : "Gesperrt")); if (u.mustChange) { st.appendChild(document.createTextNode(" ")); st.appendChild(el("span", "pill grey", "Startpasswort")); }
-    const a = el("td"); a.style.textAlign = "right"; const b = el("button", "btn ghost sm", "Bearbeiten"); b.type = "button"; b.onclick = () => openUser(u); a.appendChild(b);
+    if (u.resetRequestAt) { st.appendChild(document.createTextNode(" ")); st.appendChild(el("span", "pill red", "Passwort vergessen")); }
+    const a = el("td"); a.style.textAlign = "right"; a.style.whiteSpace = "nowrap";
+    const r = el("button", "btn " + (u.resetRequestAt ? "" : "ghost ") + "sm", "Reset-Link"); r.type = "button"; r.onclick = () => resetLink(u.id); a.appendChild(r); a.appendChild(document.createTextNode(" "));
+    const b = el("button", "btn ghost sm", "Bearbeiten"); b.type = "button"; b.onclick = () => openUser(u); a.appendChild(b);
     tr.append(n, el("td", "code", u.username), el("td", null, u.role === "admin" ? "Admin" : "Team"), st, a); t.appendChild(tr);
   });
 }
@@ -1568,6 +1596,9 @@ $("ov-pwlink").addEventListener("click", (e) => { e.preventDefault(); goTab("tea
 /* ── Übersicht: Team-Teil ── */
 function renderOvTeam() {
   $("ov-pwnote").hidden = !ME?.mustChange;
+  const req = ME?.role === "admin" ? ALLUSERS.filter((u) => u.resetRequestAt) : [];
+  const orq = $("ov-reset"); orq.textContent = ""; orq.hidden = !req.length;
+  req.forEach((u) => { const sp = el("span", null, "🔑 " + u.name + " hat das Passwort vergessen."); const b = el("button", "btn sm", "Link per WhatsApp schicken"); b.type = "button"; b.onclick = () => resetLink(u.id); orq.append(sp, b); });
   const mav = $("me-av"); mav.textContent = ""; mav.appendChild(avatar(ME?.root ? { name: "Admin", color: "#C8102E" } : (userById(ME?.id) || { name: ME?.name || "?" })));
   const me = ME?.root ? null : ME?.id;
   $("ov-tasks-h").textContent = me ? "Meine Aufgaben" : "Offene Aufgaben";
@@ -1583,6 +1614,51 @@ function renderOvTeam() {
   });
   renderAgenda($("ov-cal"), 30, 5);
 }
+
+/* ══ Passwort vergessen / zurücksetzen ══ */
+async function resetLink(uid) {
+  try {
+    const d = await api("makeResetLink", { id: uid });
+    const url = location.origin + "/admin/#reset=" + d.reset;
+    $("rl-h").textContent = "Neues Passwort für " + d.name;
+    $("rl-txt").textContent = "Schick " + d.name + " diesen Link. Damit legt " + d.name + " selbst ein neues Passwort fest und ist sofort angemeldet.";
+    $("rl-url").textContent = url;
+    const txt = "Hallo " + d.name + ", hier ist dein Link für ein neues Passwort im POWERHOUSE-Team-Bereich (gilt 48 Stunden):\n\n" + url + "\n\nDein Benutzername: " + (ALLUSERS.find((x) => x.id === uid)?.username || "");
+    $("rl-wa").href = "https://wa.me/" + (d.phone || "") + "?text=" + encodeURIComponent(txt);
+    $("rl-wa").textContent = d.phone ? "Per WhatsApp an " + d.name : "Per WhatsApp schicken";
+    $("rl-dlg").showModal();
+    const u = ALLUSERS.find((x) => x.id === uid); if (u) u.resetRequestAt = ""; renderTeam(); renderOvTeam();
+  } catch { toast("Link konnte nicht erstellt werden"); }
+}
+$("rl-copy").addEventListener("click", () => navigator.clipboard.writeText($("rl-url").textContent).then(() => toast("Link kopiert"), () => prompt("Link kopieren:", $("rl-url").textContent)));
+const loginPane = (which) => { ["login-form", "fg-form", "rs-form"].forEach((id) => { $(id).hidden = id !== which; }); };
+$("fg-open").addEventListener("click", () => { loginPane("fg-form"); $("fg-un").value = $("un").value; $("fg-msg").textContent = ""; $("fg-un").focus(); });
+$("fg-back").addEventListener("click", () => loginPane("login-form"));
+$("fg-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("fg-msg"), un = $("fg-un").value.trim().toLowerCase();
+  if (!un) { m.className = "msg err"; m.textContent = "Bitte Benutzernamen eingeben."; return; }
+  $("fg-btn").disabled = true;
+  try { await api("forgot", { username: un }); m.className = "msg ok"; m.textContent = "Erledigt. Ein Admin wurde benachrichtigt und schickt dir einen Link per WhatsApp. Wenn es eilt, sag kurz im Team Bescheid."; }
+  catch { m.className = "msg err"; m.textContent = "Hat nicht geklappt. Bitte später erneut versuchen."; }
+  finally { $("fg-btn").disabled = false; }
+});
+let RESET = null;
+async function showReset(tok) {
+  RESET = tok; history.replaceState(null, "", location.pathname);
+  logout(); loginPane("rs-form");
+  try { const d = await api("checkReset", { reset: tok }); $("rs-hello").textContent = "Hallo " + d.name + "! Leg jetzt dein neues Passwort fest. Dein Benutzername ist „" + d.username + "“."; $("rs-pw").focus(); }
+  catch { $("rs-hello").textContent = ""; const m = $("rs-msg"); m.className = "msg err"; m.textContent = "Dieser Link ist abgelaufen oder wurde schon benutzt. Fordere über „Passwort vergessen?“ einen neuen an."; $("rs-btn").hidden = true; setTimeout(() => { loginPane("login-form"); $("rs-btn").hidden = false; m.textContent = ""; }, 6000); }
+}
+$("rs-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("rs-msg"); m.className = "msg"; m.textContent = "";
+  if ($("rs-pw").value.length < 8) { m.className = "msg err"; m.textContent = "Mindestens 8 Zeichen."; return; }
+  if ($("rs-pw").value !== $("rs-pw2").value) { m.className = "msg err"; m.textContent = "Die beiden Passwörter sind nicht gleich."; return; }
+  $("rs-btn").disabled = true;
+  try { const d = await api("resetPassword", { reset: RESET, password: $("rs-pw").value }); saveToken(d.token, true); ME = d.me; RESET = null; $("rs-form").reset(); loginPane("login-form"); toast("Neues Passwort gespeichert – willkommen zurück!"); start(); }
+  catch (err) { m.className = "msg err"; m.textContent = err.message === "link_ungueltig" ? "Dieser Link ist abgelaufen oder wurde schon benutzt." : "Hat nicht geklappt."; }
+  finally { $("rs-btn").disabled = false; }
+});
+
 
 /* ══ Push-Benachrichtigungen ══ */
 const PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -1638,11 +1714,12 @@ $("ph-form").addEventListener("submit", async (e) => {
 
 /* ── Direktlinks (#task=…, #cal=…, #proj=…) z. B. aus Benachrichtigungen oder WhatsApp ── */
 function handleHash(h = location.hash) {
-  const m = String(h).match(/^#(task|cal|proj)=([\w-]+)/); if (!m) return;
+  const m = String(h).match(/^#(task|cal|proj|reset-user)=([\w-]+)/); if (!m) return;
   history.replaceState(null, "", location.pathname);
   if (m[1] === "task") { const t = T.tasks.find((x) => x.id === m[2]); goTab("tasks"); if (t) openTask(t); else toast("Aufgabe nicht gefunden"); }
   if (m[1] === "cal") { const c = T.entries.find((x) => x.id === m[2]); goTab("cal"); if (c) { CM = new Date(pd(c.date).getFullYear(), pd(c.date).getMonth(), 1); renderCal(); openCal(c); } }
   if (m[1] === "proj") { goTab("plan"); openProject(m[2]); }
+  if (m[1] === "reset-user" && ME?.role === "admin") { goTab("team"); resetLink(m[2]); }
 }
 
 /* ══ Planung: Projekte ══ */
@@ -1924,7 +2001,7 @@ function mmZoom(f, cx, cy) { const k = Math.max(0.25, Math.min(2.5, MM.k * f)); 
 
 function renderAll() { renderOverview(); renderPrayer(); renderEvents(); renderRegSelect(); renderRegs(); renderTeamAll(); }
 
-if (TOKEN) start();
+{ const rm = location.hash.match(/^#reset=([\w-]+)/); if (rm) showReset(rm[1]); else if (TOKEN) start(); }
 </script>
 </body>
 </html>

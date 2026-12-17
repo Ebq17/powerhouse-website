@@ -1,4 +1,5 @@
 // POST /api/admin – alles für die Admin-Seite (nur mit gültigem Login)
+import { createHash } from "node:crypto";
 import {
   json, readBody, clean, oneOf, MODES, store, listKeys, getMany, rid,
   loadEvents, saveEvents, takenSeats, isPast, checkPassword, makeToken, session,
@@ -14,7 +15,7 @@ const ADMIN_URL = "/admin/";
 const notify = async (uids, payload) => { try { await sendPush(uids, payload); } catch {} };
 
 // Nur für Admins (Emmanuel / Haupt-Passwort): Konten, Spendendaten, Sicherungen.
-const ADMIN_ONLY = new Set(["users", "saveUser", "deleteUser", "saveDonate", "backup", "backupToDrive", "renewIcal"]);
+const ADMIN_ONLY = new Set(["makeResetLink", "users", "saveUser", "deleteUser", "saveDonate", "backup", "backupToDrive", "renewIcal"]);
 
 const MAX_FILE = 4_200_000; // ca. 4 MB pro Datei (Grenze der Server-Funktion)
 const safeName = (n) => clean(n, 140).replace(/[\\/:*?"<>|]+/g, "_") || "datei";
@@ -51,6 +52,33 @@ export default async (req) => {
     return json({ token: makeToken({ uid: u.id, role: u.role, ver: u.ver || 0 }, 24 * 7),
       me: { id: u.id, name: u.name, role: u.role, mustChange: !!u.mustChange } });
   }
+  /* ── Passwort vergessen (ohne Anmeldung) ── */
+  const sha = (t) => createHash("sha256").update(String(t)).digest("hex");
+  if (b.action === "forgot") {
+    const name = clean(b.username, 60).toLowerCase();
+    const list = await loadUsers();
+    const u = list.find((x) => x.username === name && x.active);
+    const last = u?.resetRequestAt ? Date.parse(u.resetRequestAt) : 0;
+    if (u && Date.now() - last > 10 * 60_000) {
+      u.resetRequestAt = new Date().toISOString(); await saveUsers(list);
+      const admins = [...list.filter((x) => x.active && x.role === "admin" && x.id !== u.id).map((x) => x.id), "root"];
+      await notify(admins, { title: "🔑 " + u.name + " hat das Passwort vergessen", body: "Tippen, um einen Link zum Zurücksetzen per WhatsApp zu schicken.", url: ADMIN_URL + "#reset-user=" + u.id, tag: "reset-" + u.id });
+    }
+    await sleep(700);
+    return json({ ok: true }); // immer gleiche Antwort – verrät nicht, ob es den Namen gibt
+  }
+  if (b.action === "checkReset" || b.action === "resetPassword") {
+    const list = await loadUsers();
+    const u = typeof b.reset === "string" && b.reset.length > 20 ? list.find((x) => x.resetHash && x.resetHash === sha(b.reset) && x.active) : null;
+    if (!u || !(Date.parse(u.resetExp) > Date.now())) { await sleep(600); return json({ error: "link_ungueltig" }, 400); }
+    if (b.action === "checkReset") return json({ name: u.name, username: u.username });
+    if (String(b.password || "").length < 8) return json({ error: "passwort_kurz" }, 400);
+    u.pw = hashPw(b.password); u.mustChange = false; u.ver = (u.ver || 0) + 1;
+    delete u.resetHash; delete u.resetExp; u.resetRequestAt = ""; u.updatedAt = new Date().toISOString();
+    await saveUsers(list);
+    return json({ token: makeToken({ uid: u.id, role: u.role, ver: u.ver }, 24 * 7), me: { id: u.id, name: u.name, role: u.role } });
+  }
+
   const me = await session(b.token);
   if (!me) return json({ error: "login" }, 401);
   if (ADMIN_ONLY.has(b.action) && me.role !== "admin") return json({ error: "keine_berechtigung" }, 403);
@@ -66,7 +94,17 @@ export default async (req) => {
     }
 
     case "users":
-      return json({ users: (await loadUsers()).map((u) => ({ ...publicUser(u), mustChange: !!u.mustChange, createdAt: u.createdAt })) });
+      return json({ users: (await loadUsers()).map((u) => ({ ...publicUser(u), mustChange: !!u.mustChange, createdAt: u.createdAt, resetRequestAt: u.resetRequestAt || "" })) });
+
+    case "makeResetLink": {
+      const list = await loadUsers();
+      const u = list.find((x) => x.id === b.id);
+      if (!u) return json({ error: "nicht_gefunden" }, 404);
+      const tok = rid(24);
+      u.resetHash = sha(tok); u.resetExp = new Date(Date.now() + 48 * 3600_000).toISOString(); u.resetRequestAt = "";
+      await saveUsers(list);
+      return json({ reset: tok, name: u.name, phone: u.phone || "", expires: u.resetExp });
+    }
 
     case "saveUser": {
       const x = b.user || {};
@@ -85,7 +123,7 @@ export default async (req) => {
         role: oneOf(x.role, ROLES, "team"), active: x.active !== false,
         createdAt: old?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString(),
       };
-      if (pw) { u.pw = hashPw(pw); u.mustChange = true; }
+      if (pw) { u.pw = hashPw(pw); u.mustChange = true; u.resetRequestAt = ""; delete u.resetHash; delete u.resetExp; }
       // Gesperrt, Rolle geändert oder neues Passwort → alte Anmeldungen ungültig
       if (old && (pw || old.role !== u.role || old.active !== u.active)) u.ver = (old.ver || 0) + 1;
       await saveUsers(old ? list.map((y) => (y.id === u.id ? u : y)) : [...list, u]);
