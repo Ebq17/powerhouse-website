@@ -303,6 +303,9 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .push-note span{flex:1;min-width:200px}
 @media (max-width:700px){.mm{height:70vh}.mm-bar button{padding:7px 9px;font-size:12px}.tl{grid-template-columns:24px 70px minmax(0,1fr)}.tl>:last-child{grid-column:3}}
 
+#pj-tpl{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line)}
+#pj-tpl label span{border:0!important;background:#fff}
+@media (max-width:560px){#pj-tpl{grid-template-columns:1fr}}
 /* Dialog */
 dialog{border:0;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:#fff;color:var(--ink)}
 dialog::backdrop{background:rgba(11,11,11,.55)}
