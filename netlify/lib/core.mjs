@@ -170,7 +170,55 @@ export async function loadUsers() {
   return Array.isArray(list) ? list : [];
 }
 export async function saveUsers(list) { await (await store("team")).setJSON("users", list); }
-export const publicUser = (u) => ({ id: u.id, name: u.name, username: u.username, bereich: u.bereich || "", role: u.role, active: !!u.active, color: u.color || "" });
+export const publicUser = (u) => ({ id: u.id, name: u.name, username: u.username, bereich: u.bereich || "", role: u.role, active: !!u.active, color: u.color || "", phone: u.phone || "" });
+// Handynummer → internationales Format ohne + (für WhatsApp), z. B. 0151… → 49151…
+export const normPhone = (p) => { let d = String(p || "").replace(/[^\d+]/g, ""); if (d.startsWith("+")) d = d.slice(1); else if (d.startsWith("00")) d = d.slice(2); else if (d.startsWith("0")) d = "49" + d.slice(1); return /^\d{8,15}$/.test(d) ? d : ""; };
+
+/* ── Push-Benachrichtigungen (kostenlos, wie bei einer App) ───── */
+export async function vapidKeys() {
+  const st = await store("team");
+  let k = await st.get("vapid", { type: "json" });
+  if (!k?.publicKey) {
+    const wpm = await import("web-push"); const wp = wpm.default || wpm;
+    k = wp.generateVAPIDKeys();
+    await st.setJSON("vapid", k);
+  }
+  return k;
+}
+const subKey = (uid, endpoint) => `push/${uid}/` + createHmac("sha256", "ep").update(endpoint).digest("hex").slice(0, 24);
+export async function savePushSub(uid, sub, ua) {
+  if (!sub?.endpoint || !/^https:\/\//.test(sub.endpoint) || !sub.keys?.p256dh || !sub.keys?.auth) return false;
+  await (await store("team")).setJSON(subKey(uid, sub.endpoint), { sub: { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } }, ua: String(ua || "").slice(0, 160), at: new Date().toISOString() });
+  return true;
+}
+export async function removePushSub(uid, endpoint) { await (await store("team")).delete(subKey(uid, String(endpoint || ""))); }
+export async function pushCount(uid) { return (await listKeys(await store("team"), `push/${uid}/`)).length; }
+
+// Schickt eine Benachrichtigung an alle Geräte der angegebenen Personen. Tote Geräte werden entfernt.
+export async function sendPush(uids, payload) {
+  const ids = [...new Set(uids)].filter(Boolean);
+  if (!ids.length) return 0;
+  const wpm = await import("web-push"); const wp = wpm.default || wpm;
+  const k = await vapidKeys();
+  wp.setVapidDetails("mailto:info@powerhouseministries.de", k.publicKey, k.privateKey);
+  const st = await store("team");
+  let sent = 0;
+  for (const uid of ids) {
+    for (const key of await listKeys(st, `push/${uid}/`)) {
+      const rec = await st.get(key, { type: "json" });
+      if (!rec?.sub) continue;
+      try { await wp.sendNotification(rec.sub, JSON.stringify(payload), { TTL: 6 * 3600, urgency: "normal" }); sent++; }
+      catch (e) { if (e.statusCode === 404 || e.statusCode === 410) await st.delete(key); }
+    }
+  }
+  return sent;
+}
+// Wer ist gemeint? "alle" = alle aktiven Konten (+ Haupt-Admin)
+export async function recipients(who, exclude) {
+  const users = (await loadUsers()).filter((u) => u.active);
+  const ids = who === "alle" || !who ? [...users.map((u) => u.id), "root"] : [who];
+  return ids.filter((id) => id !== exclude);
+}
 
 /* ── Google-Drive-Brücke (Apps Script) ────────────────────────── */
 export const driveConfigured = () => !!(env("GDRIVE_BRIDGE_URL") && env("GDRIVE_BRIDGE_SECRET"));
@@ -208,6 +256,35 @@ export const DEFAULT_LINKS = [
 export const TASK_STATUS = ["offen", "in_arbeit", "erledigt"];
 export const TASK_AREAS = ["Social Media", "Schulungen & Ablauf", "Gebet", "Finanzen", "Organisation", "Musik & Sound", "Räume & Einladungen", "Sonstiges"];
 export const CAL_TYPES = ["Treffen", "Schulung", "Probe", "Gebet", "Event", "Deadline", "Sonstiges"];
+export const TASK_REMIND = ["", "0", "1", "3", "7"];        // Tage vor Fälligkeit, morgens um 9
+export const CAL_REMIND = ["", "1h", "3h", "1d", "3d", "1w"]; // vor Beginn
+export const REMIND_MIN = { "1h": 60, "3h": 180, "1d": 1440, "3d": 4320, "1w": 10080 };
+
+// Vorlagen: Aufgaben rückwärts ab dem Datum (Tage relativ zum Event-Tag)
+export const TEMPLATES = {
+  event: { name: "Groß-Event", steps: [
+    [-56, "Raum anfragen und buchen", "Räume & Einladungen"], [-49, "Thema, Ablauf-Idee und Sprecher festlegen", "Organisation"],
+    [-42, "Budget planen", "Finanzen"], [-35, "Flyer & Poster gestalten", "Social Media"], [-28, "Event auf Social Media ankündigen", "Social Media"],
+    [-28, "Gemeinden, Gäste und Partner einladen", "Räume & Einladungen"], [-21, "Lobpreis-Setlist festlegen", "Musik & Sound"],
+    [-21, "Technik & Sound planen, Equipment prüfen", "Musik & Sound"], [-14, "Helfer einteilen (Media, Einlass, Gebet)", "Schulungen & Ablauf"],
+    [-14, "Gebetsteam und Gebetspunkte vorbereiten", "Gebet"], [-10, "Ablaufplan (Minutenplan) erstellen", "Schulungen & Ablauf"],
+    [-7, "Lobpreis-Probe", "Musik & Sound"], [-7, "Countdown-Posts und Stories", "Social Media"], [-3, "Folien in ProPresenter vorbereiten", "Musik & Sound"],
+    [-2, "Kollekte vorbereiten (QR-Codes, Körbe)", "Finanzen"], [-1, "Aufbau und Soundcheck", "Musik & Sound"],
+    [2, "Danke-Post mit Fotos", "Social Media"], [3, "Kollekte abrechnen", "Finanzen"], [7, "Nachbesprechung und Protokoll", "Organisation"],
+  ] },
+  lobpreis: { name: "Lobpreisabend", steps: [
+    [-28, "Ort und Termin fix machen", "Räume & Einladungen"], [-21, "Ankündigung auf Social Media", "Social Media"], [-14, "Setlist festlegen", "Musik & Sound"],
+    [-14, "Leute persönlich einladen", "Räume & Einladungen"], [-7, "Probe", "Musik & Sound"], [-5, "Gebetspunkte vorbereiten", "Gebet"],
+    [-2, "Folien vorbereiten", "Musik & Sound"], [-1, "Technik aufbauen", "Musik & Sound"], [2, "Danke-Post", "Social Media"],
+  ] },
+  schulung: { name: "Schulung", steps: [
+    [-21, "Inhalte und Ziel der Schulung festlegen", "Schulungen & Ablauf"], [-14, "Teilnehmer einladen", "Schulungen & Ablauf"],
+    [-10, "Raum / Online-Link organisieren", "Organisation"], [-3, "Unterlagen vorbereiten", "Schulungen & Ablauf"], [3, "Feedback einsammeln", "Schulungen & Ablauf"],
+  ] },
+};
+// Welcher Bereich gehört standardmäßig zu wem (Benutzername)
+export const AREA_OWNER = { "Social Media": "stephan", "Schulungen & Ablauf": "stephan", "Gebet": "hilary", "Finanzen": "hilary", "Organisation": "evelyn", "Musik & Sound": "emmanuel" };
+
 export async function loadTeamItems(prefix) {
   const st = await store("team");
   return getMany(st, await listKeys(st, prefix));
@@ -235,5 +312,6 @@ export async function buildBackup() {
   const team = (await loadUsers()).map(publicUser);
   const tasks = await loadTeamItems("task/");
   const calendar = await loadTeamItems("cal/");
-  return { createdAt: new Date().toISOString(), site: "powerhouseministries.de", events, prayers, registrations, docs, links, team, tasks, calendar };
+  const projects = await loadTeamItems("proj/");
+  return { createdAt: new Date().toISOString(), site: "powerhouseministries.de", events, prayers, registrations, docs, links, team, tasks, calendar, projects };
 }

@@ -6,6 +6,13 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Admin · POWERHOUSE</title>
 <link rel="icon" href="/images/logo.png">
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/admin/icon-180.png">
+<meta name="theme-color" content="#0B0B0B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="POWERHOUSE">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@400;500&display=swap">
@@ -253,6 +260,49 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .rule b{font:400 13px/1.3 var(--display);letter-spacing:.14em;text-transform:uppercase}
 .rule p{margin:0;font-size:14px;color:#3A3835}
 
+/* Planung */
+.stack{display:grid;gap:20px}
+.projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.proj{background:#fff;border:1px solid var(--line);border-top:3px solid var(--ink);padding:22px;display:grid;gap:12px;cursor:pointer;text-align:left;width:100%;transition:box-shadow .15s,transform .15s}
+.proj:hover{box-shadow:0 8px 22px rgba(0,0,0,.07);transform:translateY(-1px)}
+.proj h3{font-size:16px;letter-spacing:.1em}
+.proj .count{font:300 30px/1 var(--display)}
+.proj .count small{font:400 11px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-left:6px}
+.prog{height:6px;background:var(--paper);position:relative}
+.prog i{position:absolute;inset:0 auto 0 0;background:var(--ok)}
+.proj.new{border:1px dashed #A9A59E;border-top:1px dashed #A9A59E;place-items:center;color:var(--muted);min-height:180px;font:400 12px/1.4 var(--display);letter-spacing:.16em;text-transform:uppercase}
+.mm-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-bottom:0;padding:8px}
+.mm-bar button{background:#fff;border:1px solid var(--line);padding:8px 11px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.mm-bar button:hover{border-color:var(--ink)}
+.mm-bar button[disabled]{opacity:.4;cursor:default}
+.mm-bar .sp{flex:1}
+.mm-sw{display:inline-flex;gap:4px;padding:0 4px}
+.mm-sw button{width:22px;height:22px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.mm{position:relative;height:640px;background:#FBFAF8 radial-gradient(#D9D6D1 1px,transparent 1px) 0 0/22px 22px;border:1px solid var(--line);overflow:hidden;touch-action:none;outline:none;cursor:grab}
+.mm:focus-visible{box-shadow:inset 0 0 0 2px var(--ember)}
+.mm.panning{cursor:grabbing}
+.mm svg{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+.mm .node{cursor:pointer}
+.mm .node text{font:500 13px var(--text);pointer-events:none}
+.mm .node.root text{font:400 15px var(--display);letter-spacing:.14em;text-transform:uppercase}
+.mm .node.sel rect.box{stroke:var(--ember)!important;stroke-width:2.5}
+.mm #mm-input{position:absolute;z-index:5;font:500 13px var(--text);padding:6px 8px;border:2px solid var(--ember);min-width:160px;background:#fff}
+#pd-map.full{position:fixed;inset:0;z-index:70;background:var(--paper);padding:12px;display:flex;flex-direction:column}
+#pd-map.full .mm{flex:1;height:auto}
+.timeline{display:grid;border-top:1px solid var(--line)}
+.tl-week{font:400 11px/1 var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);padding:18px 0 8px}
+.tl{display:grid;grid-template-columns:28px 96px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.tl:hover{background:#FBFAF8}
+.tl input{width:18px;height:18px;accent-color:var(--ok);margin:0}
+.tl.done b{text-decoration:line-through;color:var(--muted)}
+.tl .d{font:400 12px/1.2 var(--display);letter-spacing:.08em}
+.tl.today-line{border-top:2px solid var(--ember)}
+.wa{border-color:#1FA855!important;color:#137A3C!important}
+.wa:hover{background:#1FA855!important;color:#fff!important}
+.push-note{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.push-note span{flex:1;min-width:200px}
+@media (max-width:700px){.mm{height:70vh}.mm-bar button{padding:7px 9px;font-size:12px}.tl{grid-template-columns:24px 70px minmax(0,1fr)}.tl>:last-child{grid-column:3}}
+
 /* Dialog */
 dialog{border:0;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:#fff;color:var(--ink)}
 dialog::backdrop{background:rgba(11,11,11,.55)}
@@ -291,7 +341,7 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
 
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;font-size:14px;z-index:80}
 
-@media (max-width:1240px){
+@media (max-width:1520px){
   header .wrap{flex-wrap:wrap;height:auto;gap:0 16px;padding-top:12px}
   .mark{flex:1}
   .tabs{order:3;flex-basis:100%}
@@ -351,6 +401,7 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
       <button role="tab" data-tab="overview" aria-selected="true">Übersicht</button>
       <button role="tab" data-tab="tasks" aria-selected="false">Aufgaben</button>
       <button role="tab" data-tab="cal" aria-selected="false">Kalender</button>
+      <button role="tab" data-tab="plan" aria-selected="false">Planung</button>
       <button role="tab" data-tab="prayer" aria-selected="false">Gebet</button>
       <button role="tab" data-tab="events" aria-selected="false">Events</button>
       <button role="tab" data-tab="regs" aria-selected="false">Anmeldungen</button>
@@ -369,6 +420,7 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
   <div class="card-head"><div><p class="eyebrow" id="ov-date"></p><h1>Übersicht</h1></div>
     <button class="btn ghost sm noprint" id="reload" type="button">Aktualisieren</button></div>
   <div class="notice" id="ov-pwnote" hidden>Du meldest dich noch mit deinem Startpasswort an. Bitte vergib unter <a href="#" id="ov-pwlink">Team → Mein Passwort</a> ein eigenes.</div>
+  <div class="notice push-note" id="ov-push" hidden><span>🔔 Erinnerungen direkt aufs Handy bekommen, auch wenn die Seite geschlossen ist.</span> <button class="btn sm" type="button" id="ov-push-btn">Aktivieren</button> <button class="x" type="button" id="ov-push-x">Später</button></div>
   <div class="kpis" id="ov-kpis"></div>
   <div class="grid2">
     <div class="card"><div class="card-head"><div><p class="eyebrow">Was ansteht</p><h2 id="ov-tasks-h">Meine Aufgaben</h2></div><button class="btn ghost sm" type="button" data-go="tasks">Alle Aufgaben</button></div><div class="list" id="ov-tasks"></div></div>
@@ -397,6 +449,7 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
     <div class="seg" role="group" aria-label="Filter"><button type="button" data-f="mine" aria-pressed="false">Meine</button><button type="button" data-f="all" aria-pressed="true">Alle</button></div>
     <select id="tk-person"></select>
     <select id="tk-area"></select>
+    <select id="tk-proj"></select>
     <label class="check"><input type="checkbox" id="tk-showdone"> Erledigte älter als 14 Tage zeigen</label>
   </div>
   <div class="board" id="tk-board"></div>
@@ -428,6 +481,46 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
   </div>
 </div>
 
+<!-- Planung -->
+<div class="page" id="tab-plan" hidden>
+  <div id="pl-list-view" class="stack">
+    <div class="card-head">
+      <div><p class="eyebrow">Projekte · Vorlagen · Mindmaps</p><h1>Planung</h1></div>
+      <button class="btn" id="pl-new" type="button">+ Neues Projekt</button>
+    </div>
+    <div class="projects" id="pl-list"></div>
+  </div>
+  <div id="pl-detail" class="stack" hidden>
+    <div class="card-head">
+      <div><button class="x" type="button" id="pl-back" style="padding-left:0">‹ Alle Projekte</button><p class="eyebrow" id="pd-meta"></p><h1 id="pd-title"></h1></div>
+      <div class="row"><button class="btn ghost sm" type="button" id="pd-wa">Per WhatsApp teilen</button><button class="btn ghost sm" type="button" id="pd-edit">Bearbeiten</button></div>
+    </div>
+    <div class="kpis" id="pd-kpis"></div>
+    <div class="board-tools"><div class="seg" role="group" aria-label="Ansicht"><button type="button" data-v="map" aria-pressed="true">Mindmap</button><button type="button" data-v="time" aria-pressed="false">Zeitplan</button></div>
+      <span class="muted" id="mm-status" style="font-size:12px"></span></div>
+    <div id="pd-map">
+      <div class="mm-bar">
+        <button type="button" data-mm="child" title="Tab">+ Unterpunkt</button>
+        <button type="button" data-mm="sibling" title="Enter">+ Nebenpunkt</button>
+        <button type="button" data-mm="edit" title="Doppelklick oder F2">Text ändern</button>
+        <span class="mm-sw" id="mm-colors"></span>
+        <button type="button" data-mm="task">→ Als Aufgabe</button>
+        <button type="button" data-mm="del" title="Entf">Löschen</button>
+        <span class="sp"></span>
+        <button type="button" data-mm="layout">Automatisch ordnen</button>
+        <button type="button" data-mm="out" aria-label="Verkleinern">−</button><button type="button" data-mm="in" aria-label="Vergrößern">+</button>
+        <button type="button" data-mm="fit">Einpassen</button>
+        <button type="button" data-mm="full">Vollbild</button>
+      </div>
+      <div class="mm" id="mm" tabindex="0" aria-label="Mindmap"><svg id="mm-svg"></svg><input id="mm-input" type="text" maxlength="160" hidden></div>
+      <p class="muted" style="font-size:12px;margin-top:8px">Tipp: Punkt anklicken und mit <b>Tab</b> einen Unterpunkt, mit <b>Enter</b> einen Nebenpunkt anlegen. Doppelklick zum Umbenennen, Punkte mit der Maus verschieben, Hintergrund ziehen zum Bewegen, Mausrad zum Zoomen. Speichert automatisch.</p>
+    </div>
+    <div id="pd-time" hidden>
+      <div class="card"><div class="card-head"><h2>Zeitplan</h2><button class="btn sm" type="button" id="pd-addtask">+ Aufgabe</button></div><div class="timeline" id="pd-timeline"></div></div>
+    </div>
+  </div>
+</div>
+
 <!-- Team -->
 <div class="page" id="tab-team" hidden>
   <div class="card-head"><div><p class="eyebrow">Ein Team · eine Vision · klare Verantwortung</p><h1>Team &amp; Zuständigkeiten</h1></div></div>
@@ -442,6 +535,22 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
     <div class="rule"><span class="num">02</span><b>Dranbleiben</b><p>„Ich habe gefragt, aber keine Antwort bekommen“ zählt nicht. Bleibt dran, hakt nach und erinnert die Leute, bis die Antwort da ist.</p></div>
     <div class="rule"><span class="num">03</span><b>Mit Zeitspannen planen</b><p>Wir arbeiten mit Zeitspannen, Abweichungen sind möglich. Wenn sich etwas verschiebt, gebt rechtzeitig Bescheid.</p></div>
   </div></div>
+
+  <div class="grid2">
+  <div class="card" id="tm-push">
+    <div><p class="eyebrow">Erinnerungen aufs Handy</p><h2>Benachrichtigungen</h2></div>
+    <p class="muted" id="ps-info">Du bekommst eine Nachricht, wenn dir jemand eine Aufgabe gibt, jemand kommentiert, ein Termin naht oder eine Aufgabe fällig wird. Jeden Morgen um 7 Uhr gibt es eine kurze Übersicht.</p>
+    <p class="msg" id="ps-status"></p>
+    <div class="row"><button class="btn sm" type="button" id="ps-on">Auf diesem Gerät aktivieren</button><button class="btn ghost sm" type="button" id="ps-test" hidden>Test senden</button><button class="x" type="button" id="ps-off" hidden>Auf diesem Gerät ausschalten</button></div>
+    <div class="notice" id="ps-ios" hidden><b>iPhone:</b> Öffne diese Seite in Safari, tippe auf <b>Teilen</b> → <b>Zum Home-Bildschirm</b>. Öffne POWERHOUSE dann über das neue App-Symbol und aktiviere hier die Benachrichtigungen.</div>
+  </div>
+  <div class="card" id="tm-phone">
+    <div><p class="eyebrow">Damit dich das Team erreicht</p><h2>Meine Handynummer</h2></div>
+    <p class="muted">Für den WhatsApp-Knopf: Wer dir eine Aufgabe gibt, kann dir mit einem Klick per WhatsApp Bescheid geben.</p>
+    <form id="ph-form" class="row" novalidate><input id="ph-num" type="text" inputmode="tel" placeholder="z. B. 0151 12345678" style="flex:1;min-width:180px"><button class="btn sm" type="submit">Speichern</button></form>
+    <p class="msg" id="ph-msg"></p>
+  </div>
+  </div>
 
   <div class="card" id="tm-mypw">
     <div><p class="eyebrow">Nur für dich</p><h2>Mein Passwort</h2></div>
@@ -619,10 +728,12 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
     <label class="f" for="t-due">Fällig bis<input id="t-due" type="date"></label>
     <label class="f" for="t-area">Bereich<select id="t-area"></select></label>
     <label class="f" for="t-status">Status<select id="t-status"><option value="offen">Offen</option><option value="in_arbeit">In Arbeit</option><option value="erledigt">Erledigt</option></select></label>
+    <label class="f" for="t-remind">Erinnerung<select id="t-remind"><option value="">Keine</option><option value="0">Am Fälligkeitstag</option><option value="1">1 Tag vorher</option><option value="3">3 Tage vorher</option><option value="7">1 Woche vorher</option></select></label>
+    <label class="f" for="t-proj">Projekt<select id="t-proj"></select></label>
     <label class="f s4" for="t-note">Details <small>(optional)</small><textarea id="t-note" maxlength="3000" placeholder="Was genau ist zu tun? Links, Ansprechpartner …"></textarea></label>
     <label class="check s4"><input type="checkbox" id="t-prio"> Dringend</label>
   </div>
-  <div class="row"><button class="btn" type="submit" id="t-save">Speichern</button><button class="btn red sm" type="button" id="t-del" hidden>Löschen</button><p class="msg" id="t-msg"></p></div>
+  <div class="row"><button class="btn" type="submit" id="t-save">Speichern</button><a class="btn ghost sm wa" id="t-wa" target="_blank" rel="noopener" hidden>WhatsApp</a><button class="btn red sm" type="button" id="t-del" hidden>Löschen</button><p class="msg" id="t-msg"></p></div>
   <div class="comments" id="t-comments" hidden>
     <h3>Kommentare</h3>
     <div id="t-clist" style="display:grid;gap:10px"></div>
@@ -642,10 +753,11 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
     <label class="check s4"><input type="checkbox" id="c-allday"> Ganztägig</label>
     <label class="f c-time" for="c-time">Beginn<input id="c-time" type="time" value="19:00"></label>
     <label class="f c-time" for="c-etime">Ende<input id="c-etime" type="time"></label>
-    <label class="f s4" for="c-place">Ort<input id="c-place" type="text" maxlength="140" placeholder="z. B. Zoom, Gemeinde, Bürgerhaus …"></label>
+    <label class="f s2" for="c-place">Ort<input id="c-place" type="text" maxlength="140" placeholder="z. B. Zoom, Gemeinde, Bürgerhaus …"></label>
+    <label class="f s2" for="c-remind">Erinnerung<select id="c-remind"><option value="">Keine</option><option value="1h">1 Stunde vorher</option><option value="3h">3 Stunden vorher</option><option value="1d">1 Tag vorher</option><option value="3d">3 Tage vorher</option><option value="1w">1 Woche vorher</option></select></label>
     <label class="f s4" for="c-note">Notiz <small>(optional)</small><textarea id="c-note" maxlength="2000"></textarea></label>
   </div>
-  <div class="row"><button class="btn" type="submit" id="c-save">Speichern</button><button class="btn red sm" type="button" id="c-del" hidden>Löschen</button><p class="msg" id="c-msg"></p></div>
+  <div class="row"><button class="btn" type="submit" id="c-save">Speichern</button><a class="btn ghost sm wa" id="c-wa" target="_blank" rel="noopener" hidden>WhatsApp</a><button class="btn red sm" type="button" id="c-del" hidden>Löschen</button><p class="msg" id="c-msg"></p></div>
 </form></dialog>
 
 <!-- Dialog: Konto -->
@@ -657,10 +769,28 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
     <label class="f s4" for="u-bereich">Zuständig für<textarea id="u-bereich" maxlength="300" style="min-height:70px" placeholder="z. B. Schulungen, Ablauf, Social Media"></textarea></label>
     <label class="f" for="u-role">Rolle<select id="u-role"><option value="team">Team</option><option value="admin">Admin (darf Konten &amp; Spendendaten ändern)</option></select></label>
     <label class="f" for="u-color">Farbe<select id="u-color"></select></label>
+    <label class="f s4" for="u-phone">Handynummer <small>(für WhatsApp, optional)</small><input id="u-phone" type="text" inputmode="tel" maxlength="30" placeholder="z. B. 0151 12345678"></label>
     <label class="f s4" for="u-pw"><span id="u-pwlabel">Startpasswort *</span><span class="pwbox"><input id="u-pw" type="text" autocomplete="off" spellcheck="false"><button class="btn ghost sm" type="button" id="u-gen">Erzeugen</button></span><small>Gib es der Person persönlich weiter. Sie ändert es nach dem ersten Anmelden.</small></label>
     <label class="check s4"><input type="checkbox" id="u-active" checked> Konto aktiv</label>
   </div>
   <div class="row"><button class="btn" type="submit">Speichern</button><button class="btn red sm" type="button" id="u-del" hidden>Konto löschen</button><p class="msg" id="u-msg"></p></div>
+</form></dialog>
+
+<!-- Dialog: Projekt -->
+<dialog id="pj-dlg"><form class="dlg" id="pj-form" method="dialog" novalidate>
+  <div class="dlg-h"><h2 id="pj-h">Neues Projekt</h2><button class="x" type="button" data-close>Schließen</button></div>
+  <div class="fgrid">
+    <label class="f s4" for="pj-title">Projekt *<input id="pj-title" type="text" maxlength="120" placeholder="z. B. Gospel Night März 2027"></label>
+    <label class="f" for="pj-date">Zieldatum / Event-Tag<input id="pj-date" type="date"></label>
+    <label class="f" for="pj-owner">Verantwortlich<select id="pj-owner"></select></label>
+    <label class="f s4" for="pj-goal">Ziel &amp; Beschreibung<textarea id="pj-goal" maxlength="1500" placeholder="Was wollen wir erreichen? Für wen? Wie viele Leute?"></textarea></label>
+    <fieldset class="s4" id="pj-tplset" style="border:0;margin:0;padding:0;display:grid;gap:8px">
+      <legend class="eyebrow" style="margin-bottom:8px">Vorlage <small class="muted" style="text-transform:none;letter-spacing:0">(legt alle Aufgaben mit Fristen automatisch an und verteilt sie nach Zuständigkeit)</small></legend>
+      <div class="modes" id="pj-tpl"></div>
+    </fieldset>
+    <label class="f" for="pj-status" id="pj-statuswrap" hidden>Status<select id="pj-status"><option value="aktiv">Aktiv</option><option value="pausiert">Pausiert</option><option value="abgeschlossen">Abgeschlossen</option></select></label>
+  </div>
+  <div class="row"><button class="btn" type="submit" id="pj-save">Projekt anlegen</button><button class="btn red sm" type="button" id="pj-del" hidden>Projekt löschen</button><p class="msg" id="pj-msg"></p></div>
 </form></dialog>
 
 <div id="tafel" hidden>
@@ -687,7 +817,7 @@ let ME = null;
 function saveToken(t, persist) { TOKEN = t; try { sessionStorage.removeItem("ph_admin"); localStorage.removeItem("ph_team"); (persist ? localStorage : sessionStorage).setItem(persist ? "ph_team" : "ph_admin", t); } catch {} }
 let D = { events: [], prayers: [], registrations: [] };
 
-function toast(t) { const d = el("div", "toast", t); document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+function toast(t) { document.querySelectorAll(".toast").forEach((x) => x.remove()); const d = el("div", "toast", t); document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
 
 async function api(action, extra = {}) {
   const res = await fetch("/api/admin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, token: TOKEN, ...extra }) });
@@ -718,10 +848,12 @@ async function start() {
   $("login-view").hidden = true; $("app").hidden = false;
   const isAdmin = ME.role === "admin";
   document.querySelectorAll(".adminonly").forEach((x) => { x.hidden = !isAdmin; });
-  $("tm-mypw").hidden = !!ME.root;
+  $("tm-mypw").hidden = !!ME.root; $("tm-phone").hidden = !!ME.root;
   $("me-name").textContent = ME.root ? "Haupt-Admin" : ME.name;
   $("me-role").textContent = isAdmin ? "Admin" : "Team";
   await reload();
+  renderPush(); handleHash();
+  if (!ME.root) { const u = userById(ME.id); if (u) $("ph-num").value = u.phone ? "+" + u.phone : ""; }
 }
 async function reload() {
   loadDocs(); if (ME?.role === "admin") loadDonate();
@@ -1110,7 +1242,7 @@ $("dn-form").addEventListener("submit", async (e) => {
 });
 
 /* ══ Team-Bereich: Aufgaben, Kalender, Team ══ */
-let T = { users: [], areas: [], calTypes: [], tasks: [], entries: [], events: [], icalKey: "" };
+let T = { users: [], areas: [], calTypes: [], templates: {}, tasks: [], entries: [], events: [], projects: [], icalKey: "" };
 let ALLUSERS = [];
 const PALETTE = [["#161616", "Schwarz"], ["#C8102E", "Rot"], ["#2F5D8A", "Blau"], ["#1F7A4D", "Grün"], ["#7A4FA0", "Lila"], ["#B26B00", "Orange"], ["#0E7C86", "Petrol"], ["#8A3B12", "Braun"]];
 const STATUS = [["offen", "Offen"], ["in_arbeit", "In Arbeit"], ["erledigt", "Erledigt"]];
@@ -1128,18 +1260,21 @@ const colorOf = (u) => (u && u.color) || PALETTE[Math.max(0, [...T.users, ...ALL
 const initials = (n) => String(n || "?").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 function avatar(u, lg) { const a = el("span", "av" + (lg ? " lg" : ""), u ? initials(u.name) : "★"); a.style.background = u ? colorOf(u) : "#6E6B66"; a.title = u ? u.name : "Alle"; return a; }
 function whoTag(id) { const w = el("span", "who"); const u = id === "alle" ? null : userById(id); w.append(avatar(u), el("span", null, u ? u.name : "Alle")); return w; }
+const dmyL = (iso) => { const x = pd(iso); return WDL[x.getDay()] + ", " + String(x.getDate()).padStart(2, "0") + "." + String(x.getMonth() + 1).padStart(2, "0") + "."; };
+const waLink = (uid, text) => { const u = uid && uid !== "alle" ? userById(uid) : null; return "https://wa.me/" + (u?.phone || "") + "?text=" + encodeURIComponent(text); };
+const projById = (id) => T.projects.find((p) => p.id === id);
 const shortDate = (iso) => { const x = pd(iso); return WD[x.getDay()] + " " + String(x.getDate()).padStart(2, "0") + "." + String(x.getMonth() + 1).padStart(2, "0") + "."; };
 function fillSelect(sel, opts, cur) { sel.textContent = ""; opts.forEach(([v, t]) => { const o = el("option", null, t); o.value = v; sel.appendChild(o); }); if (cur != null && opts.some(([v]) => v === cur)) sel.value = cur; }
 const peopleOpts = () => [["alle", "Alle"], ...T.users.map((u) => [u.id, u.name])];
 
 async function loadTeam() {
   try {
-    const [tm, tk, cl] = await Promise.all([api("team"), api("tasks"), api("calendar")]);
-    T = { ...tm, tasks: tk.tasks, entries: cl.entries, events: cl.events, icalKey: cl.icalKey };
+    const [tm, tk, cl, pj] = await Promise.all([api("team"), api("tasks"), api("calendar"), api("projects")]);
+    T = { ...tm, tasks: tk.tasks, entries: cl.entries, events: cl.events, icalKey: cl.icalKey, projects: pj.projects };
     ALLUSERS = ME?.role === "admin" ? (await api("users")).users : T.users;
   } catch (e) { if (e.message !== "login") toast("Team-Daten konnten nicht geladen werden."); }
 }
-function renderTeamAll() { renderTasks(); renderCal(); renderTeam(); renderOvTeam(); }
+function renderTeamAll() { renderTasks(); renderCal(); renderTeam(); renderOvTeam(); renderPlan(); }
 document.querySelectorAll("dialog [data-close]").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
 
 /* ── Aufgaben ── */
@@ -1162,6 +1297,7 @@ function taskCard(t) {
   if (t.prio === "hoch" && t.status !== "erledigt") chips.appendChild(el("span", "chip hoch", "Dringend"));
   const di = dueInfo(t); if (di) chips.appendChild(el("span", "chip " + di[1], di[0]));
   chips.appendChild(el("span", "chip", t.area));
+  const pj = t.project && projById(t.project); if (pj) chips.appendChild(el("span", "chip", "🗺️ " + pj.title));
   c.appendChild(chips);
   const foot = el("div", "foot"); const left = el("div", "row"); left.style.gap = "10px"; left.appendChild(whoTag(t.assignee));
   if (t.comments?.length) left.appendChild(el("span", "muted", "💬 " + t.comments.length)); foot.appendChild(left);
@@ -1179,8 +1315,9 @@ async function setStatus(t, status) {
 function renderTasks() {
   fillSelect($("tk-person"), [["", "Alle Personen"], ...peopleOpts()], $("tk-person").value);
   fillSelect($("tk-area"), [["", "Alle Bereiche"], ...T.areas.map((a) => [a, a])], $("tk-area").value);
-  const person = $("tk-person").value, area = $("tk-area").value, old = addDays(TODAY(), -14);
-  const list = T.tasks.filter((t) => (TF.mode === "all" || mineOrAll(t)) && (!person || t.assignee === person) && (!area || t.area === area));
+  fillSelect($("tk-proj"), [["", "Alle Projekte"], ...T.projects.map((p) => [p.id, p.title])], $("tk-proj").value);
+  const person = $("tk-person").value, area = $("tk-area").value, proj = $("tk-proj").value, old = addDays(TODAY(), -14);
+  const list = T.tasks.filter((t) => (TF.mode === "all" || mineOrAll(t)) && (!person || t.assignee === person) && (!area || t.area === area) && (!proj || t.project === proj));
   const open = T.tasks.filter((t) => t.status !== "erledigt");
   kpis("tk-kpis", [
     ["Offen", open.filter((t) => t.status === "offen").length], ["In Arbeit", open.filter((t) => t.status === "in_arbeit").length],
@@ -1202,18 +1339,26 @@ function renderTasks() {
 document.querySelectorAll("#tab-tasks .seg button").forEach((b) => b.addEventListener("click", () => {
   TF.mode = b.dataset.f; document.querySelectorAll("#tab-tasks .seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); renderTasks();
 }));
-["tk-person", "tk-area", "tk-showdone"].forEach((id) => $(id).addEventListener("change", renderTasks));
+["tk-person", "tk-area", "tk-proj", "tk-showdone"].forEach((id) => $(id).addEventListener("change", renderTasks));
 $("tk-new").addEventListener("click", () => openTask(null));
 
-let TEDIT = null;
-function openTask(t, preset = {}) {
-  TEDIT = t; $("tk-form").reset(); $("t-msg").textContent = "";
+let TEDIT = null, TASK_CB = null;
+function taskWa(t) {
+  const u = t.assignee !== "alle" ? userById(t.assignee) : null;
+  const txt = (u ? "Hallo " + u.name + ", " : "Hallo zusammen, ") + "kurze Info aus dem POWERHOUSE-Team:\n\n👉 " + t.title + (t.due ? "\n📅 bis " + dmyL(t.due) : "") + (t.note ? "\n\n" + t.note.slice(0, 400) : "") + "\n\nDetails & Kommentare: " + location.origin + "/admin/#task=" + t.id;
+  const a = $("t-wa"); a.href = waLink(t.assignee, txt); a.textContent = u ? "WhatsApp an " + u.name : "Per WhatsApp teilen"; a.hidden = false;
+}
+function openTask(t, preset = {}, cb = null) {
+  TEDIT = t; TASK_CB = cb; $("tk-form").reset(); $("t-msg").textContent = "";
+  fillSelect($("t-proj"), [["", "Kein Projekt"], ...T.projects.map((p) => [p.id, p.title])], t ? (t.project || "") : (preset.project || ""));
+  $("t-remind").value = t ? (t.remind ?? "1") : "1";
+  $("t-wa").hidden = true; if (t) taskWa(t);
   fillSelect($("t-who"), peopleOpts(), t ? t.assignee : (preset.assignee || (ME?.root ? "alle" : ME?.id)));
   fillSelect($("t-area"), T.areas.map((a) => [a, a]), t ? t.area : "Sonstiges");
   $("tk-h").textContent = t ? "Aufgabe bearbeiten" : "Neue Aufgabe";
   $("tk-meta").textContent = t ? "Angelegt von " + t.createdBy + " · " + fmtTs(t.createdAt) : "";
   if (t) { $("t-title").value = t.title; $("t-due").value = t.due || ""; $("t-status").value = t.status; $("t-note").value = t.note || ""; $("t-prio").checked = t.prio === "hoch"; }
-  else if (preset.due) $("t-due").value = preset.due;
+  else { if (preset.due) $("t-due").value = preset.due; if (preset.title) $("t-title").value = preset.title; if (preset.area) $("t-area").value = preset.area; }
   $("t-del").hidden = !t; $("t-comments").hidden = !t;
   renderComments();
   $("tk-dlg").showModal(); if (!t) $("t-title").focus();
@@ -1228,12 +1373,13 @@ function renderComments() {
 $("tk-form").addEventListener("submit", async (e) => {
   e.preventDefault(); const m = $("t-msg"); m.className = "msg"; m.textContent = "";
   const task = { id: TEDIT?.id, title: $("t-title").value.trim(), assignee: $("t-who").value, due: $("t-due").value, area: $("t-area").value,
-    status: $("t-status").value, note: $("t-note").value.trim(), prio: $("t-prio").checked ? "hoch" : "normal" };
+    status: $("t-status").value, note: $("t-note").value.trim(), prio: $("t-prio").checked ? "hoch" : "normal", remind: $("t-remind").value, project: $("t-proj").value };
   if (!task.title) { m.className = "msg err"; m.textContent = "Bitte beschreibe die Aufgabe."; return; }
   const btn = $("t-save"); btn.disabled = true;
   try { const d = await api("saveTask", { task });
     T.tasks = TEDIT ? T.tasks.map((x) => (x.id === d.task.id ? d.task : x)) : [...T.tasks, d.task];
-    $("tk-dlg").close(); renderTeamAll(); toast("Aufgabe gespeichert"); }
+    const cb = TASK_CB; TASK_CB = null; $("tk-dlg").close(); if (cb) cb(d.task); renderTeamAll();
+    if (!TEDIT && d.task.assignee !== ME?.id) { TEDIT = d.task; toast("Gespeichert – " + (d.task.assignee === "alle" ? "das Team" : (userById(d.task.assignee)?.name || "die Person")) + " wird benachrichtigt"); } else toast("Aufgabe gespeichert"); }
   catch { m.className = "msg err"; m.textContent = "Speichern fehlgeschlagen."; }
   finally { btn.disabled = false; }
 });
@@ -1324,13 +1470,17 @@ function openCal(c, date) {
   $("c-meta").textContent = c ? "Eingetragen von " + c.createdBy : "";
   if (c) { $("c-title").value = c.title; $("c-date").value = c.date; $("c-end").value = c.endDate || ""; $("c-allday").checked = c.allDay; $("c-time").value = c.time || "19:00"; $("c-etime").value = c.endTime || ""; $("c-place").value = c.place || ""; $("c-note").value = c.note || ""; }
   else { $("c-date").value = date || TODAY(); $("c-time").value = "19:00"; }
+  $("c-remind").value = c ? (c.remind ?? "1d") : "1d";
+  $("c-wa").hidden = !c;
+  if (c) { const txt = "📅 " + c.title + "\n" + dmyL(c.date) + (c.time ? ", " + c.time + " Uhr" : " (ganztägig)") + (c.place ? "\n📍 " + c.place : "") + (c.note ? "\n\n" + c.note.slice(0, 300) : "") + "\n\n" + location.origin + "/admin/#cal=" + c.id;
+    $("c-wa").href = waLink(c.who, txt); $("c-wa").textContent = c.who !== "alle" && userById(c.who) ? "WhatsApp an " + userById(c.who).name : "Per WhatsApp teilen"; }
   syncAllDay(); $("c-del").hidden = !c;
   $("cl-dlg").showModal(); if (!c) $("c-title").focus();
 }
 $("cl-form").addEventListener("submit", async (e) => {
   e.preventDefault(); const m = $("c-msg"); m.className = "msg"; m.textContent = "";
   const entry = { id: CEDIT?.id, title: $("c-title").value.trim(), type: $("c-type").value, who: $("c-who").value, date: $("c-date").value, endDate: $("c-end").value,
-    allDay: $("c-allday").checked, time: $("c-time").value, endTime: $("c-etime").value, place: $("c-place").value.trim(), note: $("c-note").value.trim() };
+    allDay: $("c-allday").checked, time: $("c-time").value, endTime: $("c-etime").value, place: $("c-place").value.trim(), note: $("c-note").value.trim(), remind: $("c-remind").value, project: CEDIT?.project || "" };
   if (!entry.title || !entry.date) { m.className = "msg err"; m.textContent = "Bitte Titel und Datum ausfüllen."; return; }
   const btn = $("c-save"); btn.disabled = true;
   try { const d = await api("saveCal", { entry });
@@ -1357,7 +1507,9 @@ function renderTeam() {
     c.appendChild(el("p", null, u.bereich || "Zuständigkeit noch nicht eingetragen."));
     const mine = T.tasks.filter((t) => t.assignee === u.id);
     const st = el("div", "stat"); st.append(el("span", null, mine.filter((t) => t.status !== "erledigt").length + " offene Aufgaben"), el("span", null, mine.filter((t) => t.status === "erledigt").length + " erledigt"));
-    c.appendChild(st); box.appendChild(c);
+    c.appendChild(st);
+    if (u.phone && u.id !== ME?.id) { const w = el("a", "btn ghost sm wa", "WhatsApp an " + u.name); w.href = "https://wa.me/" + u.phone; w.target = "_blank"; w.rel = "noopener"; w.style.justifySelf = "start"; c.appendChild(w); }
+    box.appendChild(c);
   });
   if (ME?.role !== "admin") return;
   const t = $("us-table"); t.textContent = "";
@@ -1376,7 +1528,7 @@ function openUser(u) {
   fillSelect($("u-color"), [["", "Automatisch"], ...PALETTE], u ? u.color : "");
   $("u-h").textContent = u ? u.name + " bearbeiten" : "Person hinzufügen";
   $("u-pwlabel").textContent = u ? "Neues Passwort (leer lassen = bleibt gleich)" : "Startpasswort *";
-  if (u) { $("u-name").value = u.name; $("u-user").value = u.username; $("u-bereich").value = u.bereich; $("u-role").value = u.role; $("u-active").checked = u.active; }
+  if (u) { $("u-name").value = u.name; $("u-user").value = u.username; $("u-bereich").value = u.bereich; $("u-role").value = u.role; $("u-active").checked = u.active; $("u-phone").value = u.phone || ""; }
   $("u-del").hidden = !u; $("us-dlg").showModal();
 }
 $("us-new").addEventListener("click", () => openUser(null));
@@ -1392,7 +1544,7 @@ $("u-gen").addEventListener("click", () => {
 $("us-form").addEventListener("submit", async (e) => {
   e.preventDefault(); const m = $("u-msg"); m.className = "msg"; m.textContent = "";
   const user = { id: UEDIT?.id, name: $("u-name").value.trim(), username: $("u-user").value.trim().toLowerCase(), bereich: $("u-bereich").value.trim(),
-    role: $("u-role").value, color: $("u-color").value, password: $("u-pw").value, active: $("u-active").checked };
+    role: $("u-role").value, color: $("u-color").value, password: $("u-pw").value, active: $("u-active").checked, phone: $("u-phone").value.trim() };
   try { await api("saveUser", { user }); const pw = user.password; $("us-dlg").close(); await loadTeam(); renderTeamAll();
     toast(pw ? `Gespeichert – Benutzername „${user.username}“, Passwort jetzt weitergeben` : "Gespeichert"); }
   catch (err) { m.className = "msg err"; m.textContent = { name: "Bitte Name und Benutzername (nur Kleinbuchstaben, Zahlen, . _ -) eintragen.", vergeben: "Dieser Benutzername ist schon vergeben.", passwort_kurz: "Das Passwort braucht mindestens 8 Zeichen." }[err.message] || "Speichern fehlgeschlagen."; }
@@ -1428,6 +1580,344 @@ function renderOvTeam() {
   });
   renderAgenda($("ov-cal"), 30, 5);
 }
+
+/* ══ Push-Benachrichtigungen ══ */
+const PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream;
+const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+let SWREG = null;
+async function swReady() { if (!PUSH_OK) return null; if (!SWREG) SWREG = await navigator.serviceWorker.register("/admin/sw.js", { scope: "/admin/" }); return SWREG; }
+const b64u = (s) => { const p = "=".repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
+async function pushState() {
+  if (!PUSH_OK) return { supported: false };
+  const reg = await swReady(); const sub = await reg.pushManager.getSubscription();
+  return { supported: true, perm: Notification.permission, sub };
+}
+async function renderPush() {
+  const st = await pushState().catch(() => ({ supported: false }));
+  $("ps-ios").hidden = !(IS_IOS && !STANDALONE);
+  const m = $("ps-status");
+  if (!st.supported) { m.className = "msg err"; m.textContent = IS_IOS && !STANDALONE ? "Auf dem iPhone geht das nur über das App-Symbol (siehe unten)." : "Dieser Browser unterstützt keine Benachrichtigungen."; $("ps-on").hidden = true; $("ps-test").hidden = true; $("ps-off").hidden = true; $("ov-push").hidden = true; return; }
+  if (st.perm === "denied") { m.className = "msg err"; m.textContent = "Benachrichtigungen sind für diese Seite blockiert. Bitte in den Browser-Einstellungen erlauben."; }
+  else if (st.sub) { m.className = "msg ok"; m.textContent = "✓ Aktiv auf diesem Gerät."; }
+  else { m.className = "msg"; m.textContent = "Auf diesem Gerät noch nicht aktiv."; }
+  $("ps-on").hidden = !!st.sub || st.perm === "denied"; $("ps-test").hidden = !st.sub; $("ps-off").hidden = !st.sub;
+  let later = false; try { later = Number(localStorage.getItem("ph_push_later") || 0) > Date.now(); } catch {}
+  $("ov-push").hidden = !!st.sub || st.perm === "denied" || later;
+}
+async function enablePush() {
+  if (IS_IOS && !STANDALONE) { goTab("team"); $("tm-push").scrollIntoView({ behavior: "smooth" }); renderPush(); return; }
+  try {
+    const reg = await swReady();
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") { toast("Benachrichtigungen wurden nicht erlaubt."); renderPush(); return; }
+    const { publicKey } = await api("pushInfo");
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(publicKey) });
+    await api("pushSubscribe", { sub: sub.toJSON() });
+    toast("Benachrichtigungen aktiviert 🔔"); renderPush();
+  } catch (e) { toast("Aktivieren hat nicht geklappt."); renderPush(); }
+}
+$("ps-on").addEventListener("click", enablePush);
+$("ov-push-btn").addEventListener("click", enablePush);
+$("ov-push-x").addEventListener("click", () => { try { localStorage.setItem("ph_push_later", String(Date.now() + 7 * 86400_000)); } catch {} $("ov-push").hidden = true; });
+$("ps-test").addEventListener("click", async () => { try { const d = await api("pushTest"); toast(d.ok ? "Test gesendet – gleich sollte eine Nachricht kommen" : "Kein Gerät erreicht"); } catch { toast("Test fehlgeschlagen"); } });
+$("ps-off").addEventListener("click", async () => {
+  const st = await pushState(); if (st.sub) { try { await api("pushUnsubscribe", { endpoint: st.sub.endpoint }); } catch {} await st.sub.unsubscribe(); }
+  toast("Auf diesem Gerät ausgeschaltet"); renderPush();
+});
+if (PUSH_OK) navigator.serviceWorker.addEventListener("message", (e) => { if (e.data?.open) { const u = new URL(e.data.open); handleHash(u.hash); } });
+
+$("ph-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("ph-msg");
+  try { const d = await api("saveMyPhone", { phone: $("ph-num").value }); m.className = "msg ok"; m.textContent = d.phone ? "Gespeichert ✓" : "Nummer entfernt."; await loadTeam(); renderTeamAll(); }
+  catch { m.className = "msg err"; m.textContent = "Speichern fehlgeschlagen."; }
+});
+
+/* ── Direktlinks (#task=…, #cal=…, #proj=…) z. B. aus Benachrichtigungen oder WhatsApp ── */
+function handleHash(h = location.hash) {
+  const m = String(h).match(/^#(task|cal|proj)=([\w-]+)/); if (!m) return;
+  history.replaceState(null, "", location.pathname);
+  if (m[1] === "task") { const t = T.tasks.find((x) => x.id === m[2]); goTab("tasks"); if (t) openTask(t); else toast("Aufgabe nicht gefunden"); }
+  if (m[1] === "cal") { const c = T.entries.find((x) => x.id === m[2]); goTab("cal"); if (c) { CM = new Date(pd(c.date).getFullYear(), pd(c.date).getMonth(), 1); renderCal(); openCal(c); } }
+  if (m[1] === "proj") { goTab("plan"); openProject(m[2]); }
+}
+
+/* ══ Planung: Projekte ══ */
+let PJ = null; // offenes Projekt
+const projTasks = (id) => T.tasks.filter((t) => t.project === id);
+function daysTo(iso) { return Math.round((pd(iso) - pd(TODAY())) / 86400_000); }
+function countdown(iso) { if (!iso) return ""; const n = daysTo(iso); return n > 1 ? "in " + n + " Tagen" : n === 1 ? "morgen" : n === 0 ? "heute" : "vor " + -n + " Tagen"; }
+function renderPlan() {
+  const box = $("pl-list"); box.textContent = "";
+  const order = { aktiv: 0, pausiert: 1, abgeschlossen: 2 };
+  [...T.projects].sort((a, b) => order[a.status] - order[b.status] || (a.date || "9").localeCompare(b.date || "9")).forEach((p) => {
+    const ts = projTasks(p.id), done = ts.filter((t) => t.status === "erledigt").length;
+    const c = el("button", "proj"); c.type = "button"; c.onclick = () => openProject(p.id);
+    const ow = p.owner !== "alle" && userById(p.owner); if (ow) c.style.borderTopColor = colorOf(ow);
+    const top = el("div", "row"); top.style.justifyContent = "space-between";
+    top.append(el("span", "eyebrow", p.date ? fmtDate(p.date) : "Ohne Datum"), el("span", "pill " + (p.status === "aktiv" ? "ok" : "grey"), p.status));
+    c.append(top, el("h3", null, p.title));
+    if (p.date && p.status !== "abgeschlossen") { const cd = el("div", "count", countdown(p.date)); c.appendChild(cd); }
+    const pr = el("div", "prog"); const i = el("i"); i.style.width = (ts.length ? done / ts.length * 100 : 0) + "%"; pr.appendChild(i);
+    const late = ts.filter((t) => t.status !== "erledigt" && t.due && t.due < TODAY()).length;
+    const meta = el("div", "row"); meta.style.justifyContent = "space-between";
+    meta.append(el("span", "muted", done + " von " + ts.length + " Aufgaben erledigt" + (late ? " · " : "")), whoTag(p.owner || "alle"));
+    if (late) meta.firstChild.appendChild(el("b", null, late + " überfällig")), meta.firstChild.lastChild.style.color = "var(--ember)";
+    c.append(pr, meta); box.appendChild(c);
+  });
+  const n = el("button", "proj new", "+ Neues Projekt anlegen"); n.type = "button"; n.onclick = () => openProjDlg(null); box.appendChild(n);
+  if (PJ) { const fresh = projById(PJ.id); if (fresh) { PJ = fresh; renderProjectHead(); if (!$("pd-time").hidden) renderTimeline(); } }
+}
+$("pl-new").addEventListener("click", () => openProjDlg(null));
+$("pl-back").addEventListener("click", () => { PJ = null; $("pl-detail").hidden = true; $("pl-list-view").hidden = false; if ($("pd-map").classList.contains("full")) $("pd-map").classList.remove("full"); });
+
+let PEDIT = null;
+function openProjDlg(p) {
+  PEDIT = p; $("pj-form").reset(); $("pj-msg").textContent = "";
+  $("pj-h").textContent = p ? "Projekt bearbeiten" : "Neues Projekt";
+  $("pj-save").textContent = p ? "Speichern" : "Projekt anlegen";
+  fillSelect($("pj-owner"), peopleOpts(), p ? p.owner : (ME?.root ? "alle" : ME?.id));
+  const tp = $("pj-tpl"); tp.textContent = "";
+  [["", "Leer starten", "Nur Mindmap, Aufgaben selbst anlegen"], ...Object.entries(T.templates).map(([k, v]) => [k, v, { event: "19 Aufgaben ab 8 Wochen vorher", lobpreis: "9 Aufgaben ab 4 Wochen vorher", schulung: "5 Aufgaben ab 3 Wochen vorher" }[k] || ""])].forEach(([v, t, d], i) => {
+    const l = el("label"); const r = el("input"); r.type = "radio"; r.name = "tpl"; r.value = v; if (i === 0) r.checked = true;
+    const sp = el("span"); sp.append(el("b", null, t), el("small", null, d)); l.append(r, sp); tp.appendChild(l);
+  });
+  $("pj-tplset").hidden = !!p; $("pj-statuswrap").hidden = !p; $("pj-del").hidden = !p;
+  if (p) { $("pj-title").value = p.title; $("pj-date").value = p.date || ""; $("pj-goal").value = p.goal || ""; $("pj-status").value = p.status; }
+  $("pj-dlg").showModal(); if (!p) $("pj-title").focus();
+}
+$("pj-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("pj-msg"); m.className = "msg"; m.textContent = "";
+  const template = document.querySelector("input[name=tpl]:checked")?.value || "";
+  const project = { id: PEDIT?.id, title: $("pj-title").value.trim(), date: $("pj-date").value, owner: $("pj-owner").value, goal: $("pj-goal").value.trim(), status: PEDIT ? $("pj-status").value : "aktiv", template };
+  if (!project.title) { m.className = "msg err"; m.textContent = "Bitte gib dem Projekt einen Namen."; return; }
+  if (template && !project.date) { m.className = "msg err"; m.textContent = "Für eine Vorlage brauchen wir das Event-Datum (die Fristen werden davon rückwärts gerechnet)."; return; }
+  const b = $("pj-save"); b.disabled = true; b.textContent = template ? "Plant …" : "Speichert …";
+  try { const d = await api("saveProject", { project }); $("pj-dlg").close(); await loadTeam(); renderTeamAll();
+    toast(template ? "Projekt angelegt – " + (d.created - 1) + " Aufgaben verteilt und im Kalender" : "Gespeichert"); openProject(d.project.id); }
+  catch { m.className = "msg err"; m.textContent = "Speichern fehlgeschlagen."; }
+  finally { b.disabled = false; b.textContent = PEDIT ? "Speichern" : "Projekt anlegen"; }
+});
+$("pj-del").addEventListener("click", async () => {
+  if (!PEDIT) return; const n = projTasks(PEDIT.id).length;
+  if (!confirm(`Projekt „${PEDIT.title}“ löschen?`)) return;
+  const withTasks = n ? confirm(`Auch die ${n} Aufgaben dieses Projekts löschen?\n\nOK = Aufgaben löschen · Abbrechen = Aufgaben behalten`) : false;
+  try { await api("deleteProject", { id: PEDIT.id, withTasks }); $("pj-dlg").close(); PJ = null; $("pl-detail").hidden = true; $("pl-list-view").hidden = false; await loadTeam(); renderTeamAll(); toast("Projekt gelöscht"); } catch { toast("Löschen fehlgeschlagen"); }
+});
+
+function openProject(id) {
+  const p = projById(id); if (!p) { toast("Projekt nicht gefunden"); return; }
+  PJ = p; $("pl-list-view").hidden = true; $("pl-detail").hidden = false;
+  renderProjectHead(); setView("map"); mmLoad(p);
+  window.scrollTo({ top: 0 });
+}
+function renderProjectHead() {
+  const p = PJ, ts = projTasks(p.id), done = ts.filter((t) => t.status === "erledigt").length, late = ts.filter((t) => t.status !== "erledigt" && t.due && t.due < TODAY()).length;
+  $("pd-title").textContent = p.title;
+  $("pd-meta").textContent = [p.date ? fmtDate(p.date) + " · " + countdown(p.date) : "Ohne Datum", p.owner !== "alle" && userById(p.owner) ? "Verantwortlich: " + userById(p.owner).name : "Ganzes Team", p.status].join(" · ");
+  const next = ts.filter((t) => t.status !== "erledigt" && t.due).sort((a, b) => a.due.localeCompare(b.due))[0];
+  kpis("pd-kpis", [["Fortschritt", (ts.length ? Math.round(done / ts.length * 100) : 0) + " %", done + " von " + ts.length + " erledigt"], ["Offen", ts.length - done],
+    ["Überfällig", late, late ? "bitte nachhaken" : "alles im Plan", late > 0], ["Als Nächstes", next ? shortDate(next.due) : "–", next ? next.title : "nichts offen"]]);
+}
+$("pd-edit").addEventListener("click", () => openProjDlg(PJ));
+$("pd-wa").addEventListener("click", () => {
+  const p = PJ, ts = projTasks(p.id).filter((t) => t.status !== "erledigt" && t.due).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 8);
+  const lines = ts.map((t) => "• " + shortDate(t.due) + " – " + t.title + (t.assignee !== "alle" && userById(t.assignee) ? " (" + userById(t.assignee).name + ")" : ""));
+  const txt = "🗺️ *" + p.title + "*" + (p.date ? "\n📅 " + dmyL(p.date) + " (" + countdown(p.date) + ")" : "") + (p.goal ? "\n\n" + p.goal.slice(0, 300) : "") + (lines.length ? "\n\nAls Nächstes:\n" + lines.join("\n") : "") + "\n\nAlles im Team-Bereich: " + location.origin + "/admin/#proj=" + p.id;
+  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener");
+});
+function setView(v) {
+  document.querySelectorAll("#pl-detail .seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+  $("pd-map").hidden = v !== "map"; $("pd-time").hidden = v !== "time";
+  if (v === "time") renderTimeline(); else requestAnimationFrame(() => mmRender());
+}
+document.querySelectorAll("#pl-detail .seg button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.v)));
+function renderTimeline() {
+  const box = $("pd-timeline"); box.textContent = "";
+  const ts = projTasks(PJ.id).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
+  if (!ts.length) { box.appendChild(el("p", "empty", "Noch keine Aufgaben. Leg welche an oder mach in der Mindmap aus einem Punkt eine Aufgabe.")); return; }
+  let wk = null, todayDrawn = false; const today = TODAY();
+  const weekLabel = (iso) => { if (!iso) return "Ohne Datum"; if (PJ.date) { const n = daysTo(iso) - daysTo(PJ.date); const w = Math.round(n / 7);
+    return n === 0 ? "Event-Tag" : n < 0 ? (w <= -1 ? Math.abs(w) + " Woche" + (Math.abs(w) > 1 ? "n" : "") + " vorher" : "Event-Woche") : "Danach"; } const d = pd(iso); return MONL[d.getMonth()] + " " + d.getFullYear(); };
+  ts.forEach((t) => {
+    const w = weekLabel(t.due); if (w !== wk) { wk = w; box.appendChild(el("div", "tl-week", w)); }
+    const r = el("div", "tl" + (t.status === "erledigt" ? " done" : "") + (!todayDrawn && t.due && t.due >= today ? " today-line" : ""));
+    if (!todayDrawn && t.due && t.due >= today) todayDrawn = true;
+    const cb = el("input"); cb.type = "checkbox"; cb.checked = t.status === "erledigt"; cb.title = "Erledigt";
+    cb.onclick = (e) => { e.stopPropagation(); setStatus(t, cb.checked ? "erledigt" : "offen"); };
+    const di = dueInfo(t); const dd = el("span", "d", t.due ? shortDate(t.due) : "–"); if (di && di[1] === "late") dd.style.color = "var(--ember)";
+    const tt = el("div"); tt.append(el("b", null, t.title), el("br"), el("span", "muted", t.area + (t.comments?.length ? " · 💬 " + t.comments.length : "")));
+    r.append(cb, dd, tt, whoTag(t.assignee)); r.onclick = () => openTask(t); box.appendChild(r);
+  });
+}
+$("pd-addtask").addEventListener("click", () => openTask(null, { project: PJ.id }));
+
+/* ══ Mindmap ══ */
+const MM = { nodes: [], sel: "root", vx: 0, vy: 0, k: 1, saveT: null, drag: null };
+const MM_COLORS = ["", "#C8102E", "#2F5D8A", "#1F7A4D", "#7A4FA0", "#B26B00", "#0E7C86"];
+const svgEl = (tag, attrs = {}) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const mmCtx = document.createElement("canvas").getContext("2d");
+const kids = (id) => MM.nodes.filter((n) => n.parent === id);
+const depth = (n) => { let d = 0, c = n; while (c && c.parent) { d++; c = MM.nodes.find((x) => x.id === c.parent); } return d; };
+const MM_AUTO = ["#C8102E", "#2F5D8A", "#1F7A4D", "#7A4FA0", "#B26B00", "#0E7C86", "#8A3B12"];
+const nodeColor = (n) => { let c = n, top = null; while (c) { if (c.color) return c.color; if (c.parent === "root") top = c; c = MM.nodes.find((x) => x.id === c.parent); }
+  if (!top) return ""; return MM_AUTO[kids("root").indexOf(top) % MM_AUTO.length]; };
+function wrapText(n) {
+  const root = n.id === "root"; mmCtx.font = root ? "400 15px Jost, sans-serif" : "500 13px Inter, sans-serif";
+  const max = root ? 240 : 200, words = String(n.text || "…").split(/\s+/), lines = [""];
+  words.forEach((w) => { const t = lines[lines.length - 1] ? lines[lines.length - 1] + " " + w : w; if (mmCtx.measureText(root ? t.toUpperCase() : t).width > max && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; });
+  const ls = lines.slice(0, 3); if (lines.length > 3) ls[2] = ls[2].replace(/.{2}$/, "…");
+  const w = Math.max(...ls.map((l) => mmCtx.measureText(root ? l.toUpperCase() : l).width + (root ? l.length * 2.4 + 8 : 0))) + (root ? 44 : 30) + (n.taskId ? 26 : 0);
+  return { lines: ls, w: Math.max(root ? 140 : 70, w), h: ls.length * (root ? 20 : 17) + (root ? 26 : 18) };
+}
+function mmLoad(p) {
+  MM.nodes = JSON.parse(JSON.stringify(p.nodes || [{ id: "root", parent: null, text: p.title, x: 0, y: 0 }]));
+  MM.sel = "root"; $("mm-status").textContent = "";
+  const cols = $("mm-colors"); cols.textContent = "";
+  MM_COLORS.forEach((c) => { const b = el("button"); b.type = "button"; b.title = c ? "Farbe" : "Standardfarbe"; b.style.background = c || "#fff"; b.onclick = () => { const n = mmSel(); if (n) { n.color = c; mmChanged(); } }; cols.appendChild(b); });
+  if (p.needsLayout) { mmLayout(); mmChanged(); }
+  requestAnimationFrame(() => { mmRender(); mmFit(); });
+}
+const mmSel = () => MM.nodes.find((n) => n.id === MM.sel);
+function mmChanged() {
+  mmRender(); $("mm-status").textContent = "Speichert …";
+  clearTimeout(MM.saveT); MM.saveT = setTimeout(mmSave, 900);
+}
+async function mmSave() {
+  if (!PJ) return;
+  try { await api("saveMindmap", { id: PJ.id, nodes: MM.nodes }); PJ.nodes = JSON.parse(JSON.stringify(MM.nodes)); PJ.needsLayout = false; const p = projById(PJ.id); if (p) { p.nodes = PJ.nodes; p.needsLayout = false; }
+    $("mm-status").textContent = "✓ Gespeichert " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }
+  catch { $("mm-status").textContent = "⚠ Nicht gespeichert – Verbindung prüfen"; }
+}
+function mmRender() {
+  const svg = $("mm-svg"); if (!svg || $("pd-map").hidden) return; svg.textContent = "";
+  const g = svgEl("g", { transform: `translate(${MM.vx},${MM.vy}) scale(${MM.k})` }); svg.appendChild(g);
+  const size = new Map(MM.nodes.map((n) => [n.id, wrapText(n)]));
+  const eg = svgEl("g"); g.appendChild(eg);
+  MM.nodes.forEach((n) => {
+    const p = MM.nodes.find((x) => x.id === n.parent); if (!p) return;
+    const sp = size.get(p.id), sn = size.get(n.id), dir = n.x >= p.x ? 1 : -1;
+    const x1 = p.x + dir * sp.w / 2, y1 = p.y, x2 = n.x - dir * sn.w / 2, y2 = n.y, mx = (x1 + x2) / 2;
+    eg.appendChild(svgEl("path", { d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`, fill: "none", stroke: nodeColor(n) || "#9A968F", "stroke-width": depth(n) === 1 ? 2.5 : 1.6, opacity: .8 }));
+  });
+  MM.nodes.forEach((n) => {
+    const s = size.get(n.id), d = depth(n), col = nodeColor(n) || "#161616", root = n.id === "root";
+    const ng = svgEl("g", { class: "node" + (root ? " root" : "") + (MM.sel === n.id ? " sel" : ""), transform: `translate(${n.x - s.w / 2},${n.y - s.h / 2})` }); ng.dataset.id = n.id;
+    const fill = root ? "#0B0B0B" : d === 1 ? col : "#fff", tc = root || d === 1 ? "#fff" : "#161616";
+    ng.appendChild(svgEl("rect", { class: "box", width: s.w, height: s.h, rx: root ? 3 : 2, fill, stroke: root ? "#0B0B0B" : col, "stroke-width": d > 1 ? 1.4 : 0 }));
+    if (d > 1) ng.appendChild(svgEl("rect", { width: 4, height: s.h, fill: col }));
+    s.lines.forEach((l, i) => { const t = svgEl("text", { x: (root ? 22 : 15) + (n.taskId ? 24 : 0), y: (root ? 23 : 21) + i * (root ? 20 : 17), fill: tc }); t.textContent = l; ng.appendChild(t); });
+    if (n.taskId) {
+      const t = T.tasks.find((x) => x.id === n.taskId); const done = t?.status === "erledigt";
+      const c = svgEl("g", { transform: `translate(${(root ? 22 : 15)},${s.h / 2})` }); c.dataset.task = n.taskId;
+      c.appendChild(svgEl("circle", { r: 8.5, fill: done ? "#1F7A4D" : "#fff", stroke: done ? "#1F7A4D" : (d === 1 ? "#fff" : col), "stroke-width": 1.6 }));
+      if (done) { const ck = svgEl("path", { d: "M-4,0 L-1,3 L4,-3", stroke: "#fff", "stroke-width": 2, fill: "none" }); c.appendChild(ck); }
+      if (t && t.assignee !== "alle" && !done) { const u = userById(t.assignee); if (u) { const tx = svgEl("text", { x: 0, y: 3.5, "text-anchor": "middle", fill: col, style: "font:600 8px Inter" }); tx.textContent = initials(u.name).slice(0, 1); c.appendChild(tx); } }
+      const ti = svgEl("title"); ti.textContent = t ? "Aufgabe: " + (done ? "erledigt" : (t.due ? "bis " + shortDate(t.due) : "offen")) + (userById(t.assignee) ? " · " + userById(t.assignee).name : "") + " – Klick öffnet die Aufgabe" : "Aufgabe gelöscht"; c.appendChild(ti);
+      ng.appendChild(c);
+    }
+    g.appendChild(ng);
+  });
+  const sel = mmSel(); document.querySelectorAll(".mm-bar [data-mm=del],.mm-bar [data-mm=sibling]").forEach((b) => { b.disabled = !sel || sel.id === "root"; });
+  const tb = document.querySelector(".mm-bar [data-mm=task]"); tb.disabled = !sel || sel.id === "root"; tb.textContent = sel?.taskId ? "Aufgabe öffnen" : "→ Als Aufgabe";
+}
+function mmFit() {
+  const box = $("mm").getBoundingClientRect(); if (!box.width) return;
+  const xs = MM.nodes.map((n) => n.x), ys = MM.nodes.map((n) => n.y);
+  const w = Math.max(...xs) - Math.min(...xs) + 360, h = Math.max(...ys) - Math.min(...ys) + 160;
+  MM.k = Math.max(0.2, Math.min(1.15, Math.min(box.width / w, box.height / h)));
+  MM.vx = box.width / 2 - ((Math.max(...xs) + Math.min(...xs)) / 2) * MM.k; MM.vy = box.height / 2 - ((Math.max(...ys) + Math.min(...ys)) / 2) * MM.k;
+  mmRender();
+}
+function mmLayout() {
+  const root = MM.nodes.find((n) => n.id === "root"); root.x = 0; root.y = 0;
+  const leaves = (id) => { const k = kids(id); return k.length ? k.reduce((s, c) => s + leaves(c.id), 0) : 1; };
+  const first = kids("root"); const half = Math.ceil(first.length / 2);
+  const sides = [first.slice(0, half), first.slice(half)];
+  sides.forEach((list, si) => {
+    const dir = si === 0 ? 1 : -1, total = list.reduce((s, c) => s + leaves(c.id), 0); let y = -total * 52 / 2;
+    const place = (n, lvl, top) => { const L = leaves(n.id); n.x = dir * (lvl === 1 ? 300 : 300 + (lvl - 1) * 270); n.y = Math.round(top + L * 52 / 2);
+      let t = top; kids(n.id).forEach((c) => { place(c, lvl + 1, t); t += leaves(c.id) * 52; }); };
+    list.forEach((c) => { place(c, 1, y); y += leaves(c.id) * 52; });
+  });
+}
+function mmAdd(parentId) {
+  const p = MM.nodes.find((n) => n.id === parentId); if (!p) return;
+  const sibs = kids(parentId), dir = p.id === "root" ? (sibs.filter((s) => s.x >= 0).length <= sibs.filter((s) => s.x < 0).length ? 1 : -1) : (p.x >= (MM.nodes.find((x) => x.id === p.parent)?.x ?? 0) ? 1 : -1);
+  const same = sibs.filter((s) => (s.x >= p.x) === (dir > 0));
+  const n = { id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), parent: parentId, text: "", x: p.x + dir * (p.id === "root" ? 300 : 270), y: same.length ? Math.max(...same.map((s) => s.y)) + 52 : p.y };
+  MM.nodes.push(n); MM.sel = n.id; mmChanged(); mmEdit(true);
+}
+function mmEdit(isNew) {
+  const n = mmSel(); if (!n) return;
+  const inp = $("mm-input"), box = $("mm").getBoundingClientRect(), s = wrapText(n);
+  inp.hidden = false; inp.value = n.text; inp.style.left = Math.max(4, Math.min(box.width - 220, MM.vx + (n.x - s.w / 2) * MM.k)) + "px"; inp.style.top = Math.max(4, MM.vy + (n.y - 16) * MM.k) + "px";
+  inp.style.width = Math.max(200, s.w * MM.k) + "px"; inp.focus(); inp.select();
+  const done = (keep) => { inp.onblur = inp.onkeydown = null; inp.hidden = true;
+    if (keep && inp.value.trim()) { n.text = inp.value.trim(); if (n.id === "root" && PJ) PJ.title = n.text; mmChanged(); }
+    else if (isNew && !n.text) { MM.nodes = MM.nodes.filter((x) => x.id !== n.id); MM.sel = n.parent; mmChanged(); }
+    $("mm").focus({ preventScroll: true }); };
+  inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); done(true); } if (e.key === "Escape") done(false); if (e.key === "Tab") { e.preventDefault(); done(true); mmAdd(n.id); } };
+  inp.onblur = () => done(true);
+}
+function mmDelete() {
+  const n = mmSel(); if (!n || n.id === "root") return;
+  const ids = new Set([n.id]); let grew = true; while (grew) { grew = false; MM.nodes.forEach((x) => { if (x.parent && ids.has(x.parent) && !ids.has(x.id)) { ids.add(x.id); grew = true; } }); }
+  if (ids.size > 1 && !confirm(`„${n.text}“ und ${ids.size - 1} Unterpunkte löschen? (Verknüpfte Aufgaben bleiben bestehen.)`)) return;
+  MM.nodes = MM.nodes.filter((x) => !ids.has(x.id)); MM.sel = n.parent; mmChanged();
+}
+function mmTask() {
+  const n = mmSel(); if (!n || n.id === "root") return;
+  const existing = n.taskId && T.tasks.find((t) => t.id === n.taskId);
+  if (existing) { openTask(existing); return; }
+  let a = n; while (a.parent && a.parent !== "root") a = MM.nodes.find((x) => x.id === a.parent);
+  const area = T.areas.includes(a.text) ? a.text : "Sonstiges";
+  openTask(null, { title: n.text, project: PJ.id, area, due: PJ.date || "" }, (task) => { n.taskId = task.id; mmChanged(); toast("Aufgabe angelegt und mit der Mindmap verknüpft"); });
+}
+document.querySelectorAll(".mm-bar [data-mm]").forEach((b) => b.addEventListener("click", () => {
+  const a = b.dataset.mm, n = mmSel();
+  if (a === "child") mmAdd(n ? n.id : "root"); if (a === "sibling" && n && n.parent) mmAdd(n.parent);
+  if (a === "edit") mmEdit(false); if (a === "del") mmDelete(); if (a === "task") mmTask();
+  if (a === "layout") { mmLayout(); mmChanged(); mmFit(); } if (a === "fit") mmFit();
+  if (a === "in" || a === "out") { const box = $("mm").getBoundingClientRect(); mmZoom(a === "in" ? 1.2 : 1 / 1.2, box.width / 2, box.height / 2); }
+  if (a === "full") { $("pd-map").classList.toggle("full"); b.textContent = $("pd-map").classList.contains("full") ? "Vollbild beenden" : "Vollbild"; requestAnimationFrame(mmFit); }
+}));
+function mmZoom(f, cx, cy) { const k = Math.max(0.25, Math.min(2.5, MM.k * f)); MM.vx = cx - (cx - MM.vx) * (k / MM.k); MM.vy = cy - (cy - MM.vy) * (k / MM.k); MM.k = k; mmRender(); }
+(() => {
+  const mm = $("mm"); const pts = new Map(); let pinch = null;
+  const local = (e) => { const r = mm.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  mm.addEventListener("pointerdown", (e) => {
+    if (e.target.id === "mm-input") return;
+    mm.focus({ preventScroll: true }); pts.set(e.pointerId, local(e));
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), k: MM.k }; MM.drag = null; return; }
+    const tg = e.target.closest("[data-task]"); if (tg) { const t = T.tasks.find((x) => x.id === tg.dataset.task); if (t) { openTask(t); return; } }
+    const ng = e.target.closest(".node"); const [x, y] = local(e);
+    if (ng) { MM.sel = ng.dataset.id; const n = mmSel(); const ids = new Set([n.id]); let grew = true; while (grew) { grew = false; MM.nodes.forEach((m) => { if (m.parent && ids.has(m.parent) && !ids.has(m.id)) { ids.add(m.id); grew = true; } }); }
+      MM.drag = { kind: "node", x, y, moved: false, items: MM.nodes.filter((m) => ids.has(m.id)).map((m) => [m, m.x, m.y]) }; mmRender(); }
+    else { MM.drag = { kind: "pan", x, y, vx: MM.vx, vy: MM.vy }; mm.classList.add("panning"); }
+    mm.setPointerCapture(e.pointerId);
+  });
+  mm.addEventListener("pointermove", (e) => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, local(e));
+    if (pinch && pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); mmZoom((pinch.k * d / pinch.d) / MM.k, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); return; }
+    const D = MM.drag; if (!D) return; const [x, y] = local(e);
+    if (D.kind === "pan") { MM.vx = D.vx + x - D.x; MM.vy = D.vy + y - D.y; mmRender(); }
+    else { const dx = (x - D.x) / MM.k, dy = (y - D.y) / MM.k; if (Math.abs(dx) + Math.abs(dy) > 3) D.moved = true; if (D.moved) { D.items.forEach(([m, ox, oy]) => { m.x = Math.round(ox + dx); m.y = Math.round(oy + dy); }); mmRender(); } }
+  });
+  const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; const D = MM.drag; MM.drag = null; mm.classList.remove("panning"); if (D?.kind === "node" && D.moved) mmChanged(); };
+  mm.addEventListener("pointerup", up); mm.addEventListener("pointercancel", up);
+  mm.addEventListener("dblclick", (e) => { const ng = e.target.closest(".node"); if (ng) { MM.sel = ng.dataset.id; mmEdit(false); } else { MM.sel = "root"; mmAdd("root"); } });
+  mm.addEventListener("wheel", (e) => { e.preventDefault(); const [x, y] = local(e); mmZoom(e.deltaY < 0 ? 1.1 : 1 / 1.1, x, y); }, { passive: false });
+  mm.addEventListener("keydown", (e) => {
+    if (!$("mm-input").hidden) return; const n = mmSel(); if (!n) return;
+    if (e.key === "Tab") { e.preventDefault(); mmAdd(n.id); }
+    else if (e.key === "Enter") { e.preventDefault(); if (n.parent) mmAdd(n.parent); else mmAdd(n.id); }
+    else if (e.key === "F2" || e.key === " ") { e.preventDefault(); mmEdit(false); }
+    else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); mmDelete(); }
+    else if (e.key === "Escape" && $("pd-map").classList.contains("full")) { $("pd-map").classList.remove("full"); requestAnimationFrame(mmFit); }
+  });
+  window.addEventListener("resize", () => { if (PJ && !$("pd-map").hidden) mmRender(); });
+})();
 
 function renderAll() { renderOverview(); renderPrayer(); renderEvents(); renderRegSelect(); renderRegs(); renderTeamAll(); }
 

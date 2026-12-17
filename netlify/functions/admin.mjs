@@ -5,7 +5,13 @@ import {
   driveSend, driveConfigured, DOC_CATS, DEFAULT_LINKS, buildBackup,
   ROLES, hashPw, verifyPw, loadUsers, saveUsers, publicUser,
   TASK_STATUS, TASK_AREAS, CAL_TYPES, loadTeamItems, icalKey,
+  normPhone, vapidKeys, savePushSub, removePushSub, pushCount, sendPush, recipients,
+  TASK_REMIND, CAL_REMIND, TEMPLATES, AREA_OWNER,
 } from "../lib/core.mjs";
+
+const ADMIN_URL = "/admin/";
+// Benachrichtigung verschicken, ohne dass ein Fehler das Speichern blockiert
+const notify = async (uids, payload) => { try { await sendPush(uids, payload); } catch {} };
 
 // Nur für Admins (Emmanuel / Haupt-Passwort): Konten, Spendendaten, Sicherungen.
 const ADMIN_ONLY = new Set(["users", "saveUser", "deleteUser", "saveDonate", "backup", "backupToDrive", "renewIcal"]);
@@ -56,7 +62,7 @@ export default async (req) => {
     /* ── Team-Konten ── */
     case "team": {
       const users = (await loadUsers()).filter((u) => u.active).map(publicUser);
-      return json({ users, areas: TASK_AREAS, calTypes: CAL_TYPES });
+      return json({ users, areas: TASK_AREAS, calTypes: CAL_TYPES, templates: Object.fromEntries(Object.entries(TEMPLATES).map(([k, v]) => [k, v.name])) });
     }
 
     case "users":
@@ -75,7 +81,7 @@ export default async (req) => {
       const u = {
         ...(old || {}),
         id: old?.id || "u-" + rid(5),
-        name: clean(x.name, 60), username, bereich: clean(x.bereich, 300), color: clean(x.color, 20),
+        name: clean(x.name, 60), username, bereich: clean(x.bereich, 300), color: clean(x.color, 20), phone: normPhone(x.phone),
         role: oneOf(x.role, ROLES, "team"), active: x.active !== false,
         createdAt: old?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString(),
       };
@@ -103,6 +109,30 @@ export default async (req) => {
       return json({ ok: true, token: makeToken({ uid: u.id, role: u.role, ver: u.ver }, 24 * 7) });
     }
 
+    case "saveMyPhone": {
+      if (me.root) return json({ error: "root" }, 400);
+      const list = await loadUsers();
+      const u = list.find((x) => x.id === me.id);
+      if (!u) return json({ error: "nicht_gefunden" }, 404);
+      u.phone = normPhone(b.phone); u.updatedAt = new Date().toISOString();
+      await saveUsers(list);
+      return json({ ok: true, phone: u.phone });
+    }
+
+    /* ── Push ── */
+    case "pushInfo":
+      return json({ publicKey: (await vapidKeys()).publicKey, devices: await pushCount(me.id) });
+    case "pushSubscribe":
+      if (!(await savePushSub(me.id, b.sub, req.headers.get("user-agent")))) return json({ error: "sub" }, 400);
+      return json({ ok: true, devices: await pushCount(me.id) });
+    case "pushUnsubscribe":
+      await removePushSub(me.id, b.endpoint);
+      return json({ ok: true, devices: await pushCount(me.id) });
+    case "pushTest": {
+      const n = await sendPush([me.id], { title: "POWERHOUSE", body: "Benachrichtigungen funktionieren. 🙌", url: ADMIN_URL, tag: "test" });
+      return json({ ok: n > 0, sent: n });
+    }
+
     /* ── Aufgaben ── */
     case "tasks":
       return json({ tasks: await loadTeamItems("task/") });
@@ -120,11 +150,20 @@ export default async (req) => {
         title: clean(t.title, 140), note: clean(t.note, 3000),
         assignee: clean(t.assignee, 40) || "alle", area: oneOf(t.area, TASK_AREAS, "Sonstiges"),
         due: isDate(t.due) ? t.due : "", prio: t.prio === "hoch" ? "hoch" : "normal", status,
+        remind: oneOf(String(t.remind ?? "1"), TASK_REMIND, "1"), project: clean(t.project, 40),
         comments: old?.comments || [],
         createdBy: old?.createdBy || me.name, createdAt: old?.createdAt || now, updatedAt: now, updatedBy: me.name,
         doneAt: status === "erledigt" ? (old?.doneAt || now) : "",
       };
       await st.setJSON("task/" + task.id, task);
+      // Neue Zuständigkeit → Person sofort benachrichtigen
+      if (!old || old.assignee !== task.assignee) {
+        const to = await recipients(task.assignee, me.id);
+        await notify(to, { title: "Neue Aufgabe für " + (task.assignee === "alle" ? "alle" : "dich"), body: task.title + (task.due ? " · bis " + task.due.split("-").reverse().join(".") : "") + " (von " + me.name + ")", url: ADMIN_URL + "#task=" + task.id, tag: "task-" + task.id });
+      } else if (old.status !== "erledigt" && task.status === "erledigt" && old.createdBy !== me.name) {
+        const creator = (await loadUsers()).find((u) => u.name === old.createdBy);
+        if (creator) await notify([creator.id], { title: "Erledigt ✓", body: me.name + ": " + task.title, url: ADMIN_URL + "#task=" + task.id, tag: "task-" + task.id });
+      }
       return json({ ok: true, task });
     }
 
@@ -137,6 +176,11 @@ export default async (req) => {
       task.comments = [...(task.comments || []), { by: me.name, text, at: new Date().toISOString() }].slice(-200);
       task.updatedAt = new Date().toISOString();
       await st.setJSON("task/" + task.id, task);
+      // Zuständige + Ersteller + alle, die schon kommentiert haben, informieren
+      const users = await loadUsers();
+      const involved = new Set(await recipients(task.assignee, me.id));
+      [task.createdBy, ...task.comments.map((c) => c.by)].forEach((n) => { const u = users.find((x) => x.name === n); if (u && u.id !== me.id) involved.add(u.id); });
+      await notify([...involved], { title: "💬 " + me.name + " zu „" + task.title.slice(0, 50) + "“", body: text.slice(0, 140), url: ADMIN_URL + "#task=" + task.id, tag: "task-" + task.id });
       return json({ ok: true, task });
     }
 
@@ -164,15 +208,89 @@ export default async (req) => {
         date: c.date, endDate: isDate(c.endDate) && c.endDate > c.date ? c.endDate : "",
         allDay, time: allDay ? "" : c.time, endTime: !allDay && isTime(c.endTime) ? c.endTime : "",
         place: clean(c.place, 140), who: clean(c.who, 40) || "alle", note: clean(c.note, 2000),
+        remind: oneOf(String(c.remind ?? "1d"), CAL_REMIND, "1d"), project: clean(c.project, 40),
         createdBy: old?.createdBy || me.name, createdAt: old?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString(),
       };
       await st.setJSON("cal/" + entry.id, entry);
+      if (!old && b.announce !== false) {
+        const d = entry.date.split("-").reverse().join(".");
+        await notify(await recipients(entry.who, me.id), { title: "📅 Neuer Termin: " + entry.title, body: d + (entry.time ? ", " + entry.time + " Uhr" : "") + (entry.place ? " · " + entry.place : "") + " (eingetragen von " + me.name + ")", url: ADMIN_URL + "#cal=" + entry.id, tag: "cal-" + entry.id });
+      }
       return json({ ok: true, entry });
     }
 
     case "deleteCal":
       await (await store("team")).delete("cal/" + clean(b.id, 40));
       return json({ ok: true });
+
+    /* ── Planung: Projekte & Mindmap ── */
+    case "projects":
+      return json({ projects: await loadTeamItems("proj/") });
+
+    case "saveProject": {
+      const x = b.project || {};
+      if (!clean(x.title)) return json({ error: "pflichtfelder" }, 400);
+      const st = await store("team");
+      const old = x.id ? await st.get("proj/" + clean(x.id, 40), { type: "json" }) : null;
+      const now = new Date().toISOString();
+      const p = {
+        ...(old || {}),
+        id: old?.id || "p-" + Date.now().toString(36) + rid(2),
+        title: clean(x.title, 120), goal: clean(x.goal, 1500), date: isDate(x.date) ? x.date : "", owner: clean(x.owner, 40) || "alle",
+        status: oneOf(x.status, ["aktiv", "pausiert", "abgeschlossen"], "aktiv"), color: clean(x.color, 20),
+        nodes: old?.nodes || [{ id: "root", parent: null, text: clean(x.title, 120), x: 0, y: 0 }],
+        createdBy: old?.createdBy || me.name, createdAt: old?.createdAt || now, updatedAt: now,
+      };
+      if (old) p.nodes = p.nodes.map((n) => (n.id === "root" ? { ...n, text: p.title } : n));
+      let created = [];
+      // Vorlage: Aufgaben + Mindmap-Äste automatisch anlegen
+      const tpl = !old && TEMPLATES[x.template];
+      if (tpl && p.date) {
+        const users = (await loadUsers()).filter((u) => u.active);
+        const ownerOf = (area) => users.find((u) => u.username === AREA_OWNER[area])?.id || "alle";
+        const areas = [...new Set(tpl.steps.map((s) => s[2]))];
+        const R = 260;
+        areas.forEach((a, i) => { const ang = (i / areas.length) * Math.PI * 2 - Math.PI / 2;
+          p.nodes.push({ id: "a" + i, parent: "root", text: a, x: Math.round(Math.cos(ang) * R * 1.35), y: Math.round(Math.sin(ang) * R) }); });
+        for (const [off, title, area] of tpl.steps) {
+          const d = new Date(p.date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + off);
+          const task = { id: "t-" + Date.now().toString(36) + rid(3), title, note: "", assignee: ownerOf(area), area, due: d.toISOString().slice(0, 10),
+            prio: "normal", status: "offen", remind: "1", project: p.id, comments: [], createdBy: me.name, createdAt: now, updatedAt: now, updatedBy: me.name, doneAt: "" };
+          await st.setJSON("task/" + task.id, task); created.push(task);
+          const ai = areas.indexOf(area), an = p.nodes.find((n) => n.id === "a" + ai);
+          const kids = p.nodes.filter((n) => n.parent === an.id).length;
+          p.nodes.push({ id: "n" + rid(3), parent: an.id, text: title, taskId: task.id, x: an.x + (an.x >= 0 ? 230 : -230), y: an.y + kids * 46 - 60 });
+        }
+        const entry = { id: "c-" + Date.now().toString(36) + rid(2), title: p.title, type: "Event", date: p.date, endDate: "", allDay: true, time: "", endTime: "", place: "", who: "alle", note: "Projekt: " + p.title, remind: "1d", project: p.id, createdBy: me.name, createdAt: now, updatedAt: now };
+        await st.setJSON("cal/" + entry.id, entry); created.push(entry);
+        p.needsLayout = true;
+      }
+      await st.setJSON("proj/" + p.id, p);
+      if (!old) await notify(await recipients("alle", me.id), { title: "🗺️ Neues Projekt: " + p.title, body: (p.date ? "Ziel: " + p.date.split("-").reverse().join(".") + " · " : "") + (tpl ? created.length - 1 + " Aufgaben verteilt" : "von " + me.name), url: ADMIN_URL + "#proj=" + p.id, tag: "proj-" + p.id });
+      return json({ ok: true, project: p, created: created.length });
+    }
+
+    case "saveMindmap": {
+      const st = await store("team");
+      const p = await st.get("proj/" + clean(b.id, 40), { type: "json" });
+      if (!p) return json({ error: "nicht_gefunden" }, 404);
+      const nodes = (Array.isArray(b.nodes) ? b.nodes : []).slice(0, 400).map((n) => ({
+        id: clean(n.id, 30), parent: n.parent == null ? null : clean(n.parent, 30), text: clean(n.text, 160),
+        x: Math.round(Number(n.x) || 0), y: Math.round(Number(n.y) || 0), color: clean(n.color, 20), taskId: clean(n.taskId, 40), note: clean(n.note, 600),
+      })).filter((n) => n.id);
+      if (!nodes.some((n) => n.id === "root")) return json({ error: "root" }, 400);
+      p.nodes = nodes; p.needsLayout = false; p.updatedAt = new Date().toISOString();
+      await st.setJSON("proj/" + p.id, p);
+      return json({ ok: true, updatedAt: p.updatedAt });
+    }
+
+    case "deleteProject": {
+      const st = await store("team");
+      const id = clean(b.id, 40);
+      if (b.withTasks) for (const t of await loadTeamItems("task/")) if (t.project === id) await st.delete("task/" + t.id);
+      await st.delete("proj/" + id);
+      return json({ ok: true });
+    }
 
     case "renewIcal":
       return json({ icalKey: await icalKey(true) });

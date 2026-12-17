@@ -1,5 +1,5 @@
 // GET /api/team-kalender.ics?k=GEHEIM – Team-Kalender zum Abonnieren (Google, Apple, Outlook)
-import { checkIcalKey, loadTeamItems, loadEvents, loadUsers } from "../lib/core.mjs";
+import { checkIcalKey, loadTeamItems, loadEvents, loadUsers, REMIND_MIN } from "../lib/core.mjs";
 
 const esc = (s) => String(s ?? "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 const d8 = (d) => d.replace(/-/g, "");
@@ -8,7 +8,7 @@ const nextDay = (d) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.ge
 // Zeilen über 75 Zeichen umbrechen (iCal-Regel)
 const fold = (line) => { const out = []; let s = line; while (s.length > 74) { out.push(s.slice(0, 74)); s = " " + s.slice(74); } out.push(s); return out.join("\r\n"); };
 
-function vevent({ uid, title, date, endDate, time, endTime, place, desc, stamp }) {
+function vevent({ uid, title, date, endDate, time, endTime, place, desc, stamp, alarm }) {
   const L = ["BEGIN:VEVENT", "UID:" + uid + "@powerhouseministries.de", "DTSTAMP:" + stamp, "SUMMARY:" + esc(title)];
   if (time) {
     L.push("DTSTART;TZID=Europe/Berlin:" + d8(date) + "T" + t6(time));
@@ -20,6 +20,8 @@ function vevent({ uid, title, date, endDate, time, endTime, place, desc, stamp }
   }
   if (place) L.push("LOCATION:" + esc(place));
   if (desc) L.push("DESCRIPTION:" + esc(desc));
+  // Erinnerung direkt im Handy-Kalender (z. B. "-PT60M")
+  if (alarm) L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(title), "TRIGGER:" + alarm, "END:VALARM");
   L.push("END:VEVENT");
   return L.map(fold).join("\r\n");
 }
@@ -35,16 +37,17 @@ export default async (req) => {
 
   for (const c of await loadTeamItems("cal/")) {
     items.push(vevent({ uid: c.id, title: `${c.title}`, date: c.date, endDate: c.endDate, time: c.time, endTime: c.endTime, place: c.place, stamp,
-      desc: [c.type, nameOf(c.who) && "Wer: " + nameOf(c.who), c.note].filter(Boolean).join("\n") }));
+      desc: [c.type, nameOf(c.who) && "Wer: " + nameOf(c.who), c.note].filter(Boolean).join("\n"), alarm: REMIND_MIN[c.remind] ? "-PT" + REMIND_MIN[c.remind] + "M" : "" }));
   }
   for (const e of await loadEvents()) {
     items.push(vevent({ uid: "ev-" + e.id, title: "POWERHOUSE: " + e.title, date: e.date, time: e.time, endTime: e.endTime, place: [e.place, e.address].filter(Boolean).join(", "), stamp,
-      desc: e.subtitle || "" }));
+      desc: e.subtitle || "", alarm: "-P1D" }));
   }
   for (const t of await loadTeamItems("task/")) {
     if (!t.due || t.status === "erledigt") continue;
     items.push(vevent({ uid: "task-" + t.id, title: "Aufgabe fällig: " + t.title, date: t.due, stamp,
-      desc: ["Zuständig: " + (nameOf(t.assignee) || "Alle"), t.note].filter(Boolean).join("\n") }));
+      desc: ["Zuständig: " + (nameOf(t.assignee) || "Alle"), t.note].filter(Boolean).join("\n"),
+      alarm: t.remind === "" || t.remind == null ? "" : (t.remind === "0" ? "PT9H" : "-PT" + (Number(t.remind) * 24 - 9) + "H") }));
   }
 
   const body = [
