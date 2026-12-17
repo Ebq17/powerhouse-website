@@ -385,16 +385,30 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
     <img src="/images/logo.png" alt="POWERHOUSE">
     <div><p class="eyebrow">Powerhouse</p><h1>Team-Bereich</h1></div>
     <form id="login-form">
-      <label class="f" for="un">Benutzername<input type="text" id="un" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="z. B. stephan"></label>
+      <label class="f" for="un">E-Mail oder Benutzername<input type="text" id="un" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="z. B. name@gmail.com"></label>
       <label class="f" for="pw">Passwort<input type="password" id="pw" autocomplete="current-password" required></label>
-      <p class="muted" style="font-size:12px;margin-top:-4px">Haupt-Admin: Benutzername leer lassen.</p>
+      <p class="muted" style="font-size:12px;margin-top:-4px">Haupt-Admin: Feld leer lassen.</p>
       <button class="btn" type="submit" id="login-btn">Anmelden</button>
       <p class="msg" id="login-msg" role="status"></p>
       <button class="x" type="button" id="fg-open" style="justify-self:center">Passwort vergessen?</button>
+      <div style="border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px;text-align:center"><span class="muted" style="font-size:13px">Neu im Team?</span><button class="btn ghost" type="button" id="rg-open">Konto registrieren</button></div>
+    </form>
+    <form id="rg-form" hidden novalidate>
+      <p class="muted" style="font-size:14px">Registriere dich mit deiner privaten E-Mail. Ein Admin bestätigt dein Konto, danach kannst du dich anmelden.</p>
+      <label class="f" for="rg-name">Vor- und Nachname *<input type="text" id="rg-name" autocomplete="name" maxlength="60"></label>
+      <label class="f" for="rg-email">E-Mail *<input type="email" id="rg-email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="200"></label>
+      <label class="f" for="rg-phone">Handynummer <small>(für WhatsApp, optional)</small><input type="tel" id="rg-phone" autocomplete="tel" maxlength="30"></label>
+      <label class="f" for="rg-note">Wobei bist du dabei? <small>(optional)</small><input type="text" id="rg-note" maxlength="300" placeholder="z. B. Media, Lobpreis, Gebet"></label>
+      <label class="f" for="rg-pw">Passwort *<input type="password" id="rg-pw" autocomplete="new-password" placeholder="mind. 8 Zeichen"></label>
+      <label class="f" for="rg-pw2">Passwort wiederholen *<input type="password" id="rg-pw2" autocomplete="new-password"></label>
+      <input type="text" id="rg-web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+      <button class="btn" type="submit" id="rg-btn">Registrieren</button>
+      <p class="msg" id="rg-msg" role="status"></p>
+      <button class="x" type="button" id="rg-back" style="justify-self:center">‹ Zurück zur Anmeldung</button>
     </form>
     <form id="fg-form" hidden novalidate>
       <p class="muted" style="font-size:14px">Gib deinen Benutzernamen ein. Ein Admin bekommt sofort Bescheid und schickt dir einen Link per WhatsApp, mit dem du ein neues Passwort festlegst.</p>
-      <label class="f" for="fg-un">Benutzername<input type="text" id="fg-un" autocapitalize="none" spellcheck="false" placeholder="z. B. stephan"></label>
+      <label class="f" for="fg-un">E-Mail oder Benutzername<input type="text" id="fg-un" autocapitalize="none" spellcheck="false" placeholder="z. B. stephan"></label>
       <button class="btn" type="submit" id="fg-btn">Link anfordern</button>
       <p class="msg" id="fg-msg" role="status"></p>
       <button class="x" type="button" id="fg-back" style="justify-self:center">‹ Zurück zur Anmeldung</button>
@@ -584,7 +598,7 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
 
   <div class="card adminonly">
     <div class="card-head"><div><p class="eyebrow">Nur für Admins</p><h2>Konten verwalten</h2></div><button class="btn sm" id="us-new" type="button">+ Person hinzufügen</button></div>
-    <p class="muted">Jede Person bekommt ein eigenes Konto. Du vergibst ein Startpasswort, die Person ändert es nach dem ersten Anmelden selbst. Gesperrte Konten werden sofort abgemeldet.</p>
+    <p class="muted">Neue Leute registrieren sich selbst mit ihrer E-Mail auf der Anmeldeseite. Du bekommst eine Push-Nachricht und bestätigst oder lehnst hier ab. Du kannst Konten auch selbst anlegen. Gesperrte Konten werden sofort abgemeldet.</p>
     <div class="tablewrap"><table id="us-table"></table></div>
   </div>
 </div>
@@ -788,6 +802,7 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
     <label class="f s4" for="u-bereich">Zuständig für<textarea id="u-bereich" maxlength="300" style="min-height:70px" placeholder="z. B. Schulungen, Ablauf, Social Media"></textarea></label>
     <label class="f" for="u-role">Rolle<select id="u-role"><option value="team">Team</option><option value="admin">Admin (darf Konten &amp; Spendendaten ändern)</option></select></label>
     <label class="f" for="u-color">Farbe<select id="u-color"></select></label>
+    <label class="f s4" for="u-email">E-Mail <small>(zum Anmelden, optional)</small><input id="u-email" type="email" maxlength="200" autocapitalize="none" spellcheck="false"></label>
     <label class="f s4" for="u-phone">Handynummer <small>(für WhatsApp, optional)</small><input id="u-phone" type="text" inputmode="tel" maxlength="30" placeholder="z. B. 0151 12345678"></label>
     <label class="f s4" for="u-pw"><span id="u-pwlabel">Startpasswort *</span><span class="pwbox"><input id="u-pw" type="text" autocomplete="off" spellcheck="false"><button class="btn ghost sm" type="button" id="u-gen">Erzeugen</button></span><small>Gib es der Person persönlich weiter. Sie ändert es nach dem ersten Anmelden.</small></label>
     <label class="check s4"><input type="checkbox" id="u-active" checked> Konto aktiv</label>
@@ -797,7 +812,7 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
 
 <!-- Dialog: Reset-Link -->
 <dialog id="rl-dlg"><div class="dlg">
-  <div class="dlg-h"><div><p class="eyebrow">Gilt 48 Stunden · nur einmal benutzbar</p><h2 id="rl-h">Link zum Zurücksetzen</h2></div><button class="x" type="button" data-close>Schließen</button></div>
+  <div class="dlg-h"><div><p class="eyebrow" id="rl-eb">Gilt 48 Stunden · nur einmal benutzbar</p><h2 id="rl-h">Link zum Zurücksetzen</h2></div><button class="x" type="button" data-close>Schließen</button></div>
   <p class="muted" id="rl-txt"></p>
   <div class="sub-box"><code id="rl-url"></code>
     <div class="row"><a class="btn sm wa" id="rl-wa" target="_blank" rel="noopener">Per WhatsApp schicken</a><button class="btn ghost sm" type="button" id="rl-copy">Link kopieren</button></div></div>
@@ -865,7 +880,7 @@ $("login-form").addEventListener("submit", async (e) => {
     const d = await api("login", { username, password: $("pw").value });
     saveToken(d.token, !!username); ME = d.me;
     $("pw").value = ""; start();
-  } catch (err) { m.className = "msg err"; m.textContent = err.message === "falsches_passwort" ? "Passwort ist falsch." : "Anmeldung nicht möglich. Bitte später erneut versuchen."; }
+  } catch (err) { m.className = "msg err"; m.textContent = { falsches_passwort: "E-Mail/Benutzername oder Passwort stimmt nicht.", wartet: "Dein Konto wartet noch auf die Bestätigung durch einen Admin. Du bekommst Bescheid, sobald es freigeschaltet ist.", gesperrt: "Dieses Konto ist gesperrt. Bitte wende dich an einen Admin." }[err.message] || "Anmeldung nicht möglich. Bitte später erneut versuchen."; }
   finally { btn.disabled = false; }
 });
 function logout() { TOKEN = null; ME = null; try { sessionStorage.removeItem("ph_admin"); localStorage.removeItem("ph_team"); } catch {} $("app").hidden = true; $("login-view").hidden = false; }
@@ -1542,15 +1557,27 @@ function renderTeam() {
   if (ME?.role !== "admin") return;
   const t = $("us-table"); t.textContent = "";
   if (!ALLUSERS.length) { const tr = el("tr"); tr.appendChild(el("td", "empty", "Noch keine Konten. Klick auf „+ Person hinzufügen“.")); t.appendChild(tr); return; }
-  const hd = el("tr"); ["Name", "Benutzername", "Rolle", "Status", ""].forEach((x) => hd.appendChild(el("th", null, x))); t.appendChild(hd);
-  ALLUSERS.forEach((u) => {
+  const hd = el("tr"); ["Name", "Anmeldung mit", "Rolle", "Status", ""].forEach((x) => hd.appendChild(el("th", null, x))); t.appendChild(hd);
+  [...ALLUSERS].sort((a, b) => (b.pending - a.pending)).forEach((u) => {
+    if (u.pending) {
+      const tr = el("tr"); tr.style.background = "#FFFAEC";
+      const n = el("td"); n.appendChild(el("b", null, u.name)); if (u.note) { n.appendChild(el("br")); n.appendChild(el("span", "muted", u.note)); }
+      const lg = el("td"); lg.append(el("span", null, u.email || u.username)); if (u.phone) { lg.appendChild(el("br")); lg.appendChild(el("span", "muted", "+" + u.phone)); }
+      const rl = el("td"); const sel = el("select"); sel.style.width = "auto"; [["team", "Team"], ["admin", "Admin"]].forEach(([v, x]) => { const o = el("option", null, x); o.value = v; sel.appendChild(o); }); rl.appendChild(sel);
+      const st = el("td"); st.appendChild(el("span", "pill red", "Wartet auf Bestätigung")); st.appendChild(el("br")); st.appendChild(el("span", "muted", fmtTs(u.createdAt)));
+      const a = el("td"); a.style.textAlign = "right"; a.style.whiteSpace = "nowrap";
+      const ok = el("button", "btn sm", "Bestätigen"); ok.type = "button"; ok.onclick = () => approveUser(u, sel.value);
+      const no = el("button", "btn red sm", "Ablehnen"); no.type = "button"; no.onclick = () => rejectUser(u);
+      a.append(ok, document.createTextNode(" "), no); tr.append(n, lg, rl, st, a); t.appendChild(tr); return;
+    }
     const tr = el("tr"); const n = el("td"); n.appendChild(whoTag(u.id));
     const st = el("td"); st.appendChild(el("span", "pill " + (u.active ? "ok" : "red"), u.active ? "Aktiv" : "Gesperrt")); if (u.mustChange) { st.appendChild(document.createTextNode(" ")); st.appendChild(el("span", "pill grey", "Startpasswort")); }
     if (u.resetRequestAt) { st.appendChild(document.createTextNode(" ")); st.appendChild(el("span", "pill red", "Passwort vergessen")); }
     const a = el("td"); a.style.textAlign = "right"; a.style.whiteSpace = "nowrap";
     const r = el("button", "btn " + (u.resetRequestAt ? "" : "ghost ") + "sm", "Reset-Link"); r.type = "button"; r.onclick = () => resetLink(u.id); a.appendChild(r); a.appendChild(document.createTextNode(" "));
     const b = el("button", "btn ghost sm", "Bearbeiten"); b.type = "button"; b.onclick = () => openUser(u); a.appendChild(b);
-    tr.append(n, el("td", "code", u.username), el("td", null, u.role === "admin" ? "Admin" : "Team"), st, a); t.appendChild(tr);
+    const lg = el("td"); lg.appendChild(el("span", "code", u.username)); if (u.email) { lg.appendChild(el("br")); lg.appendChild(el("span", "muted", u.email)); }
+    tr.append(n, lg, el("td", null, u.role === "admin" ? "Admin" : "Team"), st, a); t.appendChild(tr);
   });
 }
 let UEDIT = null;
@@ -1559,7 +1586,7 @@ function openUser(u) {
   fillSelect($("u-color"), [["", "Automatisch"], ...PALETTE], u ? u.color : "");
   $("u-h").textContent = u ? u.name + " bearbeiten" : "Person hinzufügen";
   $("u-pwlabel").textContent = u ? "Neues Passwort (leer lassen = bleibt gleich)" : "Startpasswort *";
-  if (u) { $("u-name").value = u.name; $("u-user").value = u.username; $("u-bereich").value = u.bereich; $("u-role").value = u.role; $("u-active").checked = u.active; $("u-phone").value = u.phone || ""; }
+  if (u) { $("u-name").value = u.name; $("u-user").value = u.username; $("u-bereich").value = u.bereich; $("u-role").value = u.role; $("u-active").checked = u.active; $("u-phone").value = u.phone || ""; $("u-email").value = u.email || ""; }
   $("u-del").hidden = !u; $("us-dlg").showModal();
 }
 $("us-new").addEventListener("click", () => openUser(null));
@@ -1575,10 +1602,10 @@ $("u-gen").addEventListener("click", () => {
 $("us-form").addEventListener("submit", async (e) => {
   e.preventDefault(); const m = $("u-msg"); m.className = "msg"; m.textContent = "";
   const user = { id: UEDIT?.id, name: $("u-name").value.trim(), username: $("u-user").value.trim().toLowerCase(), bereich: $("u-bereich").value.trim(),
-    role: $("u-role").value, color: $("u-color").value, password: $("u-pw").value, active: $("u-active").checked, phone: $("u-phone").value.trim() };
+    role: $("u-role").value, color: $("u-color").value, password: $("u-pw").value, active: $("u-active").checked, phone: $("u-phone").value.trim(), email: $("u-email").value.trim() };
   try { await api("saveUser", { user }); const pw = user.password; $("us-dlg").close(); await loadTeam(); renderTeamAll();
     toast(pw ? `Gespeichert – Benutzername „${user.username}“, Passwort jetzt weitergeben` : "Gespeichert"); }
-  catch (err) { m.className = "msg err"; m.textContent = { name: "Bitte Name und Benutzername (nur Kleinbuchstaben, Zahlen, . _ -) eintragen.", vergeben: "Dieser Benutzername ist schon vergeben.", passwort_kurz: "Das Passwort braucht mindestens 8 Zeichen." }[err.message] || "Speichern fehlgeschlagen."; }
+  catch (err) { m.className = "msg err"; m.textContent = { name: "Bitte Name und Benutzername (nur Kleinbuchstaben, Zahlen, . _ -) eintragen.", vergeben: "Dieser Benutzername ist schon vergeben.", passwort_kurz: "Das Passwort braucht mindestens 8 Zeichen.", email: "Die E-Mail-Adresse sieht nicht richtig aus.", email_vergeben: "Diese E-Mail gehört schon zu einem anderen Konto." }[err.message] || "Speichern fehlgeschlagen."; }
 });
 $("u-del").addEventListener("click", async () => {
   if (!UEDIT || !confirm(`Konto von ${UEDIT.name} endgültig löschen? (Aufgaben und Termine bleiben erhalten.)`)) return;
@@ -1597,7 +1624,9 @@ $("ov-pwlink").addEventListener("click", (e) => { e.preventDefault(); goTab("tea
 function renderOvTeam() {
   $("ov-pwnote").hidden = !ME?.mustChange;
   const req = ME?.role === "admin" ? ALLUSERS.filter((u) => u.resetRequestAt) : [];
-  const orq = $("ov-reset"); orq.textContent = ""; orq.hidden = !req.length;
+  const pend = ME?.role === "admin" ? ALLUSERS.filter((u) => u.pending) : [];
+  const orq = $("ov-reset"); orq.textContent = ""; orq.hidden = !req.length && !pend.length;
+  pend.forEach((u) => { const sp = el("span", null, "👤 " + u.name + " (" + u.email + ") möchte ins Team."); const b = el("button", "btn sm", "Prüfen & bestätigen"); b.type = "button"; b.onclick = () => { goTab("team"); $("us-table").scrollIntoView({ behavior: "smooth", block: "center" }); }; orq.append(sp, b); });
   req.forEach((u) => { const sp = el("span", null, "🔑 " + u.name + " hat das Passwort vergessen."); const b = el("button", "btn sm", "Link per WhatsApp schicken"); b.type = "button"; b.onclick = () => resetLink(u.id); orq.append(sp, b); });
   const mav = $("me-av"); mav.textContent = ""; mav.appendChild(avatar(ME?.root ? { name: "Admin", color: "#C8102E" } : (userById(ME?.id) || { name: ME?.name || "?" })));
   const me = ME?.root ? null : ME?.id;
@@ -1620,7 +1649,7 @@ async function resetLink(uid) {
   try {
     const d = await api("makeResetLink", { id: uid });
     const url = location.origin + "/admin/#reset=" + d.reset;
-    $("rl-h").textContent = "Neues Passwort für " + d.name;
+    $("rl-eb").textContent = "Gilt 48 Stunden · nur einmal benutzbar"; $("rl-h").textContent = "Neues Passwort für " + d.name;
     $("rl-txt").textContent = "Schick " + d.name + " diesen Link. Damit legt " + d.name + " selbst ein neues Passwort fest und ist sofort angemeldet.";
     $("rl-url").textContent = url;
     const txt = "Hallo " + d.name + ", hier ist dein Link für ein neues Passwort im POWERHOUSE-Team-Bereich (gilt 48 Stunden):\n\n" + url + "\n\nDein Benutzername: " + (ALLUSERS.find((x) => x.id === uid)?.username || "");
@@ -1631,7 +1660,7 @@ async function resetLink(uid) {
   } catch { toast("Link konnte nicht erstellt werden"); }
 }
 $("rl-copy").addEventListener("click", () => navigator.clipboard.writeText($("rl-url").textContent).then(() => toast("Link kopiert"), () => prompt("Link kopieren:", $("rl-url").textContent)));
-const loginPane = (which) => { ["login-form", "fg-form", "rs-form"].forEach((id) => { $(id).hidden = id !== which; }); };
+const loginPane = (which) => { ["login-form", "fg-form", "rs-form", "rg-form"].forEach((id) => { $(id).hidden = id !== which; }); };
 $("fg-open").addEventListener("click", () => { loginPane("fg-form"); $("fg-un").value = $("un").value; $("fg-msg").textContent = ""; $("fg-un").focus(); });
 $("fg-back").addEventListener("click", () => loginPane("login-form"));
 $("fg-form").addEventListener("submit", async (e) => {
@@ -1658,6 +1687,41 @@ $("rs-form").addEventListener("submit", async (e) => {
   catch (err) { m.className = "msg err"; m.textContent = err.message === "link_ungueltig" ? "Dieser Link ist abgelaufen oder wurde schon benutzt." : "Hat nicht geklappt."; }
   finally { $("rs-btn").disabled = false; }
 });
+
+
+/* ══ Registrierung & Freigabe ══ */
+$("rg-open").addEventListener("click", () => { loginPane("rg-form"); $("rg-msg").textContent = ""; $("rg-name").focus(); });
+$("rg-back").addEventListener("click", () => loginPane("login-form"));
+$("rg-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("rg-msg"); m.className = "msg err";
+  const d = { name: $("rg-name").value.trim(), email: $("rg-email").value.trim(), phone: $("rg-phone").value.trim(), note: $("rg-note").value.trim(), password: $("rg-pw").value, website: $("rg-web").value };
+  if (d.name.length < 2) { m.textContent = "Bitte deinen Namen eintragen."; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(d.email)) { m.textContent = "Bitte eine gültige E-Mail-Adresse eintragen."; return; }
+  if (d.password.length < 8) { m.textContent = "Das Passwort braucht mindestens 8 Zeichen."; return; }
+  if (d.password !== $("rg-pw2").value) { m.textContent = "Die beiden Passwörter sind nicht gleich."; return; }
+  $("rg-btn").disabled = true;
+  try { await api("register", d); $("rg-form").reset(); loginPane("login-form"); $("un").value = d.email;
+    const lm = $("login-msg"); lm.className = "msg ok"; lm.textContent = "Danke, " + d.name.split(" ")[0] + "! Deine Registrierung ist angekommen. Sobald ein Admin dein Konto bestätigt hat, kannst du dich hier mit deiner E-Mail anmelden."; }
+  catch (err) { m.textContent = { email_vergeben: "Mit dieser E-Mail gibt es schon ein Konto. Nutze „Passwort vergessen?“, falls du dein Passwort nicht mehr weißt.", zu_viele: "Gerade warten zu viele Registrierungen. Bitte später erneut versuchen.", angaben: "Bitte Name und E-Mail prüfen.", passwort_kurz: "Mindestens 8 Zeichen." }[err.message] || "Registrierung hat nicht geklappt. Bitte später erneut versuchen."; }
+  finally { $("rg-btn").disabled = false; }
+});
+async function approveUser(u, role) {
+  if (!confirm(`${u.name} (${u.email}) als ${role === "admin" ? "Admin" : "Team-Mitglied"} freischalten?`)) return;
+  try {
+    await api("approveUser", { id: u.id, role }); await loadTeam(); renderTeamAll();
+    const url = location.origin + "/admin/";
+    $("rl-eb").textContent = "Konto freigeschaltet"; $("rl-h").textContent = u.name + " ist freigeschaltet ✓";
+    $("rl-txt").textContent = "Gib " + u.name.split(" ")[0] + " kurz Bescheid, dass es losgehen kann. Angemeldet wird mit der E-Mail " + u.email + " und dem eigenen Passwort.";
+    $("rl-url").textContent = url;
+    const txt = "Hallo " + u.name.split(" ")[0] + ", willkommen im POWERHOUSE-Team! 🙌 Dein Konto ist freigeschaltet. Melde dich hier mit deiner E-Mail (" + u.email + ") und deinem Passwort an:\n\n" + url + "\n\nTipp: Unter Team → Benachrichtigungen kannst du Erinnerungen aufs Handy aktivieren.";
+    $("rl-wa").href = "https://wa.me/" + (u.phone || "") + "?text=" + encodeURIComponent(txt); $("rl-wa").textContent = "Per WhatsApp Bescheid geben";
+    $("rl-dlg").showModal();
+  } catch { toast("Freischalten hat nicht geklappt"); }
+}
+async function rejectUser(u) {
+  if (!confirm(`Registrierung von ${u.name} (${u.email}) ablehnen und löschen?`)) return;
+  try { await api("rejectUser", { id: u.id }); await loadTeam(); renderTeamAll(); toast("Registrierung abgelehnt"); } catch { toast("Hat nicht geklappt"); }
+}
 
 
 /* ══ Push-Benachrichtigungen ══ */
@@ -1714,12 +1778,13 @@ $("ph-form").addEventListener("submit", async (e) => {
 
 /* ── Direktlinks (#task=…, #cal=…, #proj=…) z. B. aus Benachrichtigungen oder WhatsApp ── */
 function handleHash(h = location.hash) {
-  const m = String(h).match(/^#(task|cal|proj|reset-user)=([\w-]+)/); if (!m) return;
+  const m = String(h).match(/^#(task|cal|proj|reset-user|approve-user)=([\w-]+)/); if (!m) return;
   history.replaceState(null, "", location.pathname);
   if (m[1] === "task") { const t = T.tasks.find((x) => x.id === m[2]); goTab("tasks"); if (t) openTask(t); else toast("Aufgabe nicht gefunden"); }
   if (m[1] === "cal") { const c = T.entries.find((x) => x.id === m[2]); goTab("cal"); if (c) { CM = new Date(pd(c.date).getFullYear(), pd(c.date).getMonth(), 1); renderCal(); openCal(c); } }
   if (m[1] === "proj") { goTab("plan"); openProject(m[2]); }
   if (m[1] === "reset-user" && ME?.role === "admin") { goTab("team"); resetLink(m[2]); }
+  if (m[1] === "approve-user" && ME?.role === "admin") { goTab("team"); setTimeout(() => $("us-table").scrollIntoView({ behavior: "smooth", block: "center" }), 100); }
 }
 
 /* ══ Planung: Projekte ══ */

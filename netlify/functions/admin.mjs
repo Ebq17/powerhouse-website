@@ -11,11 +11,19 @@ import {
 } from "../lib/core.mjs";
 
 const ADMIN_URL = "/admin/";
+const isEmail = (v) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(v);
+const findLogin = (list, v) => { const k = String(v || "").trim().toLowerCase(); return k ? list.find((x) => x.username === k || (x.email && x.email === k)) : null; };
+// Benutzername aus Name ableiten, eindeutig machen (stephan, stephan2 …)
+function makeUsername(list, name) {
+  const base = clean(name, 40).toLowerCase().split(/\s+/)[0].replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9._-]/g, "") || "person";
+  let u = base, i = 2; while (list.some((x) => x.username === u)) u = base + i++;
+  return u;
+}
 // Benachrichtigung verschicken, ohne dass ein Fehler das Speichern blockiert
 const notify = async (uids, payload) => { try { await sendPush(uids, payload); } catch {} };
 
 // Nur für Admins (Emmanuel / Haupt-Passwort): Konten, Spendendaten, Sicherungen.
-const ADMIN_ONLY = new Set(["makeResetLink", "users", "saveUser", "deleteUser", "saveDonate", "backup", "backupToDrive", "renewIcal"]);
+const ADMIN_ONLY = new Set(["approveUser", "rejectUser", "makeResetLink", "users", "saveUser", "deleteUser", "saveDonate", "backup", "backupToDrive", "renewIcal"]);
 
 const MAX_FILE = 4_200_000; // ca. 4 MB pro Datei (Grenze der Server-Funktion)
 const safeName = (n) => clean(n, 140).replace(/[\\/:*?"<>|]+/g, "_") || "datei";
@@ -47,17 +55,34 @@ export default async (req) => {
       if (!checkPassword(b.password)) { await sleep(900); return json({ error: "falsches_passwort" }, 401); }
       return json({ token: makeToken(), me: { id: "root", name: "Admin", role: "admin", root: true } });
     }
-    const u = (await loadUsers()).find((x) => x.username === name);
-    if (!u || !u.active || !verifyPw(b.password, u.pw)) { await sleep(900); return json({ error: "falsches_passwort" }, 401); }
+    const u = findLogin(await loadUsers(), name);
+    if (!u || !verifyPw(b.password, u.pw)) { await sleep(900); return json({ error: "falsches_passwort" }, 401); }
+    if (u.pending) return json({ error: "wartet" }, 403);
+    if (!u.active) { await sleep(900); return json({ error: "gesperrt" }, 403); }
     return json({ token: makeToken({ uid: u.id, role: u.role, ver: u.ver || 0 }, 24 * 7),
       me: { id: u.id, name: u.name, role: u.role, mustChange: !!u.mustChange } });
   }
   /* ── Passwort vergessen (ohne Anmeldung) ── */
   const sha = (t) => createHash("sha256").update(String(t)).digest("hex");
-  if (b.action === "forgot") {
-    const name = clean(b.username, 60).toLowerCase();
+  if (b.action === "register") {
+    if (b.website) { await sleep(800); return json({ ok: true }); } // Spam-Falle
+    const name = clean(b.name, 60), email = clean(b.email, 200).toLowerCase(), pw = String(b.password || "");
+    if (name.length < 2 || !isEmail(email)) return json({ error: "angaben" }, 400);
+    if (pw.length < 8) return json({ error: "passwort_kurz" }, 400);
     const list = await loadUsers();
-    const u = list.find((x) => x.username === name && x.active);
+    if (list.some((x) => x.email === email)) { await sleep(600); return json({ error: "email_vergeben" }, 409); }
+    if (list.filter((x) => x.pending).length >= 25) return json({ error: "zu_viele" }, 429);
+    const u = { id: "u-" + rid(5), name, username: makeUsername(list, name), email, phone: normPhone(b.phone), bereich: "", note: clean(b.note, 300),
+      role: "team", active: false, pending: true, pw: hashPw(pw), mustChange: false, ver: 0, color: "", createdAt: new Date().toISOString() };
+    await saveUsers([...list, u]);
+    const admins = [...list.filter((x) => x.active && x.role === "admin").map((x) => x.id), "root"];
+    await notify(admins, { title: "👤 Neue Registrierung: " + name, body: email + (u.note ? " · " + u.note.slice(0, 80) : "") + " – bitte bestätigen", url: ADMIN_URL + "#approve-user=" + u.id, tag: "reg-" + u.id });
+    return json({ ok: true, username: u.username });
+  }
+
+  if (b.action === "forgot") {
+    const list = await loadUsers();
+    const f = findLogin(list, clean(b.username, 200)); const u = f && f.active ? f : null;
     const last = u?.resetRequestAt ? Date.parse(u.resetRequestAt) : 0;
     if (u && Date.now() - last > 10 * 60_000) {
       u.resetRequestAt = new Date().toISOString(); await saveUsers(list);
@@ -94,7 +119,24 @@ export default async (req) => {
     }
 
     case "users":
-      return json({ users: (await loadUsers()).map((u) => ({ ...publicUser(u), mustChange: !!u.mustChange, createdAt: u.createdAt, resetRequestAt: u.resetRequestAt || "" })) });
+      return json({ users: (await loadUsers()).map((u) => ({ ...publicUser(u), email: u.email || "", pending: !!u.pending, note: u.note || "", mustChange: !!u.mustChange, createdAt: u.createdAt, resetRequestAt: u.resetRequestAt || "" })) });
+
+    case "approveUser": {
+      const list = await loadUsers();
+      const u = list.find((x) => x.id === b.id && x.pending);
+      if (!u) return json({ error: "nicht_gefunden" }, 404);
+      u.pending = false; u.active = true; u.role = oneOf(b.role, ROLES, "team"); u.bereich = clean(b.bereich, 300) || u.bereich || "";
+      u.ver = (u.ver || 0) + 1; u.approvedBy = me.name; u.updatedAt = new Date().toISOString();
+      await saveUsers(list);
+      await notify([u.id], { title: "✅ Willkommen im POWERHOUSE-Team!", body: "Dein Konto ist freigeschaltet. Du kannst dich jetzt anmelden.", url: ADMIN_URL, tag: "welcome" });
+      return json({ ok: true, user: publicUser(u) });
+    }
+
+    case "rejectUser": {
+      const list = await loadUsers();
+      await saveUsers(list.filter((x) => !(x.id === b.id && x.pending)));
+      return json({ ok: true });
+    }
 
     case "makeResetLink": {
       const list = await loadUsers();
@@ -113,14 +155,17 @@ export default async (req) => {
       const username = clean(x.username, 40).toLowerCase();
       if (!clean(x.name) || !/^[a-z0-9._-]{2,40}$/.test(username)) return json({ error: "name" }, 400);
       if (list.some((u) => u.username === username && u.id !== old?.id)) return json({ error: "vergeben" }, 409);
+      const email = clean(x.email, 200).toLowerCase();
+      if (email && !isEmail(email)) return json({ error: "email" }, 400);
+      if (email && list.some((u) => u.email === email && u.id !== old?.id)) return json({ error: "email_vergeben" }, 409);
       const pw = String(x.password || "");
       if (!old && pw.length < 8) return json({ error: "passwort_kurz" }, 400);
       if (pw && pw.length < 8) return json({ error: "passwort_kurz" }, 400);
       const u = {
         ...(old || {}),
         id: old?.id || "u-" + rid(5),
-        name: clean(x.name, 60), username, bereich: clean(x.bereich, 300), color: clean(x.color, 20), phone: normPhone(x.phone),
-        role: oneOf(x.role, ROLES, "team"), active: x.active !== false,
+        name: clean(x.name, 60), username, email, bereich: clean(x.bereich, 300), color: clean(x.color, 20), phone: normPhone(x.phone),
+        role: oneOf(x.role, ROLES, "team"), active: x.active !== false, pending: old?.pending && x.active === false ? true : false,
         createdAt: old?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString(),
       };
       if (pw) { u.pw = hashPw(pw); u.mustChange = true; u.resetRequestAt = ""; delete u.resetHash; delete u.resetExp; }
