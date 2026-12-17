@@ -1,5 +1,5 @@
 // Gemeinsame Helfer für alle POWERHOUSE-Funktionen.
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
 /* ── Speicher ─────────────────────────────────────────────────── */
 // Lokal (Tests) kann ein In-Memory-Speicher untergeschoben werden.
@@ -129,19 +129,48 @@ export function checkPassword(pw) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 const sign = (payload) => createHmac("sha256", env("ADMIN_PASSWORD") + "|powerhouse").update(payload).digest("base64url");
+const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 
-export function makeToken(hours = 12) {
-  const payload = String(Date.now() + hours * 3600_000);
+// Token = Daten (wer, Rolle, Version, Ablauf) + Signatur. Haupt-Passwort = Benutzer "root".
+export function makeToken({ uid = "root", role = "admin", ver = 0 } = {}, hours = 12) {
+  const payload = Buffer.from(JSON.stringify({ u: uid, r: role, v: ver, e: Date.now() + hours * 3600_000 })).toString("base64url");
   return payload + "." + sign(payload);
 }
-export function checkToken(token) {
-  if (!env("ADMIN_PASSWORD") || typeof token !== "string") return false;
+function readToken(token) {
+  if (!env("ADMIN_PASSWORD") || typeof token !== "string") return null;
   const [payload, sig] = token.split(".");
-  if (!payload || !sig) return false;
-  const good = sign(payload);
-  if (good.length !== sig.length || !timingSafeEqual(Buffer.from(good), Buffer.from(sig))) return false;
-  return Number(payload) > Date.now();
+  if (!payload || !sig || !safeEq(sign(payload), sig)) return null;
+  try { const d = JSON.parse(Buffer.from(payload, "base64url").toString()); return d && d.e > Date.now() ? d : null; } catch { return null; }
 }
+export const checkToken = (token) => !!readToken(token);
+
+// Liefert die angemeldete Person – oder null. Gesperrte/gelöschte Konten fliegen sofort raus.
+export async function session(token) {
+  const t = readToken(token);
+  if (!t) return null;
+  if (t.u === "root") return { id: "root", name: "Admin", role: "admin", root: true };
+  const u = (await loadUsers()).find((x) => x.id === t.u);
+  if (!u || !u.active || (u.ver || 0) !== t.v) return null;
+  return { id: u.id, name: u.name, role: u.role, mustChange: !!u.mustChange };
+}
+
+/* ── Team-Konten ──────────────────────────────────────────────── */
+export const ROLES = ["admin", "team"];
+export function hashPw(pw) {
+  const salt = randomBytes(16);
+  return "s1$" + salt.toString("base64url") + "$" + scryptSync(String(pw), salt, 32).toString("base64url");
+}
+export function verifyPw(pw, stored) {
+  const [v, salt, hash] = String(stored || "").split("$");
+  if (v !== "s1" || !salt || !hash) return false;
+  return safeEq(scryptSync(String(pw ?? ""), Buffer.from(salt, "base64url"), 32).toString("base64url"), hash);
+}
+export async function loadUsers() {
+  const list = await (await store("team")).get("users", { type: "json" });
+  return Array.isArray(list) ? list : [];
+}
+export async function saveUsers(list) { await (await store("team")).setJSON("users", list); }
+export const publicUser = (u) => ({ id: u.id, name: u.name, username: u.username, bereich: u.bereich || "", role: u.role, active: !!u.active, color: u.color || "" });
 
 /* ── Google-Drive-Brücke (Apps Script) ────────────────────────── */
 export const driveConfigured = () => !!(env("GDRIVE_BRIDGE_URL") && env("GDRIVE_BRIDGE_SECRET"));
@@ -175,12 +204,36 @@ export const DEFAULT_LINKS = [
   { id: "l5", title: "Google-Drive-Ordner", cat: "Sonstiges", desc: "Die komplette POWERHOUSE-Zentrale in Google Drive", url: "https://drive.google.com/drive/folders/1aGIdIJi1qa_mNZW-WTjChJ4Io1FROiaY" },
 ];
 
-// Komplett-Sicherung aller Website-Daten (ohne Dateiinhalte).
+/* ── Aufgaben & Team-Kalender ─────────────────────────────────── */
+export const TASK_STATUS = ["offen", "in_arbeit", "erledigt"];
+export const TASK_AREAS = ["Social Media", "Schulungen & Ablauf", "Gebet", "Finanzen", "Organisation", "Musik & Sound", "Räume & Einladungen", "Sonstiges"];
+export const CAL_TYPES = ["Treffen", "Schulung", "Probe", "Gebet", "Event", "Deadline", "Sonstiges"];
+export async function loadTeamItems(prefix) {
+  const st = await store("team");
+  return getMany(st, await listKeys(st, prefix));
+}
+
+// Geheimer Abo-Link für Handy-Kalender (Google, Apple, Outlook).
+export async function icalKey(renew = false) {
+  const st = await store("team");
+  let k = renew ? "" : await st.get("icalKey", { type: "text" });
+  if (!k) { k = rid(18); await st.set("icalKey", k); }
+  return k;
+}
+export async function checkIcalKey(k) {
+  const real = await (await store("team")).get("icalKey", { type: "text" });
+  return !!real && typeof k === "string" && safeEq(k, real);
+}
+
+// Komplett-Sicherung aller Website-Daten (ohne Dateiinhalte, ohne Passwörter).
 export async function buildBackup() {
   const events = await loadEvents();
   const pst = await store("prayers"); const prayers = await getMany(pst, await listKeys(pst, "p/"));
   const rst = await store("registrations"); const registrations = await getMany(rst, await listKeys(rst, "reg/"));
   const dst = await store("docs"); const docs = await getMany(dst, await listKeys(dst, "meta/"));
   const links = (await (await store("settings")).get("links", { type: "json" })) || DEFAULT_LINKS;
-  return { createdAt: new Date().toISOString(), site: "powerhouseministries.de", events, prayers, registrations, docs, links };
+  const team = (await loadUsers()).map(publicUser);
+  const tasks = await loadTeamItems("task/");
+  const calendar = await loadTeamItems("cal/");
+  return { createdAt: new Date().toISOString(), site: "powerhouseministries.de", events, prayers, registrations, docs, links, team, tasks, calendar };
 }

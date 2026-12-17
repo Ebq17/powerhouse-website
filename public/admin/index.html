@@ -28,12 +28,12 @@ h3{font-size:14px;letter-spacing:.14em}
 
 /* Kopf */
 header{background:var(--black);color:#fff;position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top,0px)}
-header .wrap{display:flex;align-items:center;gap:20px;height:60px}
+header .wrap{display:flex;align-items:center;gap:16px;height:60px}
 .mark{font:400 14px/1 var(--display);letter-spacing:.3em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
 .mark small{color:var(--ember);letter-spacing:.2em;margin-left:8px}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{background:none;border:0;color:rgba(255,255,255,.65);font:400 12px/1 var(--display);text-transform:uppercase;letter-spacing:.16em;padding:22px 12px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
+.tabs button{background:none;border:0;color:rgba(255,255,255,.65);font:400 11.5px/1 var(--display);text-transform:uppercase;letter-spacing:.12em;padding:22px 9px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
 .tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--ember)}
 .tabs button:hover{color:#fff}
 .out{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;padding:9px 12px;font:400 11px/1 var(--display);text-transform:uppercase;letter-spacing:.16em;cursor:pointer;white-space:nowrap}
@@ -176,8 +176,126 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 #tafel li::before{content:counter(t,decimal-leading-zero);color:var(--ember);font-size:.7em;padding-top:.35em}
 #tafel .btn{background:#fff;color:var(--ink);border-color:#fff}
 
+/* Team: Personen */
+.who{display:inline-flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap}
+.av{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font:500 10px/1 var(--text);color:#fff;flex:none;letter-spacing:0}
+.av.lg{width:44px;height:44px;font-size:15px}
+.me{display:flex;align-items:center;gap:10px;font-size:13px;white-space:nowrap;color:rgba(255,255,255,.85)}
+.me .role{font:400 10px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--ember)}
+
+/* Aufgaben-Board */
+.board-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.board-tools select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--ink)}
+.seg button{background:#fff;border:0;padding:10px 14px;font:400 11px/1 var(--display);text-transform:uppercase;letter-spacing:.16em;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.col{background:#ECEAE6;padding:12px;display:grid;gap:10px;min-height:120px}
+.col-h{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 6px}
+.col-h h3{font-size:12px}
+.col-h .n{font:400 12px/1 var(--display);color:var(--muted)}
+.tk{background:#fff;border:1px solid var(--line);border-left:3px solid var(--line);padding:14px;display:grid;gap:9px;cursor:pointer;text-align:left;width:100%;transition:box-shadow .15s,transform .15s}
+.tk:hover{box-shadow:0 6px 18px rgba(0,0,0,.07);transform:translateY(-1px)}
+.tk.hoch{border-left-color:var(--ember)}
+.tk.done{opacity:.62}
+.tk.done b{text-decoration:line-through}
+.tk b{font:500 14.5px/1.35 var(--text);overflow-wrap:anywhere}
+.tk .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{font:400 10px/1 var(--display);text-transform:uppercase;letter-spacing:.14em;padding:5px 7px;background:var(--paper);color:var(--muted);white-space:nowrap}
+.chip.late{background:#FBE9EC;color:var(--ember)}
+.chip.soon{background:#FFF4DC;color:#8A5A00}
+.chip.hoch{background:var(--ember);color:#fff}
+.quick{display:flex;gap:6px}
+.quick button{background:none;border:1px solid var(--line);padding:5px 8px;font-size:11.5px;cursor:pointer;color:var(--muted)}
+.quick button:hover{border-color:var(--ink);color:var(--ink)}
+.add-inline{background:none;border:1px dashed #A9A59E;padding:10px;color:var(--muted);cursor:pointer;font-size:13px;text-align:left}
+.add-inline:hover{border-color:var(--ink);color:var(--ink)}
+
+/* Kalender */
+.cal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.cal-nav{display:flex;gap:6px;align-items:center}
+.cal-nav h2{min-width:190px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cal .wd{font:400 10.5px/1 var(--display);text-transform:uppercase;letter-spacing:.16em;color:var(--muted);padding:10px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:#FBFAF8}
+.day{min-height:112px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:4px;cursor:pointer;background:#fff;min-width:0}
+.day:hover{background:#FBFAF8}
+.day.out{background:#F7F6F4}
+.day.out .dn{color:#B9B5AE}
+.day .dn{font:400 12px/1 var(--display);color:var(--muted);padding:2px 2px 4px;align-self:flex-start}
+.day.today .dn{background:var(--ember);color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;padding:0}
+.ce{font-size:12px;line-height:1.25;padding:4px 6px;border-left:3px solid var(--ink);background:var(--paper);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;border-radius:0}
+.ce.web{border-left-color:var(--ember);background:#FBEDEF}
+.ce.task{border-left-color:#B9B5AE;background:#fff;color:var(--muted);border:1px dashed #D3D0CA;border-left:3px solid #B9B5AE}
+.ce .tm{font-variant-numeric:tabular-nums;color:var(--muted);margin-right:4px}
+.more{font-size:11px;color:var(--muted);padding:0 4px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.agenda{display:grid;border-top:1px solid var(--line)}
+.ag{display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center;cursor:pointer}
+.ag:hover{background:#FBFAF8}
+.ag .d{font:400 12px/1.35 var(--display);text-transform:uppercase;letter-spacing:.1em}
+.ag .d b{display:block;font:300 20px/1.1 var(--display);letter-spacing:.04em}
+.ag .t b{display:block;font-weight:500}
+.sub-box{display:grid;gap:10px;padding:18px;background:#FBFAF8;border:1px solid var(--line)}
+.sub-box code{font-size:12px;word-break:break-all;background:#fff;border:1px solid var(--line);padding:8px 10px;display:block}
+
+/* Team */
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.person{background:#fff;border:1px solid var(--line);border-top:3px solid var(--ink);padding:22px;display:grid;gap:12px;align-content:start}
+.person .h{display:flex;gap:12px;align-items:center}
+.person .h b{font:400 17px/1.2 var(--display);letter-spacing:.1em;text-transform:uppercase;display:block}
+.person p{margin:0;font-size:14px;white-space:pre-wrap}
+.person .stat{display:flex;gap:14px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.rule{background:#fff;border:1px solid var(--line);padding:22px;display:grid;gap:8px;align-content:start}
+.rule .num{font:300 30px/1 var(--display);color:var(--ember)}
+.rule b{font:400 13px/1.3 var(--display);letter-spacing:.14em;text-transform:uppercase}
+.rule p{margin:0;font-size:14px;color:#3A3835}
+
+/* Dialog */
+dialog{border:0;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:#fff;color:var(--ink)}
+dialog::backdrop{background:rgba(11,11,11,.55)}
+.dlg{display:grid;gap:18px;padding:26px}
+.dlg-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.dlg .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.comments{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+.cm{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px}
+.cm .b{background:var(--paper);padding:10px 12px;font-size:14px}
+.cm .b small{display:block;color:var(--muted);font-size:11.5px;margin-bottom:3px}
+.cm .b p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm-new{display:flex;gap:8px}
+.cm-new textarea{min-height:44px}
+.pwbox{display:flex;gap:8px}
+.pwbox input{flex:1}
+.notice{padding:16px 18px;background:#FFF4DC;border-left:2px solid #C08A00;font-size:14px}
+
+@media (max-width:900px){
+  .board{grid-template-columns:1fr}
+  .rules{grid-template-columns:1fr}
+  .day{min-height:74px;padding:4px}
+  .ce{font-size:10.5px;padding:2px 4px}
+  .ce .tm{display:none}
+}
+@media (max-width:560px){
+  .dlg{padding:20px}.dlg .fgrid{grid-template-columns:1fr}
+  .ag{grid-template-columns:78px minmax(0,1fr)}.ag>:last-child{grid-column:2}
+  .cal .wd{padding:8px 2px;text-align:center;letter-spacing:.06em}
+  .day{min-height:58px}
+  .ce{font-size:0;height:6px;padding:0;border-left-width:0;background:var(--ink)}
+  .ce.web{background:var(--ember)}.ce.task{background:#B9B5AE}
+  .more{display:none}
+  .me .nm{display:none}
+  .cal-nav{flex-wrap:wrap}.cal-nav h2{min-width:0;font-size:14px;flex:1}
+}
+
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;font-size:14px;z-index:80}
 
+@media (max-width:1240px){
+  header .wrap{flex-wrap:wrap;height:auto;gap:0 16px;padding-top:12px}
+  .mark{flex:1}
+  .tabs{order:3;flex-basis:100%}
+}
 @media (max-width:900px){
   .grid2,.grid3{grid-template-columns:1fr}
   .fgrid{grid-template-columns:1fr 1fr}
@@ -212,9 +330,11 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 <div class="login" id="login-view">
   <div class="box">
     <img src="/images/logo.png" alt="POWERHOUSE">
-    <div><p class="eyebrow">Powerhouse</p><h1>Admin</h1></div>
+    <div><p class="eyebrow">Powerhouse</p><h1>Team-Bereich</h1></div>
     <form id="login-form">
+      <label class="f" for="un">Benutzername<input type="text" id="un" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="z. B. stephan"></label>
       <label class="f" for="pw">Passwort<input type="password" id="pw" autocomplete="current-password" required></label>
+      <p class="muted" style="font-size:12px;margin-top:-4px">Haupt-Admin: Benutzername leer lassen.</p>
       <button class="btn" type="submit" id="login-btn">Anmelden</button>
       <p class="msg" id="login-msg" role="status"></p>
     </form>
@@ -226,14 +346,18 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 <div id="app" hidden>
 <header>
   <div class="wrap">
-    <a class="mark" href="/" target="_blank" rel="noopener">Powerhouse<small>Admin</small></a>
+    <a class="mark" href="/" target="_blank" rel="noopener">Powerhouse<small>Team</small></a>
     <nav class="tabs" role="tablist" aria-label="Bereiche">
       <button role="tab" data-tab="overview" aria-selected="true">Übersicht</button>
+      <button role="tab" data-tab="tasks" aria-selected="false">Aufgaben</button>
+      <button role="tab" data-tab="cal" aria-selected="false">Kalender</button>
       <button role="tab" data-tab="prayer" aria-selected="false">Gebet</button>
       <button role="tab" data-tab="events" aria-selected="false">Events</button>
       <button role="tab" data-tab="regs" aria-selected="false">Anmeldungen</button>
       <button role="tab" data-tab="docs" aria-selected="false">Dokumente</button>
+      <button role="tab" data-tab="team" aria-selected="false">Team</button>
     </nav>
+    <div class="me"><span id="me-av"></span><span class="nm"><span id="me-name"></span><br><span class="role" id="me-role"></span></span></div>
     <button class="out" id="logout" type="button">Abmelden</button>
   </div>
 </header>
@@ -244,7 +368,12 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 <div class="page" id="tab-overview">
   <div class="card-head"><div><p class="eyebrow" id="ov-date"></p><h1>Übersicht</h1></div>
     <button class="btn ghost sm noprint" id="reload" type="button">Aktualisieren</button></div>
+  <div class="notice" id="ov-pwnote" hidden>Du meldest dich noch mit deinem Startpasswort an. Bitte vergib unter <a href="#" id="ov-pwlink">Team → Mein Passwort</a> ein eigenes.</div>
   <div class="kpis" id="ov-kpis"></div>
+  <div class="grid2">
+    <div class="card"><div class="card-head"><div><p class="eyebrow">Was ansteht</p><h2 id="ov-tasks-h">Meine Aufgaben</h2></div><button class="btn ghost sm" type="button" data-go="tasks">Alle Aufgaben</button></div><div class="list" id="ov-tasks"></div></div>
+    <div class="card"><div class="card-head"><div><p class="eyebrow">Team-Kalender</p><h2>Nächste Termine</h2></div><button class="btn ghost sm" type="button" data-go="cal">Kalender</button></div><div class="agenda" id="ov-cal"></div></div>
+  </div>
   <div class="grid2">
     <div class="card"><div class="card-head"><div><p class="eyebrow">Was die Leute gerade beschäftigt</p><h2>Top Gebetsthemen</h2></div><span class="muted" style="font-size:12px">letzte 30 Tage</span></div><div class="bars" id="ov-topics"></div></div>
     <div class="card"><p class="eyebrow">Als Nächstes</p><h2>Kommende Events</h2><div class="events" id="ov-events"></div></div>
@@ -254,6 +383,81 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
       <select id="ov-src" style="width:auto"><option value="all">Gebet + Anmeldungen</option><option value="prayer">Nur Gebetsanliegen</option><option value="regs">Nur Anmeldungen</option></select></div>
     <div class="grid2"><div><h3 style="margin-bottom:12px">Geschlecht</h3><div class="bars" id="ov-gender"></div></div><div><h3 style="margin-bottom:12px">Altersgruppen</h3><div class="bars" id="ov-age"></div></div></div>
     <p class="muted" style="font-size:12px">Bei Anmeldungen zählt die Person, die angemeldet hat. Mitgebrachte Personen haben keine eigenen Angaben.</p>
+  </div>
+</div>
+
+<!-- Aufgaben -->
+<div class="page" id="tab-tasks" hidden>
+  <div class="card-head">
+    <div><p class="eyebrow">Wer macht was bis wann</p><h1>Aufgaben</h1></div>
+    <button class="btn" id="tk-new" type="button">+ Neue Aufgabe</button>
+  </div>
+  <div class="kpis" id="tk-kpis"></div>
+  <div class="board-tools noprint">
+    <div class="seg" role="group" aria-label="Filter"><button type="button" data-f="mine" aria-pressed="false">Meine</button><button type="button" data-f="all" aria-pressed="true">Alle</button></div>
+    <select id="tk-person"></select>
+    <select id="tk-area"></select>
+    <label class="check"><input type="checkbox" id="tk-showdone"> Erledigte älter als 14 Tage zeigen</label>
+  </div>
+  <div class="board" id="tk-board"></div>
+</div>
+
+<!-- Kalender -->
+<div class="page" id="tab-cal" hidden>
+  <div class="card-head">
+    <div><p class="eyebrow">Treffen, Schulungen, Proben, Events</p><h1>Kalender</h1></div>
+    <button class="btn" id="cl-new" type="button">+ Neuer Termin</button>
+  </div>
+  <div class="card">
+    <div class="cal-head">
+      <div class="cal-nav"><button class="btn ghost sm" id="cl-prev" type="button" aria-label="Vorheriger Monat">‹</button><h2 id="cl-title"></h2><button class="btn ghost sm" id="cl-next" type="button" aria-label="Nächster Monat">›</button><button class="btn ghost sm" id="cl-today" type="button">Heute</button></div>
+      <div class="legend"><span><i style="background:var(--ink)"></i>Team-Termin</span><span><i style="background:var(--ember)"></i>Event auf der Website</span><span><i style="background:#fff;border:1px dotted var(--muted)"></i>Aufgabe fällig</span></div>
+    </div>
+    <div class="cal" id="cl-grid"></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div><p class="eyebrow">Die nächsten 60 Tage</p><h2>Demnächst</h2></div><div class="agenda" id="cl-agenda"></div></div>
+    <div class="card">
+      <div><p class="eyebrow">Immer aktuell auf dem Handy</p><h2>Kalender abonnieren</h2></div>
+      <p class="muted">Alle Team-Termine, Website-Events und fälligen Aufgaben erscheinen automatisch in deinem eigenen Kalender (Google, Apple, Outlook). Den Link nur im Team teilen.</p>
+      <div class="sub-box"><code id="cl-url"></code>
+        <div class="row"><a class="btn sm" id="cl-webcal" href="#">Apple / iPhone</a><a class="btn ghost sm" id="cl-gcal" href="#" target="_blank" rel="noopener">Google Kalender</a><button class="btn ghost sm" id="cl-copy" type="button">Link kopieren</button></div>
+        <button class="x adminonly" id="cl-renew" type="button" style="justify-self:start">Neuen Link erzeugen (alter Link funktioniert dann nicht mehr)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Team -->
+<div class="page" id="tab-team" hidden>
+  <div class="card-head"><div><p class="eyebrow">Ein Team · eine Vision · klare Verantwortung</p><h1>Team &amp; Zuständigkeiten</h1></div></div>
+  <div class="people" id="tm-people"></div>
+  <div class="card">
+    <div><p class="eyebrow">Das machen wir alle zusammen</p><h2>Gemeinsam</h2></div>
+    <p class="muted" style="color:var(--ink)">Räume anfragen, Leute und Gemeinden einladen und den Ablauf gemeinsam tragen. Jeder bringt sich ein, am Ende ziehen wir es zusammen durch. Wenn jemand von außen fragt, wer hinter POWERHOUSE steht: Nennt euch gerne selbst, denn wir machen das zusammen.</p>
+  </div>
+  <div><p class="eyebrow" style="margin-bottom:12px">So arbeiten wir</p>
+  <div class="rules">
+    <div class="rule"><span class="num">01</span><b>Klare Entscheidungen</b><p>Gibt es Fragen oder wird ein Go gebraucht, entscheidet die Person, die für den Bereich zuständig ist. Ihr Wort ist ausschlaggebend.</p></div>
+    <div class="rule"><span class="num">02</span><b>Dranbleiben</b><p>„Ich habe gefragt, aber keine Antwort bekommen“ zählt nicht. Bleibt dran, hakt nach und erinnert die Leute, bis die Antwort da ist.</p></div>
+    <div class="rule"><span class="num">03</span><b>Mit Zeitspannen planen</b><p>Wir arbeiten mit Zeitspannen, Abweichungen sind möglich. Wenn sich etwas verschiebt, gebt rechtzeitig Bescheid.</p></div>
+  </div></div>
+
+  <div class="card" id="tm-mypw">
+    <div><p class="eyebrow">Nur für dich</p><h2>Mein Passwort</h2></div>
+    <form id="pw-form" class="mini" novalidate>
+      <label class="f" for="pw-old">Aktuelles Passwort<input id="pw-old" type="password" autocomplete="current-password"></label>
+      <label class="f" for="pw-new">Neues Passwort<input id="pw-new" type="password" autocomplete="new-password" placeholder="mind. 8 Zeichen"></label>
+      <label class="f" for="pw-new2">Neues Passwort wiederholen<input id="pw-new2" type="password" autocomplete="new-password"></label>
+      <div class="row" style="align-self:end"><button class="btn" type="submit">Passwort ändern</button></div>
+      <p class="msg" id="pw-msg" style="grid-column:1/-1"></p>
+    </form>
+  </div>
+
+  <div class="card adminonly">
+    <div class="card-head"><div><p class="eyebrow">Nur für Admins</p><h2>Konten verwalten</h2></div><button class="btn sm" id="us-new" type="button">+ Person hinzufügen</button></div>
+    <p class="muted">Jede Person bekommt ein eigenes Konto. Du vergibst ein Startpasswort, die Person ändert es nach dem ersten Anmelden selbst. Gesperrte Konten werden sofort abgemeldet.</p>
+    <div class="tablewrap"><table id="us-table"></table></div>
   </div>
 </div>
 
@@ -382,7 +586,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   </div>
 
 
-  <div class="card">
+  <div class="card adminonly">
     <div><p class="eyebrow">Wird auf powerhouseministries.de/spenden angezeigt</p><h2>Spendendaten</h2></div>
     <form id="dn-form" class="mini" novalidate>
       <label class="f" for="dn-holder">Kontoinhaber<input id="dn-holder" type="text" maxlength="80"></label>
@@ -395,7 +599,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
       <div class="row" style="grid-column:1/-1"><button class="btn sm" type="submit">Speichern</button><a class="x" href="/spenden/" target="_blank" rel="noopener">Spendenseite ansehen ↗</a><p class="msg" id="dn-msg"></p></div>
     </form>
   </div>
-  <div class="card">
+  <div class="card adminonly">
     <div><p class="eyebrow">Damit nichts verloren geht</p><h2>Sicherung</h2></div>
     <p class="muted" id="bk-info"></p>
     <div class="row"><button class="btn" id="bk-drive" type="button">Jetzt in Google Drive sichern</button><button class="btn ghost" id="bk-dl" type="button">Backup herunterladen</button></div>
@@ -405,6 +609,59 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 
 </main>
 </div>
+
+<!-- Dialog: Aufgabe -->
+<dialog id="tk-dlg"><form class="dlg" id="tk-form" method="dialog" novalidate>
+  <div class="dlg-h"><div><p class="eyebrow" id="tk-meta"></p><h2 id="tk-h">Neue Aufgabe</h2></div><button class="x" type="button" data-close>Schließen</button></div>
+  <div class="fgrid">
+    <label class="f s4" for="t-title">Aufgabe *<input id="t-title" type="text" maxlength="140" placeholder="z. B. Instagram-Post für das nächste Event"></label>
+    <label class="f" for="t-who">Zuständig<select id="t-who"></select></label>
+    <label class="f" for="t-due">Fällig bis<input id="t-due" type="date"></label>
+    <label class="f" for="t-area">Bereich<select id="t-area"></select></label>
+    <label class="f" for="t-status">Status<select id="t-status"><option value="offen">Offen</option><option value="in_arbeit">In Arbeit</option><option value="erledigt">Erledigt</option></select></label>
+    <label class="f s4" for="t-note">Details <small>(optional)</small><textarea id="t-note" maxlength="3000" placeholder="Was genau ist zu tun? Links, Ansprechpartner …"></textarea></label>
+    <label class="check s4"><input type="checkbox" id="t-prio"> Dringend</label>
+  </div>
+  <div class="row"><button class="btn" type="submit" id="t-save">Speichern</button><button class="btn red sm" type="button" id="t-del" hidden>Löschen</button><p class="msg" id="t-msg"></p></div>
+  <div class="comments" id="t-comments" hidden>
+    <h3>Kommentare</h3>
+    <div id="t-clist" style="display:grid;gap:10px"></div>
+    <div class="cm-new"><textarea id="t-ctext" maxlength="1500" placeholder="Kommentar schreiben … (z. B. „Raum angefragt, warte auf Antwort“)"></textarea><button class="btn sm" type="button" id="t-csend">Senden</button></div>
+  </div>
+</form></dialog>
+
+<!-- Dialog: Termin -->
+<dialog id="cl-dlg"><form class="dlg" id="cl-form" method="dialog" novalidate>
+  <div class="dlg-h"><div><p class="eyebrow" id="c-meta"></p><h2 id="c-h">Neuer Termin</h2></div><button class="x" type="button" data-close>Schließen</button></div>
+  <div class="fgrid">
+    <label class="f s4" for="c-title">Titel *<input id="c-title" type="text" maxlength="120" placeholder="z. B. Leitungstreffen"></label>
+    <label class="f" for="c-type">Art<select id="c-type"></select></label>
+    <label class="f" for="c-who">Für wen<select id="c-who"></select></label>
+    <label class="f" for="c-date">Datum *<input id="c-date" type="date"></label>
+    <label class="f" for="c-end">Bis <small>(mehrtägig, optional)</small><input id="c-end" type="date"></label>
+    <label class="check s4"><input type="checkbox" id="c-allday"> Ganztägig</label>
+    <label class="f c-time" for="c-time">Beginn<input id="c-time" type="time" value="19:00"></label>
+    <label class="f c-time" for="c-etime">Ende<input id="c-etime" type="time"></label>
+    <label class="f s4" for="c-place">Ort<input id="c-place" type="text" maxlength="140" placeholder="z. B. Zoom, Gemeinde, Bürgerhaus …"></label>
+    <label class="f s4" for="c-note">Notiz <small>(optional)</small><textarea id="c-note" maxlength="2000"></textarea></label>
+  </div>
+  <div class="row"><button class="btn" type="submit" id="c-save">Speichern</button><button class="btn red sm" type="button" id="c-del" hidden>Löschen</button><p class="msg" id="c-msg"></p></div>
+</form></dialog>
+
+<!-- Dialog: Konto -->
+<dialog id="us-dlg"><form class="dlg" id="us-form" method="dialog" novalidate>
+  <div class="dlg-h"><h2 id="u-h">Person hinzufügen</h2><button class="x" type="button" data-close>Schließen</button></div>
+  <div class="fgrid">
+    <label class="f" for="u-name">Name *<input id="u-name" type="text" maxlength="60" placeholder="z. B. Stephan"></label>
+    <label class="f" for="u-user">Benutzername *<input id="u-user" type="text" maxlength="40" autocapitalize="none" spellcheck="false" placeholder="z. B. stephan"></label>
+    <label class="f s4" for="u-bereich">Zuständig für<textarea id="u-bereich" maxlength="300" style="min-height:70px" placeholder="z. B. Schulungen, Ablauf, Social Media"></textarea></label>
+    <label class="f" for="u-role">Rolle<select id="u-role"><option value="team">Team</option><option value="admin">Admin (darf Konten &amp; Spendendaten ändern)</option></select></label>
+    <label class="f" for="u-color">Farbe<select id="u-color"></select></label>
+    <label class="f s4" for="u-pw"><span id="u-pwlabel">Startpasswort *</span><span class="pwbox"><input id="u-pw" type="text" autocomplete="off" spellcheck="false"><button class="btn ghost sm" type="button" id="u-gen">Erzeugen</button></span><small>Gib es der Person persönlich weiter. Sie ändert es nach dem ersten Anmelden.</small></label>
+    <label class="check s4"><input type="checkbox" id="u-active" checked> Konto aktiv</label>
+  </div>
+  <div class="row"><button class="btn" type="submit">Speichern</button><button class="btn red sm" type="button" id="u-del" hidden>Konto löschen</button><p class="msg" id="u-msg"></p></div>
+</form></dialog>
 
 <div id="tafel" hidden>
   <div class="top"><div><p class="eyebrow" style="color:rgba(255,255,255,.6);margin-bottom:12px">Powerhouse · Wir beten für</p><h2>Gebetspunkte</h2></div>
@@ -425,7 +682,9 @@ const fmtDate = (d) => { const x = pd(d); return WD[x.getDay()] + ", " + String(
 const fmtTs = (iso) => { try { return new Date(iso).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); } catch { return ""; } };
 const safeImg = (u) => (typeof u === "string" && (u.startsWith("/images/") || u.startsWith("/api/image/"))) ? u : "";
 
-let TOKEN = null; try { TOKEN = sessionStorage.getItem("ph_admin"); } catch {}
+let TOKEN = null; try { TOKEN = sessionStorage.getItem("ph_admin") || localStorage.getItem("ph_team"); } catch {}
+let ME = null;
+function saveToken(t, persist) { TOKEN = t; try { sessionStorage.removeItem("ph_admin"); localStorage.removeItem("ph_team"); (persist ? localStorage : sessionStorage).setItem(persist ? "ph_team" : "ph_admin", t); } catch {} }
 let D = { events: [], prayers: [], registrations: [] };
 
 function toast(t) { const d = el("div", "toast", t); document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
@@ -444,31 +703,41 @@ $("login-form").addEventListener("submit", async (e) => {
   const m = $("login-msg"); m.className = "msg"; m.textContent = "";
   const btn = $("login-btn"); btn.disabled = true;
   try {
-    const d = await api("login", { password: $("pw").value });
-    TOKEN = d.token; try { sessionStorage.setItem("ph_admin", TOKEN); } catch {}
+    const username = $("un").value.trim().toLowerCase();
+    const d = await api("login", { username, password: $("pw").value });
+    saveToken(d.token, !!username); ME = d.me;
     $("pw").value = ""; start();
   } catch (err) { m.className = "msg err"; m.textContent = err.message === "falsches_passwort" ? "Passwort ist falsch." : "Anmeldung nicht möglich. Bitte später erneut versuchen."; }
   finally { btn.disabled = false; }
 });
-function logout() { TOKEN = null; try { sessionStorage.removeItem("ph_admin"); } catch {} $("app").hidden = true; $("login-view").hidden = false; }
+function logout() { TOKEN = null; ME = null; try { sessionStorage.removeItem("ph_admin"); localStorage.removeItem("ph_team"); } catch {} $("app").hidden = true; $("login-view").hidden = false; }
 $("logout").addEventListener("click", logout);
 
 async function start() {
+  try { if (!ME) ME = await api("me"); } catch { return; }
   $("login-view").hidden = true; $("app").hidden = false;
+  const isAdmin = ME.role === "admin";
+  document.querySelectorAll(".adminonly").forEach((x) => { x.hidden = !isAdmin; });
+  $("tm-mypw").hidden = !!ME.root;
+  $("me-name").textContent = ME.root ? "Haupt-Admin" : ME.name;
+  $("me-role").textContent = isAdmin ? "Admin" : "Team";
   await reload();
 }
 async function reload() {
-  loadDocs(); loadDonate();
+  loadDocs(); if (ME?.role === "admin") loadDonate();
+  await loadTeam();
   try { D = await api("data"); renderAll(); } catch (e) { if (e.message !== "login") toast("Daten konnten nicht geladen werden."); }
 }
 $("reload").addEventListener("click", reload);
 
 /* ── Tabs ── */
-document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
-  document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
-  document.querySelectorAll(".page").forEach((p) => { p.hidden = p.id !== "tab-" + b.dataset.tab; });
+function goTab(name) {
+  document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.tab === name)));
+  document.querySelectorAll(".page").forEach((p) => { p.hidden = p.id !== "tab-" + name; });
   window.scrollTo({ top: 0 });
-}));
+}
+document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => goTab(b.dataset.tab)));
+document.addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); goTab(g.dataset.go); } });
 
 /* ── Bausteine ── */
 function bars(target, entries, { total, order } = {}) {
@@ -504,7 +773,9 @@ function renderOverview() {
   const p = D.prayers, up = D.events.filter((e) => !e.past);
   const regsUp = D.registrations.filter((r) => up.some((e) => e.id === r.eventId));
   const open = p.filter((x) => x.contact).length;
+  const openT = T.tasks.filter((t) => t.status !== "erledigt"), late = openT.filter((t) => t.due && t.due < isoDay(new Date())).length;
   kpis("ov-kpis", [
+    ["Offene Aufgaben", openT.length, late ? late + " überfällig" : "alles im Plan", late > 0],
     ["Gebetsanliegen", p.length, p.filter((x) => inRange(x.createdAt, 7)).length + " in den letzten 7 Tagen"],
     ["Kontaktwünsche", open, "Bitte melden", open > 0],
     ["Wollen mitbeten", p.filter((x) => x.pray).length, "für Gebetsgruppen"],
@@ -838,7 +1109,327 @@ $("dn-form").addEventListener("submit", async (e) => {
   catch (err) { m.className = "msg err"; m.textContent = err.message === "iban" ? "Die IBAN sieht nicht richtig aus." : err.message === "paypal" ? "Der PayPal-Link muss mit https://paypal.me/ oder https://www.paypal.com/ beginnen." : "Speichern fehlgeschlagen."; }
 });
 
-function renderAll() { renderOverview(); renderPrayer(); renderEvents(); renderRegSelect(); renderRegs(); }
+/* ══ Team-Bereich: Aufgaben, Kalender, Team ══ */
+let T = { users: [], areas: [], calTypes: [], tasks: [], entries: [], events: [], icalKey: "" };
+let ALLUSERS = [];
+const PALETTE = [["#161616", "Schwarz"], ["#C8102E", "Rot"], ["#2F5D8A", "Blau"], ["#1F7A4D", "Grün"], ["#7A4FA0", "Lila"], ["#B26B00", "Orange"], ["#0E7C86", "Petrol"], ["#8A3B12", "Braun"]];
+const STATUS = [["offen", "Offen"], ["in_arbeit", "In Arbeit"], ["erledigt", "Erledigt"]];
+const SUGGEST = {
+  stephan: "Schulungen, Ablauf der Events (wer macht was) und Social Media (Instagram, TikTok & Co.)",
+  hilary: "Gebet und Finanzen: Einnahmen, Ausgaben, Kollekte, Budget",
+  evelyn: "Organisation und Sekretariat: Überblick über alle Aufgaben, Protokolle, Termine",
+  emmanuel: "Überblick über Team und Bereiche, Planung der Events, Musik und Sound",
+};
+const isoDay = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const TODAY = () => isoDay(new Date());
+const addDays = (iso, n) => { const d = pd(iso); d.setDate(d.getDate() + n); return isoDay(d); };
+const userById = (id) => T.users.find((u) => u.id === id) || ALLUSERS.find((u) => u.id === id);
+const colorOf = (u) => (u && u.color) || PALETTE[Math.max(0, [...T.users, ...ALLUSERS].findIndex((x) => x.id === u?.id)) % PALETTE.length][0];
+const initials = (n) => String(n || "?").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+function avatar(u, lg) { const a = el("span", "av" + (lg ? " lg" : ""), u ? initials(u.name) : "★"); a.style.background = u ? colorOf(u) : "#6E6B66"; a.title = u ? u.name : "Alle"; return a; }
+function whoTag(id) { const w = el("span", "who"); const u = id === "alle" ? null : userById(id); w.append(avatar(u), el("span", null, u ? u.name : "Alle")); return w; }
+const shortDate = (iso) => { const x = pd(iso); return WD[x.getDay()] + " " + String(x.getDate()).padStart(2, "0") + "." + String(x.getMonth() + 1).padStart(2, "0") + "."; };
+function fillSelect(sel, opts, cur) { sel.textContent = ""; opts.forEach(([v, t]) => { const o = el("option", null, t); o.value = v; sel.appendChild(o); }); if (cur != null && opts.some(([v]) => v === cur)) sel.value = cur; }
+const peopleOpts = () => [["alle", "Alle"], ...T.users.map((u) => [u.id, u.name])];
+
+async function loadTeam() {
+  try {
+    const [tm, tk, cl] = await Promise.all([api("team"), api("tasks"), api("calendar")]);
+    T = { ...tm, tasks: tk.tasks, entries: cl.entries, events: cl.events, icalKey: cl.icalKey };
+    ALLUSERS = ME?.role === "admin" ? (await api("users")).users : T.users;
+  } catch (e) { if (e.message !== "login") toast("Team-Daten konnten nicht geladen werden."); }
+}
+function renderTeamAll() { renderTasks(); renderCal(); renderTeam(); renderOvTeam(); }
+document.querySelectorAll("dialog [data-close]").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
+
+/* ── Aufgaben ── */
+const TF = { mode: "all" };
+const mineOrAll = (t) => t.assignee === "alle" || t.assignee === ME?.id;
+const dueInfo = (t) => {
+  if (!t.due || t.status === "erledigt") return null;
+  const today = TODAY();
+  if (t.due < today) return ["Überfällig · " + shortDate(t.due), "late"];
+  if (t.due === today) return ["Heute fällig", "late"];
+  if (t.due <= addDays(today, 3)) return ["Fällig " + shortDate(t.due), "soon"];
+  return ["Bis " + shortDate(t.due), ""];
+};
+const taskSort = (a, b) => (b.prio === "hoch") - (a.prio === "hoch") || (a.due || "9999").localeCompare(b.due || "9999") || a.createdAt.localeCompare(b.createdAt);
+function taskCard(t) {
+  const c = el("button", "tk" + (t.prio === "hoch" ? " hoch" : "") + (t.status === "erledigt" ? " done" : "")); c.type = "button";
+  c.onclick = () => openTask(t);
+  c.appendChild(el("b", null, t.title));
+  const chips = el("div", "row"); chips.style.gap = "6px";
+  if (t.prio === "hoch" && t.status !== "erledigt") chips.appendChild(el("span", "chip hoch", "Dringend"));
+  const di = dueInfo(t); if (di) chips.appendChild(el("span", "chip " + di[1], di[0]));
+  chips.appendChild(el("span", "chip", t.area));
+  c.appendChild(chips);
+  const foot = el("div", "foot"); const left = el("div", "row"); left.style.gap = "10px"; left.appendChild(whoTag(t.assignee));
+  if (t.comments?.length) left.appendChild(el("span", "muted", "💬 " + t.comments.length)); foot.appendChild(left);
+  const q = el("div", "quick");
+  const mk = (label, status) => { const b = el("button", null, label); b.type = "button"; b.onclick = (e) => { e.stopPropagation(); setStatus(t, status); }; q.appendChild(b); };
+  if (t.status === "offen") mk("Starten", "in_arbeit");
+  if (t.status !== "erledigt") mk("✓ Erledigt", "erledigt"); else mk("↺ Wieder öffnen", "offen");
+  foot.appendChild(q); c.appendChild(foot);
+  return c;
+}
+async function setStatus(t, status) {
+  try { const d = await api("saveTask", { task: { ...t, status } }); T.tasks = T.tasks.map((x) => (x.id === t.id ? d.task : x)); renderTeamAll(); toast(status === "erledigt" ? "Erledigt ✓" : "Status geändert"); }
+  catch { toast("Speichern fehlgeschlagen"); }
+}
+function renderTasks() {
+  fillSelect($("tk-person"), [["", "Alle Personen"], ...peopleOpts()], $("tk-person").value);
+  fillSelect($("tk-area"), [["", "Alle Bereiche"], ...T.areas.map((a) => [a, a])], $("tk-area").value);
+  const person = $("tk-person").value, area = $("tk-area").value, old = addDays(TODAY(), -14);
+  const list = T.tasks.filter((t) => (TF.mode === "all" || mineOrAll(t)) && (!person || t.assignee === person) && (!area || t.area === area));
+  const open = T.tasks.filter((t) => t.status !== "erledigt");
+  kpis("tk-kpis", [
+    ["Offen", open.filter((t) => t.status === "offen").length], ["In Arbeit", open.filter((t) => t.status === "in_arbeit").length],
+    ["Überfällig", open.filter((t) => t.due && t.due < TODAY()).length, "bitte nachhaken", open.some((t) => t.due && t.due < TODAY())],
+    ["Erledigt", T.tasks.filter((t) => t.status === "erledigt").length, "insgesamt"],
+  ]);
+  const board = $("tk-board"); board.textContent = "";
+  STATUS.forEach(([s, label]) => {
+    let items = list.filter((t) => t.status === s);
+    if (s === "erledigt") { if (!$("tk-showdone").checked) items = items.filter((t) => (t.doneAt || t.updatedAt) >= old); items.sort((a, b) => (b.doneAt || "").localeCompare(a.doneAt || "")); }
+    else items.sort(taskSort);
+    const col = el("div", "col"); const h = el("div", "col-h"); h.append(el("h3", null, label), el("span", "n", String(items.length))); col.appendChild(h);
+    items.forEach((t) => col.appendChild(taskCard(t)));
+    if (s === "offen") { const a = el("button", "add-inline", "+ Aufgabe hinzufügen"); a.type = "button"; a.onclick = () => openTask(null); col.appendChild(a); }
+    else if (!items.length) col.appendChild(el("p", "empty", s === "erledigt" ? "Noch nichts erledigt." : "Gerade nichts in Arbeit."));
+    board.appendChild(col);
+  });
+}
+document.querySelectorAll("#tab-tasks .seg button").forEach((b) => b.addEventListener("click", () => {
+  TF.mode = b.dataset.f; document.querySelectorAll("#tab-tasks .seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); renderTasks();
+}));
+["tk-person", "tk-area", "tk-showdone"].forEach((id) => $(id).addEventListener("change", renderTasks));
+$("tk-new").addEventListener("click", () => openTask(null));
+
+let TEDIT = null;
+function openTask(t, preset = {}) {
+  TEDIT = t; $("tk-form").reset(); $("t-msg").textContent = "";
+  fillSelect($("t-who"), peopleOpts(), t ? t.assignee : (preset.assignee || (ME?.root ? "alle" : ME?.id)));
+  fillSelect($("t-area"), T.areas.map((a) => [a, a]), t ? t.area : "Sonstiges");
+  $("tk-h").textContent = t ? "Aufgabe bearbeiten" : "Neue Aufgabe";
+  $("tk-meta").textContent = t ? "Angelegt von " + t.createdBy + " · " + fmtTs(t.createdAt) : "";
+  if (t) { $("t-title").value = t.title; $("t-due").value = t.due || ""; $("t-status").value = t.status; $("t-note").value = t.note || ""; $("t-prio").checked = t.prio === "hoch"; }
+  else if (preset.due) $("t-due").value = preset.due;
+  $("t-del").hidden = !t; $("t-comments").hidden = !t;
+  renderComments();
+  $("tk-dlg").showModal(); if (!t) $("t-title").focus();
+}
+function renderComments() {
+  const box = $("t-clist"); box.textContent = "";
+  const cs = TEDIT?.comments || [];
+  if (!cs.length) box.appendChild(el("p", "empty", "Noch keine Kommentare."));
+  cs.forEach((c) => { const r = el("div", "cm"); const u = T.users.find((x) => x.name === c.by); r.appendChild(avatar(u || { name: c.by, color: "#6E6B66" }));
+    const b = el("div", "b"); b.append(el("small", null, c.by + " · " + fmtTs(c.at)), el("p", null, c.text)); r.appendChild(b); box.appendChild(r); });
+}
+$("tk-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("t-msg"); m.className = "msg"; m.textContent = "";
+  const task = { id: TEDIT?.id, title: $("t-title").value.trim(), assignee: $("t-who").value, due: $("t-due").value, area: $("t-area").value,
+    status: $("t-status").value, note: $("t-note").value.trim(), prio: $("t-prio").checked ? "hoch" : "normal" };
+  if (!task.title) { m.className = "msg err"; m.textContent = "Bitte beschreibe die Aufgabe."; return; }
+  const btn = $("t-save"); btn.disabled = true;
+  try { const d = await api("saveTask", { task });
+    T.tasks = TEDIT ? T.tasks.map((x) => (x.id === d.task.id ? d.task : x)) : [...T.tasks, d.task];
+    $("tk-dlg").close(); renderTeamAll(); toast("Aufgabe gespeichert"); }
+  catch { m.className = "msg err"; m.textContent = "Speichern fehlgeschlagen."; }
+  finally { btn.disabled = false; }
+});
+$("t-del").addEventListener("click", async () => {
+  if (!TEDIT || !confirm(`Aufgabe „${TEDIT.title}“ löschen?`)) return;
+  try { await api("deleteTask", { id: TEDIT.id }); T.tasks = T.tasks.filter((x) => x.id !== TEDIT.id); $("tk-dlg").close(); renderTeamAll(); toast("Gelöscht"); } catch { toast("Löschen fehlgeschlagen"); }
+});
+$("t-csend").addEventListener("click", async () => {
+  const text = $("t-ctext").value.trim(); if (!text || !TEDIT) return;
+  const b = $("t-csend"); b.disabled = true;
+  try { const d = await api("commentTask", { id: TEDIT.id, text }); TEDIT = d.task; T.tasks = T.tasks.map((x) => (x.id === d.task.id ? d.task : x)); $("t-ctext").value = ""; renderComments(); renderTasks(); }
+  catch { toast("Kommentar nicht gespeichert"); } finally { b.disabled = false; }
+});
+
+/* ── Kalender ── */
+let CM = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+const MONL = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+function itemsOn(day) {
+  const out = [];
+  T.entries.filter((c) => c.date <= day && day <= (c.endDate || c.date)).forEach((c) => out.push({ k: "team", time: c.time, title: c.title, ref: c }));
+  T.events.filter((e) => e.date === day).forEach((e) => out.push({ k: "web", time: e.time, title: e.title, ref: e }));
+  T.tasks.filter((t) => t.due === day && t.status !== "erledigt").forEach((t) => out.push({ k: "task", time: "", title: "✓ " + t.title, ref: t }));
+  return out.sort((a, b) => (a.k === "task") - (b.k === "task") || (a.time || "").localeCompare(b.time || ""));
+}
+function openItem(it) { if (it.k === "team") openCal(it.ref); else if (it.k === "task") openTask(it.ref); else goTab("events"); }
+function renderCal() {
+  $("cl-title").textContent = MONL[CM.getMonth()] + " " + CM.getFullYear();
+  const g = $("cl-grid"); g.textContent = "";
+  ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].forEach((w) => g.appendChild(el("div", "wd", w)));
+  const first = new Date(CM); first.setDate(1 - ((CM.getDay() + 6) % 7));
+  const last = new Date(CM.getFullYear(), CM.getMonth() + 1, 0);
+  const cells = Math.ceil((((CM.getDay() + 6) % 7) + last.getDate()) / 7) * 7;
+  const today = TODAY();
+  for (let i = 0; i < cells; i++) {
+    const d = new Date(first); d.setDate(first.getDate() + i); const iso = isoDay(d);
+    const cell = el("div", "day" + (d.getMonth() !== CM.getMonth() ? " out" : "") + (iso === today ? " today" : ""));
+    cell.appendChild(el("span", "dn", String(d.getDate())));
+    cell.onclick = () => openCal(null, iso);
+    const items = itemsOn(iso);
+    items.slice(0, 3).forEach((it) => {
+      const e = el("div", "ce" + (it.k === "web" ? " web" : it.k === "task" ? " task" : ""));
+      if (it.k === "team") { const u = it.ref.who !== "alle" && userById(it.ref.who); if (u) e.style.borderLeftColor = colorOf(u); }
+      if (it.time) e.appendChild(el("span", "tm", it.time)); e.appendChild(document.createTextNode(it.title)); e.title = (it.time ? it.time + " · " : "") + it.title;
+      e.onclick = (ev) => { ev.stopPropagation(); openItem(it); }; cell.appendChild(e);
+    });
+    if (items.length > 3) cell.appendChild(el("span", "more", "+ " + (items.length - 3) + " weitere"));
+    g.appendChild(cell);
+  }
+  renderAgenda($("cl-agenda"), 60, 40);
+  const url = location.origin + "/api/team-kalender.ics?k=" + T.icalKey, wc = url.replace(/^https?:/, "webcal:");
+  $("cl-url").textContent = url; $("cl-webcal").href = wc; $("cl-gcal").href = "https://calendar.google.com/calendar/r?cid=" + encodeURIComponent(wc);
+}
+function agendaItems(days) {
+  const from = TODAY(), to = addDays(from, days), out = [];
+  T.entries.filter((c) => (c.endDate || c.date) >= from && c.date <= to).forEach((c) => out.push({ k: "team", date: c.date < from ? from : c.date, time: c.time, title: c.title, sub: [c.type, c.place].filter(Boolean).join(" · "), ref: c }));
+  T.events.filter((e) => e.date >= from && e.date <= to).forEach((e) => out.push({ k: "web", date: e.date, time: e.time, title: e.title, sub: ["Event", e.place].filter(Boolean).join(" · "), ref: e }));
+  return out.sort((a, b) => (a.date + (a.time || "00:00")).localeCompare(b.date + (b.time || "00:00")));
+}
+function renderAgenda(box, days, max) {
+  box.textContent = ""; const list = agendaItems(days).slice(0, max);
+  if (!list.length) { box.appendChild(el("p", "empty", "Keine Termine in nächster Zeit. Leg mit „+ Neuer Termin“ einen an.")); return; }
+  list.forEach((it) => {
+    const r = el("div", "ag"); r.onclick = () => openItem(it);
+    const d = pd(it.date); const dd = el("div", "d"); dd.append(el("b", null, String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "."), document.createTextNode(WDL[d.getDay()].slice(0, 2) + (it.time ? " · " + it.time : " · ganztägig")));
+    const t = el("div", "t"); t.append(el("b", null, it.title), el("span", "muted", it.sub)); r.append(dd, t);
+    if (it.k === "web") r.appendChild(el("span", "pill red", "Website")); else r.appendChild(whoTag(it.ref.who || "alle"));
+    box.appendChild(r);
+  });
+}
+$("cl-prev").addEventListener("click", () => { CM = new Date(CM.getFullYear(), CM.getMonth() - 1, 1); renderCal(); });
+$("cl-next").addEventListener("click", () => { CM = new Date(CM.getFullYear(), CM.getMonth() + 1, 1); renderCal(); });
+$("cl-today").addEventListener("click", () => { const d = new Date(); CM = new Date(d.getFullYear(), d.getMonth(), 1); renderCal(); });
+$("cl-new").addEventListener("click", () => openCal(null, TODAY()));
+$("cl-copy").addEventListener("click", () => navigator.clipboard.writeText($("cl-url").textContent).then(() => toast("Link kopiert"), () => prompt("Link kopieren:", $("cl-url").textContent)));
+$("cl-renew").addEventListener("click", async () => {
+  if (!confirm("Neuen Abo-Link erzeugen? Alle bisherigen Abos hören dann auf zu funktionieren und müssen neu eingerichtet werden.")) return;
+  try { T.icalKey = (await api("renewIcal")).icalKey; renderCal(); toast("Neuer Link erzeugt"); } catch { toast("Hat nicht geklappt"); }
+});
+
+let CEDIT = null;
+const syncAllDay = () => document.querySelectorAll(".c-time").forEach((x) => { x.hidden = $("c-allday").checked; });
+$("c-allday").addEventListener("change", syncAllDay);
+function openCal(c, date) {
+  CEDIT = c; $("cl-form").reset(); $("c-msg").textContent = "";
+  fillSelect($("c-type"), T.calTypes.map((x) => [x, x]), c ? c.type : "Treffen");
+  fillSelect($("c-who"), peopleOpts(), c ? c.who : "alle");
+  $("c-h").textContent = c ? "Termin bearbeiten" : "Neuer Termin";
+  $("c-meta").textContent = c ? "Eingetragen von " + c.createdBy : "";
+  if (c) { $("c-title").value = c.title; $("c-date").value = c.date; $("c-end").value = c.endDate || ""; $("c-allday").checked = c.allDay; $("c-time").value = c.time || "19:00"; $("c-etime").value = c.endTime || ""; $("c-place").value = c.place || ""; $("c-note").value = c.note || ""; }
+  else { $("c-date").value = date || TODAY(); $("c-time").value = "19:00"; }
+  syncAllDay(); $("c-del").hidden = !c;
+  $("cl-dlg").showModal(); if (!c) $("c-title").focus();
+}
+$("cl-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("c-msg"); m.className = "msg"; m.textContent = "";
+  const entry = { id: CEDIT?.id, title: $("c-title").value.trim(), type: $("c-type").value, who: $("c-who").value, date: $("c-date").value, endDate: $("c-end").value,
+    allDay: $("c-allday").checked, time: $("c-time").value, endTime: $("c-etime").value, place: $("c-place").value.trim(), note: $("c-note").value.trim() };
+  if (!entry.title || !entry.date) { m.className = "msg err"; m.textContent = "Bitte Titel und Datum ausfüllen."; return; }
+  const btn = $("c-save"); btn.disabled = true;
+  try { const d = await api("saveCal", { entry });
+    T.entries = CEDIT ? T.entries.map((x) => (x.id === d.entry.id ? d.entry : x)) : [...T.entries, d.entry];
+    $("cl-dlg").close(); renderTeamAll(); toast("Termin gespeichert"); }
+  catch { m.className = "msg err"; m.textContent = "Speichern fehlgeschlagen."; }
+  finally { btn.disabled = false; }
+});
+$("c-del").addEventListener("click", async () => {
+  if (!CEDIT || !confirm(`Termin „${CEDIT.title}“ löschen?`)) return;
+  try { await api("deleteCal", { id: CEDIT.id }); T.entries = T.entries.filter((x) => x.id !== CEDIT.id); $("cl-dlg").close(); renderTeamAll(); toast("Gelöscht"); } catch { toast("Löschen fehlgeschlagen"); }
+});
+
+/* ── Team ── */
+function renderTeam() {
+  const box = $("tm-people"); box.textContent = "";
+  if (!T.users.length) {
+    const c = el("div", "person"); c.append(el("b", null, "Noch keine Team-Konten"), el("p", "muted", ME?.role === "admin" ? "Leg unten unter „Konten verwalten“ für jede Person ein Konto an. Dann erscheinen hier alle mit ihren Zuständigkeiten." : "Sobald der Admin Konten anlegt, erscheint hier das Team."));
+    box.appendChild(c);
+  }
+  T.users.forEach((u) => {
+    const c = el("div", "person"); c.style.borderTopColor = colorOf(u);
+    const h = el("div", "h"); const n = el("div"); n.append(el("b", null, u.name), el("span", "pill " + (u.role === "admin" ? "red" : "grey"), u.role === "admin" ? "Admin" : "Team")); h.append(avatar(u, true), n); c.appendChild(h);
+    c.appendChild(el("p", null, u.bereich || "Zuständigkeit noch nicht eingetragen."));
+    const mine = T.tasks.filter((t) => t.assignee === u.id);
+    const st = el("div", "stat"); st.append(el("span", null, mine.filter((t) => t.status !== "erledigt").length + " offene Aufgaben"), el("span", null, mine.filter((t) => t.status === "erledigt").length + " erledigt"));
+    c.appendChild(st); box.appendChild(c);
+  });
+  if (ME?.role !== "admin") return;
+  const t = $("us-table"); t.textContent = "";
+  if (!ALLUSERS.length) { const tr = el("tr"); tr.appendChild(el("td", "empty", "Noch keine Konten. Klick auf „+ Person hinzufügen“.")); t.appendChild(tr); return; }
+  const hd = el("tr"); ["Name", "Benutzername", "Rolle", "Status", ""].forEach((x) => hd.appendChild(el("th", null, x))); t.appendChild(hd);
+  ALLUSERS.forEach((u) => {
+    const tr = el("tr"); const n = el("td"); n.appendChild(whoTag(u.id));
+    const st = el("td"); st.appendChild(el("span", "pill " + (u.active ? "ok" : "red"), u.active ? "Aktiv" : "Gesperrt")); if (u.mustChange) { st.appendChild(document.createTextNode(" ")); st.appendChild(el("span", "pill grey", "Startpasswort")); }
+    const a = el("td"); a.style.textAlign = "right"; const b = el("button", "btn ghost sm", "Bearbeiten"); b.type = "button"; b.onclick = () => openUser(u); a.appendChild(b);
+    tr.append(n, el("td", "code", u.username), el("td", null, u.role === "admin" ? "Admin" : "Team"), st, a); t.appendChild(tr);
+  });
+}
+let UEDIT = null;
+function openUser(u) {
+  UEDIT = u; $("us-form").reset(); $("u-msg").textContent = "";
+  fillSelect($("u-color"), [["", "Automatisch"], ...PALETTE], u ? u.color : "");
+  $("u-h").textContent = u ? u.name + " bearbeiten" : "Person hinzufügen";
+  $("u-pwlabel").textContent = u ? "Neues Passwort (leer lassen = bleibt gleich)" : "Startpasswort *";
+  if (u) { $("u-name").value = u.name; $("u-user").value = u.username; $("u-bereich").value = u.bereich; $("u-role").value = u.role; $("u-active").checked = u.active; }
+  $("u-del").hidden = !u; $("us-dlg").showModal();
+}
+$("us-new").addEventListener("click", () => openUser(null));
+$("u-name").addEventListener("input", () => {
+  if (UEDIT) return; const k = $("u-name").value.trim().toLowerCase().split(/\s+/)[0] || "";
+  $("u-user").value = k.replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9._-]/g, "");
+  if (SUGGEST[k] && !$("u-bereich").value) $("u-bereich").value = SUGGEST[k];
+});
+$("u-gen").addEventListener("click", () => {
+  const ch = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const r = crypto.getRandomValues(new Uint32Array(12));
+  $("u-pw").value = [...r].map((x) => ch[x % ch.length]).join("");
+});
+$("us-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("u-msg"); m.className = "msg"; m.textContent = "";
+  const user = { id: UEDIT?.id, name: $("u-name").value.trim(), username: $("u-user").value.trim().toLowerCase(), bereich: $("u-bereich").value.trim(),
+    role: $("u-role").value, color: $("u-color").value, password: $("u-pw").value, active: $("u-active").checked };
+  try { await api("saveUser", { user }); const pw = user.password; $("us-dlg").close(); await loadTeam(); renderTeamAll();
+    toast(pw ? `Gespeichert – Benutzername „${user.username}“, Passwort jetzt weitergeben` : "Gespeichert"); }
+  catch (err) { m.className = "msg err"; m.textContent = { name: "Bitte Name und Benutzername (nur Kleinbuchstaben, Zahlen, . _ -) eintragen.", vergeben: "Dieser Benutzername ist schon vergeben.", passwort_kurz: "Das Passwort braucht mindestens 8 Zeichen." }[err.message] || "Speichern fehlgeschlagen."; }
+});
+$("u-del").addEventListener("click", async () => {
+  if (!UEDIT || !confirm(`Konto von ${UEDIT.name} endgültig löschen? (Aufgaben und Termine bleiben erhalten.)`)) return;
+  try { await api("deleteUser", { id: UEDIT.id }); $("us-dlg").close(); await loadTeam(); renderTeamAll(); toast("Konto gelöscht"); } catch { toast("Löschen fehlgeschlagen"); }
+});
+$("pw-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("pw-msg"); m.className = "msg"; m.textContent = "";
+  if ($("pw-new").value !== $("pw-new2").value) { m.className = "msg err"; m.textContent = "Die beiden neuen Passwörter sind nicht gleich."; return; }
+  try { const d = await api("changePassword", { old: $("pw-old").value, password: $("pw-new").value }); saveToken(d.token, true); ME.mustChange = false;
+    $("pw-form").reset(); $("ov-pwnote").hidden = true; m.className = "msg ok"; m.textContent = "Passwort geändert."; }
+  catch (err) { m.className = "msg err"; m.textContent = err.message === "altes_passwort" ? "Das aktuelle Passwort stimmt nicht." : err.message === "passwort_kurz" ? "Mindestens 8 Zeichen." : "Hat nicht geklappt."; }
+});
+$("ov-pwlink").addEventListener("click", (e) => { e.preventDefault(); goTab("team"); $("tm-mypw").scrollIntoView({ behavior: "smooth" }); $("pw-old").focus({ preventScroll: true }); });
+
+/* ── Übersicht: Team-Teil ── */
+function renderOvTeam() {
+  $("ov-pwnote").hidden = !ME?.mustChange;
+  const mav = $("me-av"); mav.textContent = ""; mav.appendChild(avatar(ME?.root ? { name: "Admin", color: "#C8102E" } : (userById(ME?.id) || { name: ME?.name || "?" })));
+  const me = ME?.root ? null : ME?.id;
+  $("ov-tasks-h").textContent = me ? "Meine Aufgaben" : "Offene Aufgaben";
+  const box = $("ov-tasks"); box.textContent = "";
+  const list = T.tasks.filter((t) => t.status !== "erledigt" && (!me || mineOrAll(t))).sort(taskSort).slice(0, 6);
+  if (!list.length) box.appendChild(el("p", "empty", "Nichts offen. 🙌"));
+  list.forEach((t) => {
+    const it = el("div", "item"); it.style.cursor = "pointer"; it.onclick = () => openTask(t);
+    const top = el("div", "item-top"); top.append(el("b", null, t.title), whoTag(t.assignee)); it.appendChild(top);
+    const meta = el("div", "row"); meta.style.gap = "6px"; const di = dueInfo(t); if (t.prio === "hoch") meta.appendChild(el("span", "chip hoch", "Dringend"));
+    if (di) meta.appendChild(el("span", "chip " + di[1], di[0])); meta.appendChild(el("span", "chip", t.status === "in_arbeit" ? "In Arbeit" : "Offen")); it.appendChild(meta);
+    box.appendChild(it);
+  });
+  renderAgenda($("ov-cal"), 30, 5);
+}
+
+function renderAll() { renderOverview(); renderPrayer(); renderEvents(); renderRegSelect(); renderRegs(); renderTeamAll(); }
 
 if (TOKEN) start();
 </script>
