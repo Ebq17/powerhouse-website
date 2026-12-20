@@ -4,7 +4,7 @@ import {
   json, readBody, clean, oneOf, MODES, store, listKeys, getMany, rid,
   loadEvents, saveEvents, takenSeats, isPast, checkPassword, makeToken, session,
   driveSend, driveConfigured, DOC_CATS, DEFAULT_LINKS, buildBackup,
-  ROLES, hashPw, verifyPw, loadUsers, saveUsers, publicUser,
+  ROLES, loadContent, hashPw, verifyPw, loadUsers, saveUsers, publicUser,
   TASK_STATUS, TASK_AREAS, CAL_TYPES, loadTeamItems, icalKey,
   normPhone, vapidKeys, savePushSub, removePushSub, pushCount, sendPush, recipients,
   TASK_REMIND, CAL_REMIND, TEMPLATES, AREA_OWNER,
@@ -23,7 +23,10 @@ function makeUsername(list, name) {
 const notify = async (uids, payload) => { try { await sendPush(uids, payload); } catch {} };
 
 // Nur für Admins (Emmanuel / Haupt-Passwort): Konten, Spendendaten, Sicherungen.
-const ADMIN_ONLY = new Set(["approveUser", "rejectUser", "makeResetLink", "users", "saveUser", "deleteUser", "saveDonate", "backup", "backupToDrive", "renewIcal"]);
+// „Nur ansehen“: darf lesen, kommentieren, eigene Aufgaben abhaken, eigenes Konto pflegen
+const READ_OK = new Set(["me", "team", "tasks", "calendar", "projects", "data", "docs", "getDoc", "content", "commentTask", "saveTask",
+  "changePassword", "saveMyPhone", "pushInfo", "pushSubscribe", "pushUnsubscribe", "pushTest"]);
+const ADMIN_ONLY = new Set(["saveContent", "approveUser", "rejectUser", "makeResetLink", "users", "saveUser", "deleteUser", "saveDonate", "backup", "backupToDrive", "renewIcal"]);
 
 const MAX_FILE = 4_200_000; // ca. 4 MB pro Datei (Grenze der Server-Funktion)
 const safeName = (n) => clean(n, 140).replace(/[\\/:*?"<>|]+/g, "_") || "datei";
@@ -107,10 +110,31 @@ export default async (req) => {
   const me = await session(b.token);
   if (!me) return json({ error: "login" }, 401);
   if (ADMIN_ONLY.has(b.action) && me.role !== "admin") return json({ error: "keine_berechtigung" }, 403);
+  if (me.role === "lesen" && !READ_OK.has(b.action)) return json({ error: "nur_ansehen" }, 403);
+  if (me.role === "lesen" && b.action === "saveTask") {
+    const t = b.task || {};
+    const old = t.id ? await (await store("team")).get("task/" + clean(t.id, 40), { type: "json" }) : null;
+    if (!old || !(old.assignee === me.id || old.assignee === "alle")) return json({ error: "nur_ansehen" }, 403);
+    b.task = { ...old, status: t.status }; // nur den Status der eigenen Aufgabe ändern
+  }
 
   switch (b.action) {
     case "me":
       return json(me);
+
+    case "content":
+      return json(await loadContent());
+
+    case "saveContent": {
+      const c = b.content || {}, v = c.vision || {};
+      const content = {
+        vision: { was: clean(v.was, 1500), geschichte: clean(v.geschichte, 1500), satz: clean(v.satz, 600), reflexion: clean(v.reflexion, 1500) },
+        leads: (Array.isArray(c.leads) ? c.leads : []).slice(0, 12).map((l) => ({ name: clean(l.name, 60), titel: clean(l.titel, 120), aufgaben: clean(l.aufgaben, 1200), color: clean(l.color, 20) })).filter((l) => l.name),
+        gemeinsam: clean(c.gemeinsam, 1500),
+      };
+      await (await store("team")).setJSON("content", content);
+      return json({ ok: true, content });
+    }
 
     /* ── Team-Konten ── */
     case "team": {
@@ -380,6 +404,8 @@ export default async (req) => {
     case "data": {
       const events = await loadEvents();
       const withSeats = await Promise.all(events.map(async (e) => ({ ...e, taken: await takenSeats(e.id), past: isPast(e) })));
+      // Gebetsanliegen und Anmeldungen (persönliche Daten) nur für Leute mit Bearbeiten-Recht
+      if (me.role === "lesen") return json({ events: withSeats, prayers: [], registrations: [], restricted: true });
       const pst = await store("prayers");
       const prayers = await getMany(pst, await listKeys(pst, "p/"));
       const rst = await store("registrations");

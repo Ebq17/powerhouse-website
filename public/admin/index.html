@@ -306,6 +306,23 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 #pj-tpl{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line)}
 #pj-tpl label span{border:0!important;background:#fff}
 @media (max-width:560px){#pj-tpl{grid-template-columns:1fr}}
+/* Vision */
+.vision{display:grid;grid-template-columns:1.25fr 1fr;gap:0;background:#0B0B0B;color:#fff}
+.vision .v-main{padding:34px;display:grid;gap:14px;align-content:center;border-right:1px solid #2A2A2A}
+.vision .v-big{font:300 22px/1.5 var(--text);margin:0}
+.vision .v-side{display:grid}
+.vision .v-side>div{padding:26px 30px;display:grid;gap:8px}
+.vision .v-side>div+div{border-top:1px solid #2A2A2A}
+.vision .v-side p{margin:0;color:rgba(255,255,255,.85);font-size:15px}
+.vision .eyebrow{color:rgba(255,255,255,.55)}
+.lead{border-top-width:4px}
+.lead ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:14px}
+.lead .t{font:400 11px/1.3 var(--display);letter-spacing:.16em;text-transform:uppercase}
+.reflex{margin:0;padding-left:20px;display:grid;gap:8px}
+.ro .rw{display:none!important}
+.lead-ed{display:grid;grid-template-columns:1fr 1.4fr 2fr 90px auto;gap:8px;align-items:start}
+@media (max-width:900px){.vision{grid-template-columns:1fr}.vision .v-main{border-right:0;border-bottom:1px solid #2A2A2A}.lead-ed{grid-template-columns:1fr}}
+
 /* Dialog */
 dialog{border:0;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:#fff;color:var(--ink)}
 dialog::backdrop{background:rgba(11,11,11,.55)}
@@ -475,7 +492,7 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
 <div class="page" id="tab-tasks" hidden>
   <div class="card-head">
     <div><p class="eyebrow">Wer macht was bis wann</p><h1>Aufgaben</h1></div>
-    <button class="btn" id="tk-new" type="button">+ Neue Aufgabe</button>
+    <button class="btn rw" id="tk-new" type="button">+ Neue Aufgabe</button>
   </div>
   <div class="kpis" id="tk-kpis"></div>
   <div class="board-tools noprint">
@@ -492,7 +509,7 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
 <div class="page" id="tab-cal" hidden>
   <div class="card-head">
     <div><p class="eyebrow">Treffen, Schulungen, Proben, Events</p><h1>Kalender</h1></div>
-    <button class="btn" id="cl-new" type="button">+ Neuer Termin</button>
+    <button class="btn rw" id="cl-new" type="button">+ Neuer Termin</button>
   </div>
   <div class="card">
     <div class="cal-head">
@@ -519,20 +536,20 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
   <div id="pl-list-view" class="stack">
     <div class="card-head">
       <div><p class="eyebrow">Projekte · Vorlagen · Mindmaps</p><h1>Planung</h1></div>
-      <button class="btn" id="pl-new" type="button">+ Neues Projekt</button>
+      <button class="btn rw" id="pl-new" type="button">+ Neues Projekt</button>
     </div>
     <div class="projects" id="pl-list"></div>
   </div>
   <div id="pl-detail" class="stack" hidden>
     <div class="card-head">
       <div><button class="x" type="button" id="pl-back" style="padding-left:0">‹ Alle Projekte</button><p class="eyebrow" id="pd-meta"></p><h1 id="pd-title"></h1></div>
-      <div class="row"><button class="btn ghost sm" type="button" id="pd-wa">Per WhatsApp teilen</button><button class="btn ghost sm" type="button" id="pd-edit">Bearbeiten</button></div>
+      <div class="row"><button class="btn ghost sm" type="button" id="pd-wa">Per WhatsApp teilen</button><button class="btn ghost sm rw" type="button" id="pd-edit">Bearbeiten</button></div>
     </div>
     <div class="kpis" id="pd-kpis"></div>
     <div class="board-tools"><div class="seg" role="group" aria-label="Ansicht"><button type="button" data-v="map" aria-pressed="true">Mindmap</button><button type="button" data-v="time" aria-pressed="false">Zeitplan</button></div>
       <span class="muted" id="mm-status" style="font-size:12px"></span></div>
     <div id="pd-map">
-      <div class="mm-bar">
+      <div class="mm-bar rw">
         <button type="button" data-mm="child" title="Tab">+ Unterpunkt</button>
         <button type="button" data-mm="sibling" title="Enter">+ Nebenpunkt</button>
         <button type="button" data-mm="edit" title="Doppelklick oder F2">Text ändern</button>
@@ -549,18 +566,31 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
       <p class="muted" style="font-size:12px;margin-top:8px">Tipp: Punkt anklicken und mit <b>Tab</b> einen Unterpunkt, mit <b>Enter</b> einen Nebenpunkt anlegen. Doppelklick zum Umbenennen, Punkte mit der Maus verschieben, Hintergrund ziehen zum Bewegen, Mausrad zum Zoomen. Speichert automatisch.</p>
     </div>
     <div id="pd-time" hidden>
-      <div class="card"><div class="card-head"><h2>Zeitplan</h2><button class="btn sm" type="button" id="pd-addtask">+ Aufgabe</button></div><div class="timeline" id="pd-timeline"></div></div>
+      <div class="card"><div class="card-head"><h2>Zeitplan</h2><button class="btn sm rw" type="button" id="pd-addtask">+ Aufgabe</button></div><div class="timeline" id="pd-timeline"></div></div>
     </div>
   </div>
 </div>
 
 <!-- Team -->
 <div class="page" id="tab-team" hidden>
-  <div class="card-head"><div><p class="eyebrow">Ein Team · eine Vision · klare Verantwortung</p><h1>Team &amp; Zuständigkeiten</h1></div></div>
-  <div class="people" id="tm-people"></div>
-  <div class="card">
-    <div><p class="eyebrow">Das machen wir alle zusammen</p><h2>Gemeinsam</h2></div>
-    <p class="muted" style="color:var(--ink)">Räume anfragen, Leute und Gemeinden einladen und den Ablauf gemeinsam tragen. Jeder bringt sich ein, am Ende ziehen wir es zusammen durch. Wenn jemand von außen fragt, wer hinter POWERHOUSE steht: Nennt euch gerne selbst, denn wir machen das zusammen.</p>
+  <div class="card-head"><div><p class="eyebrow">Ein Team · eine Vision · klare Verantwortung</p><h1>Vision &amp; Team</h1></div><button class="btn ghost sm adminonly" type="button" id="ct-edit">Texte bearbeiten</button></div>
+  <div class="vision">
+    <div class="v-main"><p class="eyebrow" style="color:var(--ember)">Was ist Powerhouse?</p><p class="v-big" id="v-was"></p></div>
+    <div class="v-side">
+      <div><p class="eyebrow">🎯 Unsere Vision in einem Satz</p><p id="v-satz"></p></div>
+      <div><p class="eyebrow">🔥 Unsere Geschichte</p><p id="v-gesch"></p></div>
+    </div>
+  </div>
+  <div><p class="eyebrow" style="margin-bottom:12px">Wer ist wofür zuständig</p><div class="people" id="tm-leads"></div></div>
+  <div class="grid2">
+    <div class="card">
+      <div><p class="eyebrow">Das machen wir alle zusammen</p><h2>Gemeinsam</h2></div>
+      <p style="margin:0;white-space:pre-wrap" id="v-gem"></p>
+    </div>
+    <div class="card">
+      <div><p class="eyebrow">Nach jedem Treffen</p><h2>🪞 Reflexion</h2></div>
+      <ol class="reflex" id="v-refl"></ol>
+    </div>
   </div>
   <div><p class="eyebrow" style="margin-bottom:12px">So arbeiten wir</p>
   <div class="rules">
@@ -568,6 +598,8 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
     <div class="rule"><span class="num">02</span><b>Dranbleiben</b><p>„Ich habe gefragt, aber keine Antwort bekommen“ zählt nicht. Bleibt dran, hakt nach und erinnert die Leute, bis die Antwort da ist.</p></div>
     <div class="rule"><span class="num">03</span><b>Mit Zeitspannen planen</b><p>Wir arbeiten mit Zeitspannen, Abweichungen sind möglich. Wenn sich etwas verschiebt, gebt rechtzeitig Bescheid.</p></div>
   </div></div>
+
+  <div><p class="eyebrow" style="margin-bottom:12px">Im Team-Bereich angemeldet</p><div class="people" id="tm-people"></div></div>
 
   <div class="grid2">
   <div class="card" id="tm-push">
@@ -800,7 +832,7 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
     <label class="f" for="u-name">Name *<input id="u-name" type="text" maxlength="60" placeholder="z. B. Stephan"></label>
     <label class="f" for="u-user">Benutzername *<input id="u-user" type="text" maxlength="40" autocapitalize="none" spellcheck="false" placeholder="z. B. stephan"></label>
     <label class="f s4" for="u-bereich">Zuständig für<textarea id="u-bereich" maxlength="300" style="min-height:70px" placeholder="z. B. Schulungen, Ablauf, Social Media"></textarea></label>
-    <label class="f" for="u-role">Rolle<select id="u-role"><option value="team">Team</option><option value="admin">Admin (darf Konten &amp; Spendendaten ändern)</option></select></label>
+    <label class="f" for="u-role">Rechte<select id="u-role"><option value="team">Bearbeiten (Aufgaben, Termine, Projekte …)</option><option value="lesen">Nur ansehen (+ eigene Aufgaben abhaken, kommentieren)</option><option value="admin">Admin (alles + Konten &amp; Spendendaten)</option></select></label>
     <label class="f" for="u-color">Farbe<select id="u-color"></select></label>
     <label class="f s4" for="u-email">E-Mail <small>(zum Anmelden, optional)</small><input id="u-email" type="email" maxlength="200" autocapitalize="none" spellcheck="false"></label>
     <label class="f s4" for="u-phone">Handynummer <small>(für WhatsApp, optional)</small><input id="u-phone" type="text" inputmode="tel" maxlength="30" placeholder="z. B. 0151 12345678"></label>
@@ -808,6 +840,21 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
     <label class="check s4"><input type="checkbox" id="u-active" checked> Konto aktiv</label>
   </div>
   <div class="row"><button class="btn" type="submit">Speichern</button><button class="btn red sm" type="button" id="u-del" hidden>Konto löschen</button><p class="msg" id="u-msg"></p></div>
+</form></dialog>
+
+<!-- Dialog: Vision & Zuständigkeiten -->
+<dialog id="ct-dlg" style="width:min(920px,calc(100vw - 24px))"><form class="dlg" id="ct-form" method="dialog" novalidate>
+  <div class="dlg-h"><h2>Vision &amp; Zuständigkeiten bearbeiten</h2><button class="x" type="button" data-close>Schließen</button></div>
+  <div class="fgrid">
+    <label class="f s4" for="ct-was">Was ist Powerhouse?<textarea id="ct-was" maxlength="1500"></textarea></label>
+    <label class="f s4" for="ct-satz">Vision in einem Satz<textarea id="ct-satz" maxlength="600" style="min-height:70px"></textarea></label>
+    <label class="f s4" for="ct-gesch">Unsere Geschichte<textarea id="ct-gesch" maxlength="1500"></textarea></label>
+    <label class="f s4" for="ct-gem">Das machen wir alle zusammen<textarea id="ct-gem" maxlength="1500"></textarea></label>
+    <label class="f s4" for="ct-refl">Reflexion <small>(eine Frage pro Zeile)</small><textarea id="ct-refl" maxlength="1500"></textarea></label>
+  </div>
+  <div><p class="eyebrow" style="margin-bottom:8px">Zuständigkeiten <small class="muted" style="text-transform:none;letter-spacing:0">(Aufgaben: eine pro Zeile)</small></p><div id="ct-leads" style="display:grid;gap:10px"></div>
+    <button class="btn ghost sm" type="button" id="ct-addlead" style="margin-top:10px">+ Person hinzufügen</button></div>
+  <div class="row"><button class="btn" type="submit">Speichern</button><p class="msg" id="ct-msg"></p></div>
 </form></dialog>
 
 <!-- Dialog: Reset-Link -->
@@ -893,7 +940,9 @@ async function start() {
   document.querySelectorAll(".adminonly").forEach((x) => { x.hidden = !isAdmin; });
   $("tm-mypw").hidden = !!ME.root; $("tm-phone").hidden = !!ME.root;
   $("me-name").textContent = ME.root ? "Haupt-Admin" : ME.name;
-  $("me-role").textContent = isAdmin ? "Admin" : "Team";
+  $("me-role").textContent = ROLE_LABEL[ME.role] || ME.role;
+  document.body.classList.toggle("ro", ME.role === "lesen");
+  document.querySelectorAll('.tabs [data-tab="prayer"], .tabs [data-tab="regs"]').forEach((b) => { b.hidden = ME.role === "lesen"; });
   await reload();
   renderPush(); handleHash();
   if (!ME.root) { const u = userById(ME.id); if (u) $("ph-num").value = u.phone ? "+" + u.phone : ""; }
@@ -1312,12 +1361,12 @@ const peopleOpts = () => [["alle", "Alle"], ...T.users.map((u) => [u.id, u.name]
 
 async function loadTeam() {
   try {
-    const [tm, tk, cl, pj] = await Promise.all([api("team"), api("tasks"), api("calendar"), api("projects")]);
-    T = { ...tm, tasks: tk.tasks, entries: cl.entries, events: cl.events, icalKey: cl.icalKey, projects: pj.projects };
+    const [tm, tk, cl, pj, ct] = await Promise.all([api("team"), api("tasks"), api("calendar"), api("projects"), api("content")]);
+    T = { ...tm, tasks: tk.tasks, entries: cl.entries, events: cl.events, icalKey: cl.icalKey, projects: pj.projects, content: ct };
     ALLUSERS = ME?.role === "admin" ? (await api("users")).users : T.users;
   } catch (e) { if (e.message !== "login") toast("Team-Daten konnten nicht geladen werden."); }
 }
-function renderTeamAll() { renderTasks(); renderCal(); renderTeam(); renderOvTeam(); renderPlan(); }
+function renderTeamAll() { renderTasks(); renderCal(); renderTeam(); renderContent(); renderOvTeam(); renderPlan(); }
 document.querySelectorAll("dialog [data-close]").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
 
 /* ── Aufgaben ── */
@@ -1344,7 +1393,7 @@ function taskCard(t) {
   c.appendChild(chips);
   const foot = el("div", "foot"); const left = el("div", "row"); left.style.gap = "10px"; left.appendChild(whoTag(t.assignee));
   if (t.comments?.length) left.appendChild(el("span", "muted", "💬 " + t.comments.length)); foot.appendChild(left);
-  const q = el("div", "quick");
+  const q = el("div", "quick"); if (RO() && !mineOrAll(t)) q.hidden = true;
   const mk = (label, status) => { const b = el("button", null, label); b.type = "button"; b.onclick = (e) => { e.stopPropagation(); setStatus(t, status); }; q.appendChild(b); };
   if (t.status === "offen") mk("Starten", "in_arbeit");
   if (t.status !== "erledigt") mk("✓ Erledigt", "erledigt"); else mk("↺ Wieder öffnen", "offen");
@@ -1374,7 +1423,7 @@ function renderTasks() {
     else items.sort(taskSort);
     const col = el("div", "col"); const h = el("div", "col-h"); h.append(el("h3", null, label), el("span", "n", String(items.length))); col.appendChild(h);
     items.forEach((t) => col.appendChild(taskCard(t)));
-    if (s === "offen") { const a = el("button", "add-inline", "+ Aufgabe hinzufügen"); a.type = "button"; a.onclick = () => openTask(null); col.appendChild(a); }
+    if (s === "offen") { const a = el("button", "add-inline rw", "+ Aufgabe hinzufügen"); a.type = "button"; a.onclick = () => openTask(null); col.appendChild(a); }
     else if (!items.length) col.appendChild(el("p", "empty", s === "erledigt" ? "Noch nichts erledigt." : "Gerade nichts in Arbeit."));
     board.appendChild(col);
   });
@@ -1403,6 +1452,9 @@ function openTask(t, preset = {}, cb = null) {
   if (t) { $("t-title").value = t.title; $("t-due").value = t.due || ""; $("t-status").value = t.status; $("t-note").value = t.note || ""; $("t-prio").checked = t.prio === "hoch"; }
   else { if (preset.due) $("t-due").value = preset.due; if (preset.title) $("t-title").value = preset.title; if (preset.area) $("t-area").value = preset.area; }
   $("t-del").hidden = !t; $("t-comments").hidden = !t;
+  const ro = RO(), own = t && mineOrAll(t);
+  document.querySelectorAll("#tk-form .fgrid input, #tk-form .fgrid select, #tk-form .fgrid textarea").forEach((x) => { x.disabled = ro && !(x.id === "t-status" && own); });
+  $("t-save").hidden = ro && !own; if (ro) $("t-del").hidden = true;
   renderComments();
   $("tk-dlg").showModal(); if (!t) $("t-title").focus();
 }
@@ -1506,6 +1558,7 @@ let CEDIT = null;
 const syncAllDay = () => document.querySelectorAll(".c-time").forEach((x) => { x.hidden = $("c-allday").checked; });
 $("c-allday").addEventListener("change", syncAllDay);
 function openCal(c, date) {
+  if (!c && RO()) return;
   CEDIT = c; $("cl-form").reset(); $("c-msg").textContent = "";
   fillSelect($("c-type"), T.calTypes.map((x) => [x, x]), c ? c.type : "Treffen");
   fillSelect($("c-who"), peopleOpts(), c ? c.who : "alle");
@@ -1518,6 +1571,8 @@ function openCal(c, date) {
   if (c) { const txt = "📅 " + c.title + "\n" + dmyL(c.date) + (c.time ? ", " + c.time + " Uhr" : " (ganztägig)") + (c.place ? "\n📍 " + c.place : "") + (c.note ? "\n\n" + c.note.slice(0, 300) : "") + "\n\n" + location.origin + "/admin/#cal=" + c.id;
     $("c-wa").href = waLink(c.who, txt); $("c-wa").textContent = c.who !== "alle" && userById(c.who) ? "WhatsApp an " + userById(c.who).name : "Per WhatsApp teilen"; }
   syncAllDay(); $("c-del").hidden = !c;
+  document.querySelectorAll("#cl-form .fgrid input, #cl-form .fgrid select, #cl-form .fgrid textarea").forEach((x) => { x.disabled = RO(); });
+  $("c-save").hidden = RO(); if (RO()) $("c-del").hidden = true;
   $("cl-dlg").showModal(); if (!c) $("c-title").focus();
 }
 $("cl-form").addEventListener("submit", async (e) => {
@@ -1546,7 +1601,7 @@ function renderTeam() {
   }
   T.users.forEach((u) => {
     const c = el("div", "person"); c.style.borderTopColor = colorOf(u);
-    const h = el("div", "h"); const n = el("div"); n.append(el("b", null, u.name), el("span", "pill " + (u.role === "admin" ? "red" : "grey"), u.role === "admin" ? "Admin" : "Team")); h.append(avatar(u, true), n); c.appendChild(h);
+    const h = el("div", "h"); const n = el("div"); n.append(el("b", null, u.name), el("span", "pill " + (u.role === "admin" ? "red" : u.role === "lesen" ? "grey" : "ok"), ROLE_LABEL[u.role] || u.role)); h.append(avatar(u, true), n); c.appendChild(h);
     c.appendChild(el("p", null, u.bereich || "Zuständigkeit noch nicht eingetragen."));
     const mine = T.tasks.filter((t) => t.assignee === u.id);
     const st = el("div", "stat"); st.append(el("span", null, mine.filter((t) => t.status !== "erledigt").length + " offene Aufgaben"), el("span", null, mine.filter((t) => t.status === "erledigt").length + " erledigt"));
@@ -1563,7 +1618,7 @@ function renderTeam() {
       const tr = el("tr"); tr.style.background = "#FFFAEC";
       const n = el("td"); n.appendChild(el("b", null, u.name)); if (u.note) { n.appendChild(el("br")); n.appendChild(el("span", "muted", u.note)); }
       const lg = el("td"); lg.append(el("span", null, u.email || u.username)); if (u.phone) { lg.appendChild(el("br")); lg.appendChild(el("span", "muted", "+" + u.phone)); }
-      const rl = el("td"); const sel = el("select"); sel.style.width = "auto"; [["team", "Team"], ["admin", "Admin"]].forEach(([v, x]) => { const o = el("option", null, x); o.value = v; sel.appendChild(o); }); rl.appendChild(sel);
+      const rl = el("td"); const sel = el("select"); sel.style.width = "auto"; [["team", "Bearbeiten"], ["lesen", "Nur ansehen"], ["admin", "Admin"]].forEach(([v, x]) => { const o = el("option", null, x); o.value = v; sel.appendChild(o); }); rl.appendChild(sel);
       const st = el("td"); st.appendChild(el("span", "pill red", "Wartet auf Bestätigung")); st.appendChild(el("br")); st.appendChild(el("span", "muted", fmtTs(u.createdAt)));
       const a = el("td"); a.style.textAlign = "right"; a.style.whiteSpace = "nowrap";
       const ok = el("button", "btn sm", "Bestätigen"); ok.type = "button"; ok.onclick = () => approveUser(u, sel.value);
@@ -1577,7 +1632,7 @@ function renderTeam() {
     const r = el("button", "btn " + (u.resetRequestAt ? "" : "ghost ") + "sm", "Reset-Link"); r.type = "button"; r.onclick = () => resetLink(u.id); a.appendChild(r); a.appendChild(document.createTextNode(" "));
     const b = el("button", "btn ghost sm", "Bearbeiten"); b.type = "button"; b.onclick = () => openUser(u); a.appendChild(b);
     const lg = el("td"); lg.appendChild(el("span", "code", u.username)); if (u.email) { lg.appendChild(el("br")); lg.appendChild(el("span", "muted", u.email)); }
-    tr.append(n, lg, el("td", null, u.role === "admin" ? "Admin" : "Team"), st, a); t.appendChild(tr);
+    tr.append(n, lg, el("td", null, ROLE_LABEL[u.role] || u.role), st, a); t.appendChild(tr);
   });
 }
 let UEDIT = null;
@@ -1689,6 +1744,50 @@ $("rs-form").addEventListener("submit", async (e) => {
 });
 
 
+/* ══ Rechte & Vision/Zuständigkeiten ══ */
+const ROLE_LABEL = { admin: "Admin", team: "Bearbeiten", lesen: "Nur ansehen" };
+const RO = () => ME?.role === "lesen";
+function renderContent() {
+  const c = T.content; if (!c) return;
+  $("v-was").textContent = c.vision.was; $("v-satz").textContent = c.vision.satz; $("v-gesch").textContent = c.vision.geschichte;
+  $("v-gem").textContent = c.gemeinsam || "";
+  const rf = $("v-refl"); rf.textContent = ""; String(c.vision.reflexion || "").split("\n").filter(Boolean).forEach((q) => rf.appendChild(el("li", null, q)));
+  const box = $("tm-leads"); box.textContent = "";
+  (c.leads || []).forEach((l) => {
+    const card = el("div", "person lead"); card.style.borderTopColor = l.color || "#161616";
+    const acc = T.users.find((u) => u.name.toLowerCase().split(" ")[0] === l.name.toLowerCase().split(" ")[0]);
+    const h = el("div", "h"); const av = avatar(acc || { name: l.name, color: l.color || "#161616" }, true); av.style.background = l.color || colorOf(acc);
+    const n = el("div"); n.append(el("b", null, l.name)); const t = el("span", "t", l.titel); t.style.color = l.color || "var(--muted)"; n.appendChild(t); h.append(av, n); card.appendChild(h);
+    const ul = el("ul"); String(l.aufgaben || "").split("\n").filter(Boolean).forEach((x) => ul.appendChild(el("li", null, x))); card.appendChild(ul);
+    if (acc) { const mine = T.tasks.filter((x) => x.assignee === acc.id); const st = el("div", "stat"); st.append(el("span", null, mine.filter((x) => x.status !== "erledigt").length + " offene Aufgaben"), el("span", null, mine.filter((x) => x.status === "erledigt").length + " erledigt")); card.appendChild(st);
+      if (acc.phone && acc.id !== ME?.id) { const w = el("a", "btn ghost sm wa", "WhatsApp an " + acc.name.split(" ")[0]); w.href = "https://wa.me/" + acc.phone; w.target = "_blank"; w.rel = "noopener"; w.style.justifySelf = "start"; card.appendChild(w); } }
+    box.appendChild(card);
+  });
+}
+function leadRow(l = { name: "", titel: "", aufgaben: "", color: "" }) {
+  const r = el("div", "lead-ed");
+  const mk = (tag, v, ph, cls) => { const x = el(tag); x.value = v || ""; x.placeholder = ph; x.className = cls; if (tag === "textarea") x.style.minHeight = "70px"; return x; };
+  const nm = mk("input", l.name, "Name", "ld-name"), ti = mk("input", l.titel, "Bereich, z. B. Gebet · Finanzen", "ld-titel"), au = mk("textarea", l.aufgaben, "Aufgaben, eine pro Zeile", "ld-auf");
+  const co = el("select"); co.className = "ld-col"; [["", "Farbe"], ...PALETTE].forEach(([v, t]) => { const o = el("option", null, t); o.value = v; co.appendChild(o); }); co.value = l.color || "";
+  const del = el("button", "x", "Entfernen"); del.type = "button"; del.onclick = () => r.remove();
+  r.append(nm, ti, au, co, del); return r;
+}
+$("ct-edit").addEventListener("click", () => {
+  const c = T.content; $("ct-msg").textContent = "";
+  $("ct-was").value = c.vision.was; $("ct-satz").value = c.vision.satz; $("ct-gesch").value = c.vision.geschichte; $("ct-gem").value = c.gemeinsam || ""; $("ct-refl").value = c.vision.reflexion || "";
+  const box = $("ct-leads"); box.textContent = ""; (c.leads || []).forEach((l) => box.appendChild(leadRow(l)));
+  $("ct-dlg").showModal();
+});
+$("ct-addlead").addEventListener("click", () => $("ct-leads").appendChild(leadRow()));
+$("ct-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const content = { vision: { was: $("ct-was").value, satz: $("ct-satz").value, geschichte: $("ct-gesch").value, reflexion: $("ct-refl").value }, gemeinsam: $("ct-gem").value,
+    leads: [...document.querySelectorAll("#ct-leads .lead-ed")].map((r) => ({ name: r.querySelector(".ld-name").value, titel: r.querySelector(".ld-titel").value, aufgaben: r.querySelector(".ld-auf").value, color: r.querySelector(".ld-col").value })) };
+  try { const d = await api("saveContent", { content }); T.content = { ...T.content, ...d.content, vision: { ...T.content.vision, ...d.content.vision } }; $("ct-dlg").close(); renderContent(); toast("Gespeichert"); }
+  catch { const m = $("ct-msg"); m.className = "msg err"; m.textContent = "Speichern fehlgeschlagen."; }
+});
+
+
 /* ══ Registrierung & Freigabe ══ */
 $("rg-open").addEventListener("click", () => { loginPane("rg-form"); $("rg-msg").textContent = ""; $("rg-name").focus(); });
 $("rg-back").addEventListener("click", () => loginPane("login-form"));
@@ -1706,7 +1805,7 @@ $("rg-form").addEventListener("submit", async (e) => {
   finally { $("rg-btn").disabled = false; }
 });
 async function approveUser(u, role) {
-  if (!confirm(`${u.name} (${u.email}) als ${role === "admin" ? "Admin" : "Team-Mitglied"} freischalten?`)) return;
+  if (!confirm(`${u.name} (${u.email}) freischalten mit dem Recht „${ROLE_LABEL[role]}“?`)) return;
   try {
     await api("approveUser", { id: u.id, role }); await loadTeam(); renderTeamAll();
     const url = location.origin + "/admin/";
@@ -1810,7 +1909,7 @@ function renderPlan() {
     if (late) meta.firstChild.appendChild(el("b", null, late + " überfällig")), meta.firstChild.lastChild.style.color = "var(--ember)";
     c.append(pr, meta); box.appendChild(c);
   });
-  const n = el("button", "proj new", "+ Neues Projekt anlegen"); n.type = "button"; n.onclick = () => openProjDlg(null); box.appendChild(n);
+  const n = el("button", "proj new rw", "+ Neues Projekt anlegen"); n.type = "button"; n.onclick = () => openProjDlg(null); box.appendChild(n);
   if (PJ) { const fresh = projById(PJ.id); if (fresh) { PJ = fresh; renderProjectHead(); if (!$("pd-time").hidden) renderTimeline(); } }
 }
 $("pl-new").addEventListener("click", () => openProjDlg(null));
@@ -2037,6 +2136,7 @@ function mmZoom(f, cx, cy) { const k = Math.max(0.25, Math.min(2.5, MM.k * f)); 
     if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), k: MM.k }; MM.drag = null; return; }
     const tg = e.target.closest("[data-task]"); if (tg) { const t = T.tasks.find((x) => x.id === tg.dataset.task); if (t) { openTask(t); return; } }
     const ng = e.target.closest(".node"); const [x, y] = local(e);
+    if (ng && RO()) { MM.sel = ng.dataset.id; mmRender(); return; }
     if (ng) { MM.sel = ng.dataset.id; const n = mmSel(); const ids = new Set([n.id]); let grew = true; while (grew) { grew = false; MM.nodes.forEach((m) => { if (m.parent && ids.has(m.parent) && !ids.has(m.id)) { ids.add(m.id); grew = true; } }); }
       MM.drag = { kind: "node", x, y, moved: false, items: MM.nodes.filter((m) => ids.has(m.id)).map((m) => [m, m.x, m.y]) }; mmRender(); }
     else { MM.drag = { kind: "pan", x, y, vx: MM.vx, vy: MM.vy }; mm.classList.add("panning"); }
@@ -2051,10 +2151,10 @@ function mmZoom(f, cx, cy) { const k = Math.max(0.25, Math.min(2.5, MM.k * f)); 
   });
   const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; const D = MM.drag; MM.drag = null; mm.classList.remove("panning"); if (D?.kind === "node" && D.moved) mmChanged(); };
   mm.addEventListener("pointerup", up); mm.addEventListener("pointercancel", up);
-  mm.addEventListener("dblclick", (e) => { const ng = e.target.closest(".node"); if (ng) { MM.sel = ng.dataset.id; mmEdit(false); } else { MM.sel = "root"; mmAdd("root"); } });
+  mm.addEventListener("dblclick", (e) => { if (RO()) return; const ng = e.target.closest(".node"); if (ng) { MM.sel = ng.dataset.id; mmEdit(false); } else { MM.sel = "root"; mmAdd("root"); } });
   mm.addEventListener("wheel", (e) => { e.preventDefault(); const [x, y] = local(e); mmZoom(e.deltaY < 0 ? 1.1 : 1 / 1.1, x, y); }, { passive: false });
   mm.addEventListener("keydown", (e) => {
-    if (!$("mm-input").hidden) return; const n = mmSel(); if (!n) return;
+    if (!$("mm-input").hidden || RO()) return; const n = mmSel(); if (!n) return;
     if (e.key === "Tab") { e.preventDefault(); mmAdd(n.id); }
     else if (e.key === "Enter") { e.preventDefault(); if (n.parent) mmAdd(n.parent); else mmAdd(n.id); }
     else if (e.key === "F2" || e.key === " ") { e.preventDefault(); mmEdit(false); }

@@ -155,7 +155,29 @@ export async function session(token) {
 }
 
 /* ── Team-Konten ──────────────────────────────────────────────── */
-export const ROLES = ["admin", "team"];
+export const ROLES = ["admin", "team", "lesen"];
+export const ROLE_LABEL = { admin: "Admin", team: "Bearbeiten", lesen: "Nur ansehen" };
+
+// Inhalte für „Vision & Zuständigkeiten“ (übernommen aus Notion, im Team-Bereich durch Admins änderbar)
+export const DEFAULT_CONTENT = {
+  vision: {
+    was: "Powerhouse ist keine Kirche. Wir sind eine Gebetsbewegung, die Christen aus verschiedenen Gemeinden zusammenbringt: um gemeinsam für Mainz und Wiesbaden einzustehen, Gemeinschaft zu haben und im Glauben zu wachsen.",
+    geschichte: "Alles fing damit an, dass wir im Gebet für andere Menschen eingestanden sind. Aus diesem Einstehen ist der Name entstanden: POWERHOUSE, ein Haus voller Kraft durch Gebet.",
+    satz: "Christen aus verschiedenen Gemeinden kommen zusammen, stehen im Gebet für Mainz und Wiesbaden ein und haben Gemeinschaft. Daraus wachsen Schulungen und missionarische Arbeit.",
+    reflexion: "Was hat Gott bewegt? Wo haben wir Frucht gesehen?\nWas lief gut und soll bleiben?\nWas machen wir beim nächsten Mal besser?\nWer braucht Dank, wer braucht Unterstützung?",
+  },
+  leads: [
+    { name: "Stephan", titel: "Schulungen · Ablauf · Social Media", aufgaben: "Plant und leitet die Schulungen fürs Team\nLegt den Ablauf der Events fest: wer macht was und wann\nVerantwortet Social Media: Instagram, TikTok & Co. Sorgt dafür, dass regelmäßig Inhalte kommen", color: "#2F5D8A" },
+    { name: "Hilary", titel: "Gebet · Finanzen", aufgaben: "Trägt den Gebetsteil und sammelt die Gebetsanliegen\nVerantwortet die Finanzen: Einnahmen, Ausgaben, Kollekte\nBehält das Budget im Blick", color: "#7A4FA0" },
+    { name: "Evelyn", titel: "Organisation · Sekretariat", aufgaben: "Hat den Überblick über alle laufenden Aufgaben\nÜbernimmt das Sekretariat: Protokolle, Termine, Infos weitergeben\nAchtet darauf, dass Aufgaben erledigt werden", color: "#1F7A4D" },
+    { name: "Emmanuel", titel: "Überblick · Musik · Sound", aufgaben: "Hält das Team und alle Bereiche zusammen\nPlant die Events mit\nVerantwortet Musik und Sound\nAnsprechpartner im Team, wenn etwas hängt", color: "#B26B00" },
+  ],
+  gemeinsam: "Räume anfragen, Leute und Gemeinden einladen und den Ablauf gemeinsam tragen. Jeder bringt sich ein, am Ende ziehen wir es zusammen durch. Wenn jemand von außen fragt, wer hinter POWERHOUSE steht: Nennt euch gerne selbst, denn wir machen das zusammen.",
+};
+export async function loadContent() {
+  const c = await (await store("team")).get("content", { type: "json" });
+  return { ...DEFAULT_CONTENT, ...(c || {}), vision: { ...DEFAULT_CONTENT.vision, ...(c?.vision || {}) } };
+}
 export function hashPw(pw) {
   const salt = randomBytes(16);
   return "s1$" + salt.toString("base64url") + "$" + scryptSync(String(pw), salt, 32).toString("base64url");
