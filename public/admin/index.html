@@ -233,7 +233,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .day.today .dn{background:var(--ember);color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;padding:0}
 .ce{font-size:12px;line-height:1.25;padding:4px 6px;border-left:3px solid var(--ink);background:var(--paper);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;border-radius:0}
 .ce.web{border-left-color:var(--ember);background:#FBEDEF}
-.ce.task{border-left-color:#B9B5AE;background:#fff;color:var(--muted);border:1px dashed #D3D0CA;border-left:3px solid #B9B5AE}
+.ce.task{background:#FFF1CC;color:#5C3D00;border-left:3px solid #C08A00;font-weight:500}
 .ce .tm{font-variant-numeric:tabular-nums;color:var(--muted);margin-right:4px}
 .more{font-size:11px;color:var(--muted);padding:0 4px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
@@ -368,7 +368,7 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
   .cal .wd{padding:8px 2px;text-align:center;letter-spacing:.06em}
   .day{min-height:58px}
   .ce{font-size:0;height:6px;padding:0;border-left-width:0;background:var(--ink)}
-  .ce.web{background:var(--ember)}.ce.task{background:#B9B5AE}
+  .ce.web{background:var(--ember)}.ce.task{background:#C08A00}
   .more{display:none}
   .me .nm{display:none}
   .cal-nav{flex-wrap:wrap}.cal-nav h2{min-width:0;font-size:14px;flex:1}
@@ -599,7 +599,7 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
   <div class="card">
     <div class="cal-head">
       <div class="cal-nav"><button class="btn ghost sm" id="cl-prev" type="button" aria-label="Vorheriger Monat">‹</button><h2 id="cl-title"></h2><button class="btn ghost sm" id="cl-next" type="button" aria-label="Nächster Monat">›</button><button class="btn ghost sm" id="cl-today" type="button">Heute</button></div>
-      <div class="legend"><span><i style="background:#7A4FA0"></i>Gebet</span><span><i style="background:#2F5D8A"></i>Lehre</span><span><i style="background:#C8102E"></i>Event</span><span><i style="background:#B26B00"></i>Planung / Deadline</span><span><i style="background:#161616"></i>Treffen</span><span><i style="background:#fff;border:1px solid #B9B5AE"></i>Aufgabe fällig</span></div>
+      <div class="legend"><span><i style="background:#7A4FA0"></i>Gebet</span><span><i style="background:#2F5D8A"></i>Lehre</span><span><i style="background:#C8102E"></i>Event</span><span><i style="background:#B26B00"></i>Planung / Deadline</span><span><i style="background:#161616"></i>Treffen</span><span><i style="background:#FFF1CC;border-left:3px solid #C08A00"></i>Aufgabe fällig</span></div>
     </div>
     <div class="seg m-only" role="group" aria-label="Ansicht" id="cl-mseg" style="width:100%;grid-template-columns:1fr 1fr"><button type="button" data-v="list" aria-pressed="true">Liste</button><button type="button" data-v="grid" aria-pressed="false">Monat</button></div>
     <div class="mlist m-only" id="cl-mlist"></div>
@@ -1943,7 +1943,7 @@ function mobileCal() {
     const iso = isoDay(new Date(CM.getFullYear(), CM.getMonth(), d)); const items = itemsOn(iso); if (!items.length) continue; any = true;
     const row = el("div", "mday" + (iso === today ? " today" : "")); const dd = el("div", "dd", String(d)); dd.appendChild(el("small", null, WD[pd(iso).getDay()])); row.appendChild(dd);
     const its = el("div", "its");
-    items.forEach((it) => { const x = el("div", "it"); x.style.borderLeftColor = it.k === "web" ? "var(--ember)" : it.k === "task" ? "#B9B5AE" : typeColor(it.ref.type);
+    items.forEach((it) => { const x = el("div", "it"); x.style.borderLeftColor = it.k === "web" ? "var(--ember)" : it.k === "task" ? "#C08A00" : typeColor(it.ref.type); if (it.k === "task") { x.style.background = "#FFF1CC"; x.style.color = "#5C3D00"; }
       if (it.k === "team" && it.ref.type === "Entfällt") x.style.textDecoration = "line-through";
       if (it.time) x.appendChild(el("span", "tm", it.time)); x.appendChild(el("span", null, it.title)); x.onclick = () => openItem(it); its.appendChild(x); });
     row.appendChild(its); box.appendChild(row);
