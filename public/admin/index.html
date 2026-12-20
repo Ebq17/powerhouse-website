@@ -227,8 +227,8 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .cal .wd{font:400 10.5px/1 var(--display);text-transform:uppercase;letter-spacing:.16em;color:var(--muted);padding:10px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:#FBFAF8}
 .day{min-height:112px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:4px;cursor:pointer;background:#fff;min-width:0}
 .day:hover{background:#FBFAF8}
-.day.out{background:#F7F6F4}
-.day.out .dn{color:#B9B5AE}
+.day.other{background:#F7F6F4}
+.day.other .dn{color:#B9B5AE}
 .day .dn{font:400 12px/1 var(--display);color:var(--muted);padding:2px 2px 4px;align-self:flex-start}
 .day.today .dn{background:var(--ember);color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;padding:0}
 .ce{font-size:12px;line-height:1.25;padding:4px 6px;border-left:3px solid var(--ink);background:var(--paper);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;border-radius:0}
@@ -1641,7 +1641,7 @@ function renderCal() {
   const today = TODAY();
   for (let i = 0; i < cells; i++) {
     const d = new Date(first); d.setDate(first.getDate() + i); const iso = isoDay(d);
-    const cell = el("div", "day" + (d.getMonth() !== CM.getMonth() ? " out" : "") + (iso === today ? " today" : ""));
+    const cell = el("div", "day" + (d.getMonth() !== CM.getMonth() ? " other" : "") + (iso === today ? " today" : ""));
     cell.appendChild(el("span", "dn", String(d.getDate())));
     cell.onclick = () => openCal(null, iso);
     const items = itemsOn(iso);
