@@ -267,11 +267,11 @@ export async function driveSend({ kind = "upload", folder = "Sonstiges", name, m
 /* ── Dokumente ────────────────────────────────────────────────── */
 export const DOC_CATS = ["Vision & Leitbild", "Glaubensgrundlagen", "Finanzen & Belege", "Ordnung & Protokolle", "Events", "Team & Dienste", "Sonstiges"];
 export const DEFAULT_LINKS = [
-  { id: "l1", title: "Vision 2027–2036", cat: "Vision & Leitbild", desc: "Wo wir in 2, 4, 5 und 10 Jahren stehen wollen", url: "https://docs.google.com/document/d/1Fezo7lXtPDnyyyx9xO-e7MivMq-4rl_dDIYFF49aRs8/edit" },
-  { id: "l2", title: "Glaubensgrundlagen", cat: "Glaubensgrundlagen", desc: "Was wir gemeinsam glauben", url: "https://docs.google.com/document/d/1yIRYJagAIPFiOz95Fpj5mACh8pMJA3zG9ReGIjFZDuM/edit" },
-  { id: "l3", title: "Finanzplan", cat: "Finanzen & Belege", desc: "Budget, Einzahlungen, Ausgaben, Kontostand", url: "https://docs.google.com/spreadsheets/d/18t7TBC-ULElZyZZwwacqvqNx4gd-eg1hIG8GtRUvDaY/edit" },
-  { id: "l4", title: "Ordnung & Transparenz", cat: "Ordnung & Protokolle", desc: "Leitung, Finanzregeln, Datenschutz, Beschlüsse", url: "https://docs.google.com/document/d/1w_ocZsMg7Xm_wEKmhmdk3iTguMJy6ECNotfC9QJjeS8/edit" },
-  { id: "l5", title: "Google-Drive-Ordner", cat: "Sonstiges", desc: "Die komplette POWERHOUSE-Zentrale in Google Drive", url: "https://drive.google.com/drive/folders/1aGIdIJi1qa_mNZW-WTjChJ4Io1FROiaY" },
+  { id: "l1", title: "Vision 2027–2036", cat: "Vision & Leitbild", desc: "Wo wir in 2, 4, 5 und 10 Jahren stehen wollen", url: "https://drive.google.com/file/d/1fegMce4n4GhZd5Ozr9RABOi2fO1qA-xY/view" },
+  { id: "l2", title: "Glaubensgrundlagen", cat: "Glaubensgrundlagen", desc: "Was wir gemeinsam glauben", url: "https://drive.google.com/file/d/1-HgHa5-VdTXfvcb1bezmcox34hhQTYd1/view" },
+  { id: "l3", title: "Finanzplan", cat: "Finanzen & Belege", desc: "Budget, Einzahlungen, Ausgaben, Kontostand", url: "https://drive.google.com/file/d/1NwsUFa0Px7pIwhpxyGPq92bx6RNKi7KL/view" },
+  { id: "l4", title: "Ordnung & Transparenz", cat: "Ordnung & Protokolle", desc: "Leitung, Finanzregeln, Datenschutz, Beschlüsse", url: "https://drive.google.com/file/d/1f-IN98F5f3pnO5DI_-x3bQUVVUbFCNaT/view" },
+  { id: "l5", title: "Google-Drive-Ordner", cat: "Sonstiges", desc: "Die komplette POWERHOUSE-Zentrale in Google Drive", url: "https://drive.google.com/drive/folders/1FN-V9kfcOioiw99FehU_qf8BG6wzq_my" },
 ];
 
 /* ── Aufgaben & Team-Kalender ─────────────────────────────────── */
