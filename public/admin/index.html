@@ -286,7 +286,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .mm .node text{font:500 13px var(--text);pointer-events:none}
 .mm .node.root text{font:400 15px var(--display);letter-spacing:.14em;text-transform:uppercase}
 .mm .node.sel rect.box{stroke:var(--ember)!important;stroke-width:2.5}
-.mm #mm-input{position:absolute;z-index:5;font:500 13px var(--text);padding:6px 8px;border:2px solid var(--ember);min-width:160px;background:#fff}
+.mm #mm-input{position:absolute;z-index:5;font:500 14px var(--text);padding:8px 10px;border:2px solid var(--ember);min-width:220px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 #pd-map.full{position:fixed;inset:0;z-index:70;background:var(--paper);padding:12px;display:flex;flex-direction:column}
 #pd-map.full .mm{flex:1;height:auto}
 .timeline{display:grid;border-top:1px solid var(--line)}
@@ -332,6 +332,11 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .ce.gone{text-decoration:line-through;opacity:.6}
 .tchip{font:400 10px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;padding:5px 7px;color:#fff;white-space:nowrap}
 .miss{font-size:11.5px;color:var(--ember);white-space:nowrap}
+
+.tk[draggable=true]{cursor:grab}
+.tk.dragging{opacity:.4}
+.dnd .col{outline:2px dashed transparent;transition:outline-color .15s,background .15s}
+.col.over{outline:2px dashed var(--ember)!important;background:#F6E9EA}
 
 /* Dialog */
 dialog{border:0;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:#fff;color:var(--ink)}
@@ -1414,6 +1419,8 @@ const dueInfo = (t) => {
 const taskSort = (a, b) => (b.prio === "hoch") - (a.prio === "hoch") || (a.due || "9999").localeCompare(b.due || "9999") || a.createdAt.localeCompare(b.createdAt);
 function taskCard(t) {
   const c = el("button", "tk" + (t.prio === "hoch" ? " hoch" : "") + (t.status === "erledigt" ? " done" : "")); c.type = "button";
+  if (!RO() || mineOrAll(t)) { c.draggable = true; c.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", t.id); e.dataTransfer.effectAllowed = "move"; c.classList.add("dragging"); document.body.classList.add("dnd"); });
+    c.addEventListener("dragend", () => { c.classList.remove("dragging"); document.body.classList.remove("dnd"); document.querySelectorAll(".col.over").forEach((x) => x.classList.remove("over")); }); }
   c.onclick = () => openTask(t);
   c.appendChild(el("b", null, t.title));
   const chips = el("div", "row"); chips.style.gap = "6px";
@@ -1452,7 +1459,11 @@ function renderTasks() {
     let items = list.filter((t) => t.status === s);
     if (s === "erledigt") { if (!$("tk-showdone").checked) items = items.filter((t) => (t.doneAt || t.updatedAt) >= old); items.sort((a, b) => (b.doneAt || "").localeCompare(a.doneAt || "")); }
     else items.sort(taskSort);
-    const col = el("div", "col"); const h = el("div", "col-h"); h.append(el("h3", null, label), el("span", "n", String(items.length))); col.appendChild(h);
+    const col = el("div", "col"); col.dataset.status = s;
+    col.addEventListener("dragover", (e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; col.classList.add("over"); });
+    col.addEventListener("dragleave", (e) => { if (!col.contains(e.relatedTarget)) col.classList.remove("over"); });
+    col.addEventListener("drop", (e) => { e.preventDefault(); col.classList.remove("over"); const id = e.dataTransfer.getData("text/plain"); const t = T.tasks.find((x) => x.id === id); if (t && t.status !== s) setStatus(t, s); });
+    const h = el("div", "col-h"); h.append(el("h3", null, label), el("span", "n", String(items.length))); col.appendChild(h);
     items.forEach((t) => col.appendChild(taskCard(t)));
     if (s === "offen") { const a = el("button", "add-inline rw", "+ Aufgabe hinzufügen"); a.type = "button"; a.onclick = () => openTask(null); col.appendChild(a); }
     else if (!items.length) col.appendChild(el("p", "empty", s === "erledigt" ? "Noch nichts erledigt." : "Gerade nichts in Arbeit."));
@@ -2135,15 +2146,24 @@ function mmFit() {
   mmRender();
 }
 function mmLayout() {
+  // Saubere Baum-Anordnung: Äste gleichmäßig links/rechts, Punkte bündig in Spalten
+  const size = new Map(MM.nodes.map((n) => [n.id, wrapText(n)]));
   const root = MM.nodes.find((n) => n.id === "root"); root.x = 0; root.y = 0;
-  const leaves = (id) => { const k = kids(id); return k.length ? k.reduce((s, c) => s + leaves(c.id), 0) : 1; };
-  const first = kids("root"); const half = Math.ceil(first.length / 2);
-  const sides = [first.slice(0, half), first.slice(half)];
-  sides.forEach((list, si) => {
-    const dir = si === 0 ? 1 : -1, total = list.reduce((s, c) => s + leaves(c.id), 0); let y = -total * 52 / 2;
-    const place = (n, lvl, top) => { const L = leaves(n.id); n.x = dir * (lvl === 1 ? 300 : 300 + (lvl - 1) * 270); n.y = Math.round(top + L * 52 / 2);
-      let t = top; kids(n.id).forEach((c) => { place(c, lvl + 1, t); t += leaves(c.id) * 52; }); };
-    list.forEach((c) => { place(c, 1, y); y += leaves(c.id) * 52; });
+  const GAP = 14, COL = 64;
+  const hOf = (id) => { const k = kids(id); const own = size.get(id).h + GAP; return k.length ? Math.max(own, k.reduce((s, c) => s + hOf(c.id), 0)) : own; };
+  const first = kids("root"), total = first.reduce((s, c) => s + hOf(c.id), 0);
+  // Teilung so wählen, dass beide Seiten etwa gleich hoch sind (Reihenfolge bleibt)
+  let acc = 0, split = first.length; for (let i = 0; i < first.length; i++) { if (acc + hOf(first[i].id) / 2 > total / 2) { split = i; break; } acc += hOf(first[i].id); }
+  split = Math.max(1, Math.min(first.length - (first.length > 1 ? 1 : 0), split || 1));
+  [first.slice(0, split), first.slice(split)].forEach((list, si) => {
+    const dir = si === 0 ? 1 : -1, H = list.reduce((s, c) => s + hOf(c.id), 0);
+    const place = (n, edge, top) => { const w = size.get(n.id).w, H2 = hOf(n.id);
+      n.x = Math.round(edge + dir * w / 2); n.y = Math.round(top + H2 / 2);
+      const kidsH = kids(n.id).reduce((s, c) => s + hOf(c.id), 0); let t = top + (H2 - kidsH) / 2;
+      const childEdge = edge + dir * (w + COL);
+      kids(n.id).forEach((c) => { place(c, childEdge, t); t += hOf(c.id); }); };
+    let y = -H / 2; const e0 = dir * (size.get("root").w / 2 + 90);
+    list.forEach((c) => { place(c, e0, y); y += hOf(c.id); });
   });
 }
 function mmAdd(parentId) {
@@ -2157,7 +2177,7 @@ function mmEdit(isNew) {
   const n = mmSel(); if (!n) return;
   const inp = $("mm-input"), box = $("mm").getBoundingClientRect(), s = wrapText(n);
   inp.hidden = false; inp.value = n.text; inp.style.left = Math.max(4, Math.min(box.width - 220, MM.vx + (n.x - s.w / 2) * MM.k)) + "px"; inp.style.top = Math.max(4, MM.vy + (n.y - 16) * MM.k) + "px";
-  inp.style.width = Math.max(200, s.w * MM.k) + "px"; inp.focus(); inp.select();
+  inp.style.width = Math.min(box.width - 8, Math.max(260, s.w * MM.k + 40)) + "px"; inp.focus(); inp.select();
   const done = (keep) => { inp.onblur = inp.onkeydown = null; inp.hidden = true;
     if (keep && inp.value.trim()) { n.text = inp.value.trim(); if (n.id === "root" && PJ) PJ.title = n.text; mmChanged(); }
     else if (isNew && !n.text) { MM.nodes = MM.nodes.filter((x) => x.id !== n.id); MM.sel = n.parent; mmChanged(); }
@@ -2198,7 +2218,10 @@ function mmZoom(f, cx, cy) { const k = Math.max(0.25, Math.min(2.5, MM.k * f)); 
     const tg = e.target.closest("[data-task]"); if (tg) { const t = T.tasks.find((x) => x.id === tg.dataset.task); if (t) { openTask(t); return; } }
     const ng = e.target.closest(".node"); const [x, y] = local(e);
     if (ng && RO()) { MM.sel = ng.dataset.id; mmRender(); return; }
-    if (ng) { MM.sel = ng.dataset.id; const n = mmSel(); const ids = new Set([n.id]); let grew = true; while (grew) { grew = false; MM.nodes.forEach((m) => { if (m.parent && ids.has(m.parent) && !ids.has(m.id)) { ids.add(m.id); grew = true; } }); }
+    if (ng) { const now = Date.now();
+      if (MM.lastTap && MM.lastTap.id === ng.dataset.id && now - MM.lastTap.t < 400) { e.preventDefault(); pts.delete(e.pointerId); MM.lastTap = null; MM.sel = ng.dataset.id; mmRender(); setTimeout(() => mmEdit(false), 30); return; }
+      MM.lastTap = { id: ng.dataset.id, t: now };
+      MM.sel = ng.dataset.id; const n = mmSel(); const ids = new Set([n.id]); let grew = true; while (grew) { grew = false; MM.nodes.forEach((m) => { if (m.parent && ids.has(m.parent) && !ids.has(m.id)) { ids.add(m.id); grew = true; } }); }
       MM.drag = { kind: "node", x, y, moved: false, items: MM.nodes.filter((m) => ids.has(m.id)).map((m) => [m, m.x, m.y]) }; mmRender(); }
     else { MM.drag = { kind: "pan", x, y, vx: MM.vx, vy: MM.vy }; mm.classList.add("panning"); }
     mm.setPointerCapture(e.pointerId);
@@ -2212,7 +2235,7 @@ function mmZoom(f, cx, cy) { const k = Math.max(0.25, Math.min(2.5, MM.k * f)); 
   });
   const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; const D = MM.drag; MM.drag = null; mm.classList.remove("panning"); if (D?.kind === "node" && D.moved) mmChanged(); };
   mm.addEventListener("pointerup", up); mm.addEventListener("pointercancel", up);
-  mm.addEventListener("dblclick", (e) => { if (RO()) return; const ng = e.target.closest(".node"); if (ng) { MM.sel = ng.dataset.id; mmEdit(false); } else { MM.sel = "root"; mmAdd("root"); } });
+  mm.addEventListener("dblclick", (e) => e.preventDefault());
   mm.addEventListener("wheel", (e) => { e.preventDefault(); const [x, y] = local(e); mmZoom(e.deltaY < 0 ? 1.1 : 1 / 1.1, x, y); }, { passive: false });
   mm.addEventListener("keydown", (e) => {
     if (!$("mm-input").hidden || RO()) return; const n = mmSel(); if (!n) return;
