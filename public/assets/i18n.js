@@ -4,7 +4,7 @@
 (() => {
   const EN = {
     // Navigation & allgemein
-    "Event": "Event", "Über uns": "About us", "Gebet": "Prayer", "Spenden": "Give", "Powerhouse": "Powerhouse",
+    "Event": "Event", "Start": "Home", "Schnellzugriff": "Quick access", "Über uns": "About us", "Gebet": "Prayer", "Spenden": "Give", "Powerhouse": "Powerhouse",
     "Gebet · Lehre · Gemeinschaft": "Prayer · Teaching · Fellowship",
     "Ein Raum für Glauben, Wachstum und Bestimmung.": "A place for faith, growth and purpose.",
     "Nächstes Event": "Next event", "Gebetsanliegen": "Prayer requests", "Hauptmenü": "Main menu",

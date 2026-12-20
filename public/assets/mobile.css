@@ -1,0 +1,20 @@
+/* POWERHOUSE · Handy-Optimierung für alle öffentlichen Seiten */
+html,body{overflow-x:hidden;max-width:100%}
+img,video,iframe{max-width:100%}
+input,select,textarea{font-size:16px} /* verhindert Auto-Zoom auf dem iPhone */
+.mbar{display:none}
+@media (max-width:760px){
+  section{padding-block:56px!important}
+  .bar .wrap{gap:8px}
+  .bar .mark{letter-spacing:.22em!important}
+  .bar a.small{letter-spacing:.1em!important;font-size:11px!important;white-space:nowrap}
+  /* Schnell-Leiste unten: wichtige Bereiche immer mit einem Tipp erreichbar */
+  .mbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(11,11,11,.96);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.12);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .mbar a{display:grid;justify-items:center;gap:4px;padding:9px 2px 8px;color:rgba(255,255,255,.72);text-decoration:none;font:400 10px/1 var(--display,system-ui);letter-spacing:.12em;text-transform:uppercase;min-height:52px;align-content:center}
+  .mbar a svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6}
+  .mbar a[aria-current=page]{color:#fff}
+  .mbar a[aria-current=page] svg{stroke:#C8102E}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:360px){.bar a.small{display:none}}

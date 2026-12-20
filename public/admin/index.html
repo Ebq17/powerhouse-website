@@ -407,6 +407,75 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
   .card{border:0;padding:0}
   #tafel{position:static;background:#fff;color:#000}
 }
+
+/* ══ Handy: App-Ansicht ══ */
+.mnav,.m-only{display:none}
+.mnav[hidden]{display:none!important}
+@media (max-width:760px){
+  input,select,textarea{font-size:16px}
+  header .wrap{height:52px!important;flex-wrap:nowrap!important;padding-top:0!important}
+  header .tabs{display:none!important}
+  .mark{flex:1}
+  .out{display:none}
+  .m-only:not([hidden]){display:grid}
+  main{padding:16px 0 calc(92px + env(safe-area-inset-bottom,0px))}
+  .wrap{padding-inline:14px}
+  .page,.stack{gap:14px}
+  h1{font-size:22px!important;letter-spacing:.12em!important}
+  .card{padding:16px!important;gap:12px}
+  .card-head{gap:10px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .kpi{padding:12px 14px!important;gap:3px}
+  .kpi b,.kpi .v{font-size:24px!important}
+  .mnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(11,11,11,.97);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid #222;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .mnav button{background:none;border:0;color:rgba(255,255,255,.65);display:grid;justify-items:center;gap:4px;padding:8px 0 7px;font:400 9.5px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;position:relative;min-height:54px;align-content:center}
+  .mnav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6}
+  .mnav button[aria-current=true]{color:#fff}
+  .mnav button[aria-current=true] svg{stroke:var(--ember)}
+  .mnav .badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--ember);color:#fff;font:600 9px/1 var(--text);padding:3px 5px;border-radius:9px;letter-spacing:0}
+  /* Aufgaben: eine Spalte nach der anderen statt endlos scrollen */
+  .board{grid-template-columns:1fr!important}
+  .board .col{display:none;background:none;padding:0}
+  .board .col.m-show{display:grid}
+  .board .col-h{display:none}
+  .board-tools{gap:8px}
+  .board-tools select{flex:1;min-width:0}
+  .tk{padding:12px}
+  /* Kalender: Liste statt winzigem Raster */
+  #cl-grid.m-hide{display:none}
+  .legend{display:none}
+  .cal-head{gap:8px}
+  /* Team: Karten zum Wischen */
+  .people{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:6px;margin-inline:-14px;padding-inline:14px;-webkit-overflow-scrolling:touch}
+  .people>*{flex:0 0 84%;scroll-snap-align:start}
+  .rules{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-inline:-14px;padding-inline:14px}
+  .rules>*{flex:0 0 84%;scroll-snap-align:start}
+  .vision .v-main{padding:20px}.vision .v-big{font-size:17px}.vision .v-side>div{padding:16px 20px}
+  .swipe-hint{display:block;font-size:11.5px;color:var(--muted);margin-top:-6px}
+  /* Dialoge im Vollbild, Speichern immer sichtbar */
+  dialog{width:100vw!important;max-width:100vw;height:100dvh;max-height:100dvh;margin:0}
+  .dlg{padding:16px 16px 0;min-height:100%;align-content:start}
+  .dlg>.row:has(button[type=submit]){position:sticky;bottom:0;background:#fff;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);z-index:2}
+  .mm{height:62vh}
+  .tablewrap{margin-inline:-16px}
+  .page>*,.stack>*,.grid2>*{min-width:0}
+  .board-tools select{flex:1 1 30%;min-width:0;font-size:14px;padding-inline:8px}
+  .board-tools .check{font-size:13px}
+  .seg button{letter-spacing:.08em;padding:11px 6px;white-space:nowrap}
+}
+.swipe-hint{display:none}
+.more-list{display:grid;gap:0;border-top:1px solid var(--line)}
+.more-list button{display:flex;justify-content:space-between;align-items:center;background:none;border:0;border-bottom:1px solid var(--line);padding:16px 4px;font:400 13px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;text-align:left}
+.mlist{display:grid}
+.mday{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mday .dd{font:300 22px/1 var(--display);text-align:center}
+.mday .dd small{display:block;font:400 10px/1.4 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mday.today .dd{color:var(--ember)}
+.mday .its{display:grid;gap:6px}
+.mday .it{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--paper);border-left:3px solid var(--ink);cursor:pointer;font-size:14px;min-width:0}
+.mday .it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mday .it .tm{color:var(--muted);font-size:12px;flex:none}
 </style>
 </head>
 <body>
@@ -517,6 +586,7 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
     <select id="tk-proj"></select>
     <label class="check"><input type="checkbox" id="tk-showdone"> Erledigte älter als 14 Tage zeigen</label>
   </div>
+  <div class="seg m-only" role="group" aria-label="Spalte" id="tk-mseg" style="width:100%;grid-template-columns:repeat(3,1fr)"><button type="button" data-c="offen" aria-pressed="true">Offen</button><button type="button" data-c="in_arbeit" aria-pressed="false">In Arbeit</button><button type="button" data-c="erledigt" aria-pressed="false">Erledigt</button></div>
   <div class="board" id="tk-board"></div>
 </div>
 
@@ -531,6 +601,8 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
       <div class="cal-nav"><button class="btn ghost sm" id="cl-prev" type="button" aria-label="Vorheriger Monat">‹</button><h2 id="cl-title"></h2><button class="btn ghost sm" id="cl-next" type="button" aria-label="Nächster Monat">›</button><button class="btn ghost sm" id="cl-today" type="button">Heute</button></div>
       <div class="legend"><span><i style="background:#7A4FA0"></i>Gebet</span><span><i style="background:#2F5D8A"></i>Lehre</span><span><i style="background:#C8102E"></i>Event</span><span><i style="background:#B26B00"></i>Planung / Deadline</span><span><i style="background:#161616"></i>Treffen</span><span><i style="background:#fff;border:1px solid #B9B5AE"></i>Aufgabe fällig</span></div>
     </div>
+    <div class="seg m-only" role="group" aria-label="Ansicht" id="cl-mseg" style="width:100%;grid-template-columns:1fr 1fr"><button type="button" data-v="list" aria-pressed="true">Liste</button><button type="button" data-v="grid" aria-pressed="false">Monat</button></div>
+    <div class="mlist m-only" id="cl-mlist"></div>
     <div class="cal" id="cl-grid"></div>
   </div>
   <div class="grid2">
@@ -596,7 +668,7 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
       <div><p class="eyebrow">🔥 Unsere Geschichte</p><p id="v-gesch"></p></div>
     </div>
   </div>
-  <div><p class="eyebrow" style="margin-bottom:12px">Wer ist wofür zuständig</p><div class="people" id="tm-leads"></div></div>
+  <div><p class="eyebrow" style="margin-bottom:12px">Wer ist wofür zuständig</p><p class="swipe-hint">← wischen für alle →</p><div class="people" id="tm-leads"></div></div>
   <div class="grid2">
     <div class="card">
       <div><p class="eyebrow">Das machen wir alle zusammen</p><h2>Gemeinsam</h2></div>
@@ -925,6 +997,17 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
   <ol id="tafel-list"></ol>
 </div>
 
+<nav class="mnav" id="mnav" aria-label="Navigation" hidden>
+  <button type="button" data-t="overview"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Start</button>
+  <button type="button" data-t="tasks"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Aufgaben<span class="badge" id="mn-badge" hidden></span></button>
+  <button type="button" data-t="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalender</button>
+  <button type="button" data-t="plan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="18" r="2"/><path d="M6 7l4 3.5M18 7l-4 3.5M6 17l4-3.5M18 17l-4-3.5"/></svg>Planung</button>
+  <button type="button" data-t="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mehr</button>
+</nav>
+<dialog id="more-dlg"><div class="dlg">
+  <div class="dlg-h"><h2>Mehr</h2><button class="x" type="button" data-close>Schließen</button></div>
+  <div class="more-list" id="more-list"></div>
+</div></dialog>
 <script>
 const SITE = "powerhouseministries.de";
 const GENDERS = ["Frau", "Mann", "keine Angabe"];
@@ -966,12 +1049,12 @@ $("login-form").addEventListener("submit", async (e) => {
   } catch (err) { m.className = "msg err"; m.textContent = { falsches_passwort: "E-Mail/Benutzername oder Passwort stimmt nicht.", wartet: "Dein Konto wartet noch auf die Bestätigung durch einen Admin. Du bekommst Bescheid, sobald es freigeschaltet ist.", gesperrt: "Dieses Konto ist gesperrt. Bitte wende dich an einen Admin." }[err.message] || "Anmeldung nicht möglich. Bitte später erneut versuchen."; }
   finally { btn.disabled = false; }
 });
-function logout() { TOKEN = null; ME = null; try { sessionStorage.removeItem("ph_admin"); localStorage.removeItem("ph_team"); } catch {} $("app").hidden = true; $("login-view").hidden = false; }
+function logout() { $("mnav").hidden = true; TOKEN = null; ME = null; try { sessionStorage.removeItem("ph_admin"); localStorage.removeItem("ph_team"); } catch {} $("app").hidden = true; $("login-view").hidden = false; }
 $("logout").addEventListener("click", logout);
 
 async function start() {
   try { if (!ME) ME = await api("me"); } catch { return; }
-  $("login-view").hidden = true; $("app").hidden = false;
+  $("login-view").hidden = true; $("app").hidden = false; $("mnav").hidden = false; syncMnav("overview");
   const isAdmin = ME.role === "admin";
   document.querySelectorAll(".adminonly").forEach((x) => { x.hidden = !isAdmin; });
   $("tm-mypw").hidden = !!ME.root; $("tm-phone").hidden = !!ME.root;
@@ -992,6 +1075,7 @@ $("reload").addEventListener("click", reload);
 
 /* ── Tabs ── */
 function goTab(name) {
+  if (typeof syncMnav === "function") syncMnav(name);
   document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.tab === name)));
   document.querySelectorAll(".page").forEach((p) => { p.hidden = p.id !== "tab-" + name; });
   window.scrollTo({ top: 0 });
@@ -1464,11 +1548,16 @@ function renderTasks() {
     col.addEventListener("dragleave", (e) => { if (!col.contains(e.relatedTarget)) col.classList.remove("over"); });
     col.addEventListener("drop", (e) => { e.preventDefault(); col.classList.remove("over"); const id = e.dataTransfer.getData("text/plain"); const t = T.tasks.find((x) => x.id === id); if (t && t.status !== s) setStatus(t, s); });
     const h = el("div", "col-h"); h.append(el("h3", null, label), el("span", "n", String(items.length))); col.appendChild(h);
-    items.forEach((t) => col.appendChild(taskCard(t)));
+    // Übersichtlich: erst die wichtigsten 10, Rest auf Wunsch
+    const LIM = 10, showAll = TF.all?.[s];
+    (showAll ? items : items.slice(0, LIM)).forEach((t) => col.appendChild(taskCard(t)));
+    if (items.length > LIM) { const m = el("button", "add-inline", showAll ? "Weniger anzeigen" : "Alle " + items.length + " anzeigen (" + (items.length - LIM) + " weitere)"); m.type = "button";
+      m.onclick = () => { TF.all = { ...(TF.all || {}), [s]: !showAll }; renderTasks(); }; col.appendChild(m); }
     if (s === "offen") { const a = el("button", "add-inline rw", "+ Aufgabe hinzufügen"); a.type = "button"; a.onclick = () => openTask(null); col.appendChild(a); }
     else if (!items.length) col.appendChild(el("p", "empty", s === "erledigt" ? "Noch nichts erledigt." : "Gerade nichts in Arbeit."));
     board.appendChild(col);
   });
+  mobileBoard();
 }
 document.querySelectorAll("#tab-tasks .seg button").forEach((b) => b.addEventListener("click", () => {
   TF.mode = b.dataset.f; document.querySelectorAll("#tab-tasks .seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); renderTasks();
@@ -1566,6 +1655,7 @@ function renderCal() {
     g.appendChild(cell);
   }
   renderAgenda($("cl-agenda"), 60, 40);
+  mobileCal();
   const url = location.origin + "/api/team-kalender.ics?k=" + T.icalKey, wc = url.replace(/^https?:/, "webcal:");
   $("cl-url").textContent = url; $("cl-webcal").href = wc; $("cl-gcal").href = "https://calendar.google.com/calendar/r?cid=" + encodeURIComponent(wc);
 }
@@ -1758,6 +1848,8 @@ function renderOvTeam() {
   const mav = $("me-av"); mav.textContent = ""; mav.appendChild(avatar(ME?.root ? { name: "Admin", color: "#C8102E" } : (userById(ME?.id) || { name: ME?.name || "?" })));
   const me = ME?.root ? null : ME?.id;
   $("ov-tasks-h").textContent = me ? "Meine Aufgaben" : "Offene Aufgaben";
+  const lateMine = T.tasks.filter((t) => t.status !== "erledigt" && t.due && t.due < TODAY() && (!me || mineOrAll(t))).length;
+  $("mn-badge").hidden = !lateMine; $("mn-badge").textContent = String(lateMine);
   const box = $("ov-tasks"); box.textContent = "";
   const list = T.tasks.filter((t) => t.status !== "erledigt" && (!me || mineOrAll(t))).sort(taskSort).slice(0, 6);
   if (!list.length) box.appendChild(el("p", "empty", "Nichts offen. 🙌"));
@@ -1815,6 +1907,49 @@ $("rs-form").addEventListener("submit", async (e) => {
   finally { $("rs-btn").disabled = false; }
 });
 
+
+/* ══ Handy: Navigation unten, Aufgaben-Spalten, Kalender-Liste ══ */
+const MOB = matchMedia("(max-width:760px)");
+const MORE_TABS = { prayer: "Gebet", events: "Events", regs: "Anmeldungen", docs: "Dokumente", team: "Vision & Team" };
+function syncMnav(name) {
+  const key = MORE_TABS[name] ? "more" : name;
+  document.querySelectorAll("#mnav button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.t === key)));
+}
+document.querySelectorAll("#mnav button").forEach((b) => b.addEventListener("click", () => {
+  if (b.dataset.t !== "more") { goTab(b.dataset.t); return; }
+  const box = $("more-list"); box.textContent = "";
+  Object.entries(MORE_TABS).forEach(([k, label]) => {
+    if (RO() && (k === "prayer" || k === "regs")) return;
+    const x = el("button", null, label); x.type = "button"; x.appendChild(el("span", null, "›")); x.onclick = () => { $("more-dlg").close(); goTab(k); }; box.appendChild(x);
+  });
+  const lo = el("button", null, "Abmelden"); lo.type = "button"; lo.style.color = "var(--ember)"; lo.onclick = () => { $("more-dlg").close(); logout(); }; box.appendChild(lo);
+  $("more-dlg").showModal();
+}));
+const TFcol = { c: "offen" };
+document.querySelectorAll("#tk-mseg button").forEach((b) => b.addEventListener("click", () => { TFcol.c = b.dataset.c; renderTasks(); }));
+function mobileBoard() {
+  document.querySelectorAll("#tk-board .col").forEach((c) => c.classList.toggle("m-show", c.dataset.status === TFcol.c));
+  const n = (s) => document.querySelector(`#tk-board .col[data-status="${s}"] .col-h .n`)?.textContent || "0";
+  document.querySelectorAll("#tk-mseg button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.c === TFcol.c)); b.textContent = { offen: "Offen", in_arbeit: "In Arbeit", erledigt: "Erledigt" }[b.dataset.c] + " · " + n(b.dataset.c); });
+}
+let CV = "list";
+document.querySelectorAll("#cl-mseg button").forEach((b) => b.addEventListener("click", () => { CV = b.dataset.v; renderCal(); }));
+function mobileCal() {
+  document.querySelectorAll("#cl-mseg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === CV)));
+  $("cl-grid").classList.toggle("m-hide", CV === "list"); $("cl-mlist").hidden = CV !== "list";
+  const box = $("cl-mlist"); box.textContent = ""; const today = TODAY();
+  const last = new Date(CM.getFullYear(), CM.getMonth() + 1, 0).getDate(); let any = false;
+  for (let d = 1; d <= last; d++) {
+    const iso = isoDay(new Date(CM.getFullYear(), CM.getMonth(), d)); const items = itemsOn(iso); if (!items.length) continue; any = true;
+    const row = el("div", "mday" + (iso === today ? " today" : "")); const dd = el("div", "dd", String(d)); dd.appendChild(el("small", null, WD[pd(iso).getDay()])); row.appendChild(dd);
+    const its = el("div", "its");
+    items.forEach((it) => { const x = el("div", "it"); x.style.borderLeftColor = it.k === "web" ? "var(--ember)" : it.k === "task" ? "#B9B5AE" : typeColor(it.ref.type);
+      if (it.k === "team" && it.ref.type === "Entfällt") x.style.textDecoration = "line-through";
+      if (it.time) x.appendChild(el("span", "tm", it.time)); x.appendChild(el("span", null, it.title)); x.onclick = () => openItem(it); its.appendChild(x); });
+    row.appendChild(its); box.appendChild(row);
+  }
+  if (!any) box.appendChild(el("p", "empty", "Keine Termine in diesem Monat."));
+}
 
 /* ══ Rechte & Vision/Zuständigkeiten ══ */
 const ROLE_LABEL = { admin: "Admin", team: "Bearbeiten", lesen: "Nur ansehen" };
@@ -2252,5 +2387,6 @@ function renderAll() { renderOverview(); renderPrayer(); renderEvents(); renderR
 
 { const rm = location.hash.match(/^#reset=([\w-]+)/); if (rm) showReset(rm[1]); else if (TOKEN) start(); }
 </script>
+
 </body>
 </html>
