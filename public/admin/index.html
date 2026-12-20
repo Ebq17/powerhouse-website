@@ -323,6 +323,16 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .lead-ed{display:grid;grid-template-columns:1fr 1.4fr 2fr 90px auto;gap:8px;align-items:start}
 @media (max-width:900px){.vision{grid-template-columns:1fr}.vision .v-main{border-right:0;border-bottom:1px solid #2A2A2A}.lead-ed{grid-template-columns:1fr}}
 
+.plan-box{border:1px solid var(--line);padding:12px 14px;background:#FBFAF8}
+.plan-box summary{cursor:pointer;font:400 12px/1.3 var(--display);letter-spacing:.14em;text-transform:uppercase}
+.vis-box{background:#0B0B0B;color:#fff;padding:22px;display:grid;gap:10px}
+.vis-box p{margin:0;color:rgba(255,255,255,.88);font-size:14.5px}
+.vis-box .eyebrow{color:var(--ember)}
+.refl-box{border-top:2px solid var(--ink);padding-top:16px;display:grid;gap:14px}
+.ce.gone{text-decoration:line-through;opacity:.6}
+.tchip{font:400 10px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;padding:5px 7px;color:#fff;white-space:nowrap}
+.miss{font-size:11.5px;color:var(--ember);white-space:nowrap}
+
 /* Dialog */
 dialog{border:0;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:#fff;color:var(--ink)}
 dialog::backdrop{background:rgba(11,11,11,.55)}
@@ -514,7 +524,7 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
   <div class="card">
     <div class="cal-head">
       <div class="cal-nav"><button class="btn ghost sm" id="cl-prev" type="button" aria-label="Vorheriger Monat">‹</button><h2 id="cl-title"></h2><button class="btn ghost sm" id="cl-next" type="button" aria-label="Nächster Monat">›</button><button class="btn ghost sm" id="cl-today" type="button">Heute</button></div>
-      <div class="legend"><span><i style="background:var(--ink)"></i>Team-Termin</span><span><i style="background:var(--ember)"></i>Event auf der Website</span><span><i style="background:#fff;border:1px dotted var(--muted)"></i>Aufgabe fällig</span></div>
+      <div class="legend"><span><i style="background:#7A4FA0"></i>Gebet</span><span><i style="background:#2F5D8A"></i>Lehre</span><span><i style="background:#C8102E"></i>Event</span><span><i style="background:#B26B00"></i>Planung / Deadline</span><span><i style="background:#161616"></i>Treffen</span><span><i style="background:#fff;border:1px solid #B9B5AE"></i>Aufgabe fällig</span></div>
     </div>
     <div class="cal" id="cl-grid"></div>
   </div>
@@ -820,9 +830,30 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
     <label class="f c-time" for="c-etime">Ende<input id="c-etime" type="time"></label>
     <label class="f s2" for="c-place">Ort<input id="c-place" type="text" maxlength="140" placeholder="z. B. Zoom, Gemeinde, Bürgerhaus …"></label>
     <label class="f s2" for="c-remind">Erinnerung<select id="c-remind"><option value="">Keine</option><option value="1h">1 Stunde vorher</option><option value="3h">3 Stunden vorher</option><option value="1d">1 Tag vorher</option><option value="3d">3 Tage vorher</option><option value="1w">1 Woche vorher</option></select></label>
-    <label class="f s4" for="c-note">Notiz <small>(optional)</small><textarea id="c-note" maxlength="2000"></textarea></label>
+    <label class="f s4" for="c-thema">Thema<input id="c-thema" type="text" maxlength="200" placeholder="z. B. Gebet für Mainz · Lehre: Identität in Christus"></label>
+    <label class="f s4" for="c-note">Beschreibung <small>(worum geht es, Ablauf)</small><textarea id="c-note" maxlength="2000"></textarea></label>
+    <details class="s4 plan-box" id="c-planbox"><summary>Planung: Team, Marketing, Ziel</summary>
+      <div class="fgrid" style="margin-top:12px">
+        <label class="f s4" for="c-team">Team &amp; Rollen <small>(wer macht was: Leitung, Lobpreis, Lehre, Technik, Media, Welcome …)</small><textarea id="c-team" maxlength="1500"></textarea></label>
+        <label class="f s2" for="c-mkt">Marketing <small>(wann, wo, wer postet)</small><textarea id="c-mkt" maxlength="1500"></textarea></label>
+        <label class="f s2" for="c-ziel">Ziel &amp; Erwartung <small>(was soll passieren, wie viele Leute)</small><textarea id="c-ziel" maxlength="1500"></textarea></label>
+      </div>
+    </details>
   </div>
-  <div class="row"><button class="btn" type="submit" id="c-save">Speichern</button><a class="btn ghost sm wa" id="c-wa" target="_blank" rel="noopener" hidden>WhatsApp</a><button class="btn red sm" type="button" id="c-del" hidden>Löschen</button><p class="msg" id="c-msg"></p></div>
+  <div class="row"><button class="btn" type="submit" id="c-save">Speichern</button><a class="btn ghost sm wa" id="c-wa" target="_blank" rel="noopener" hidden>WhatsApp</a><button class="btn red sm" type="button" id="c-del" hidden>Löschen</button><button class="btn ghost sm" type="button" id="c-vis">🔥 Vision ansehen</button><p class="msg" id="c-msg"></p></div>
+  <div class="vis-box" id="c-visbox" hidden></div>
+  <div class="refl-box" id="c-refl" hidden>
+    <div class="row" style="justify-content:space-between"><div><p class="eyebrow">Nach dem Abend dokumentieren</p><h3>🪞 Reflexion</h3></div><span class="muted" id="r-meta" style="font-size:12px"></span></div>
+    <div class="fgrid">
+      <label class="f s2" for="r-gott">Was hat Gott bewegt? Wo haben wir Frucht gesehen?<textarea id="r-gott" maxlength="2000"></textarea></label>
+      <label class="f s2" for="r-gut">Was lief gut und soll bleiben?<textarea id="r-gut" maxlength="2000"></textarea></label>
+      <label class="f s2" for="r-besser">Was machen wir beim nächsten Mal besser?<textarea id="r-besser" maxlength="2000"></textarea></label>
+      <label class="f s2" for="r-dank">Wer braucht Dank, wer braucht Unterstützung?<textarea id="r-dank" maxlength="2000"></textarea></label>
+      <label class="f" for="r-tn">Wie viele Leute waren da?<input id="r-tn" type="number" min="0" max="5000" inputmode="numeric"></label>
+      <label class="f s3" for="r-not">Weitere Notizen<input id="r-not" type="text" maxlength="3000"></label>
+    </div>
+    <div class="row"><button class="btn sm rw" type="button" id="r-save">Reflexion speichern</button><p class="msg" id="r-msg"></p></div>
+  </div>
 </form></dialog>
 
 <!-- Dialog: Konto -->
@@ -1516,7 +1547,7 @@ function renderCal() {
     const items = itemsOn(iso);
     items.slice(0, 3).forEach((it) => {
       const e = el("div", "ce" + (it.k === "web" ? " web" : it.k === "task" ? " task" : ""));
-      if (it.k === "team") { const u = it.ref.who !== "alle" && userById(it.ref.who); if (u) e.style.borderLeftColor = colorOf(u); }
+      if (it.k === "team") { e.style.borderLeftColor = typeColor(it.ref.type); if (it.ref.type === "Entfällt") e.classList.add("gone"); }
       if (it.time) e.appendChild(el("span", "tm", it.time)); e.appendChild(document.createTextNode(it.title)); e.title = (it.time ? it.time + " · " : "") + it.title;
       e.onclick = (ev) => { ev.stopPropagation(); openItem(it); }; cell.appendChild(e);
     });
@@ -1529,7 +1560,7 @@ function renderCal() {
 }
 function agendaItems(days) {
   const from = TODAY(), to = addDays(from, days), out = [];
-  T.entries.filter((c) => (c.endDate || c.date) >= from && c.date <= to).forEach((c) => out.push({ k: "team", date: c.date < from ? from : c.date, time: c.time, title: c.title, sub: [c.type, c.place].filter(Boolean).join(" · "), ref: c }));
+  T.entries.filter((c) => (c.endDate || c.date) >= from && c.date <= to).forEach((c) => out.push({ k: "team", date: c.date < from ? from : c.date, time: c.time, title: c.title, sub: [c.thema, c.place || (c.time ? "" : "Ort & Uhrzeit folgen")].filter(Boolean).join(" · "), ref: c }));
   T.events.filter((e) => e.date >= from && e.date <= to).forEach((e) => out.push({ k: "web", date: e.date, time: e.time, title: e.title, sub: ["Event", e.place].filter(Boolean).join(" · "), ref: e }));
   return out.sort((a, b) => (a.date + (a.time || "00:00")).localeCompare(b.date + (b.time || "00:00")));
 }
@@ -1540,7 +1571,8 @@ function renderAgenda(box, days, max) {
     const r = el("div", "ag"); r.onclick = () => openItem(it);
     const d = pd(it.date); const dd = el("div", "d"); dd.append(el("b", null, String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "."), document.createTextNode(WDL[d.getDay()].slice(0, 2) + (it.time ? " · " + it.time : " · ganztägig")));
     const t = el("div", "t"); t.append(el("b", null, it.title), el("span", "muted", it.sub)); r.append(dd, t);
-    if (it.k === "web") r.appendChild(el("span", "pill red", "Website")); else r.appendChild(whoTag(it.ref.who || "alle"));
+    if (it.k === "web") r.appendChild(el("span", "pill red", "Website"));
+    else { const ch = el("span", "tchip", it.ref.type); ch.style.background = typeColor(it.ref.type); r.appendChild(ch); }
     box.appendChild(r);
   });
 }
@@ -1555,6 +1587,29 @@ $("cl-renew").addEventListener("click", async () => {
 });
 
 let CEDIT = null;
+const TYPE_COL = { Gebet: "#7A4FA0", Lehre: "#2F5D8A", Event: "#C8102E", Planung: "#B26B00", Deadline: "#B26B00", Treffen: "#161616", Schulung: "#0E7C86", Probe: "#1F7A4D", "Entfällt": "#9A968F" };
+const typeColor = (t) => TYPE_COL[t] || "#161616";
+const REFL_TYPES = ["Gebet", "Lehre", "Event", "Schulung"];
+const needsRefl = (c) => REFL_TYPES.includes(c.type) && c.date < TODAY() && !c.reflexion;
+function renderReflexion(c) {
+  const box = $("c-refl"); box.hidden = !c || !REFL_TYPES.includes(c.type); if (box.hidden) return;
+  const r = c.reflexion || {}; $("r-msg").textContent = "";
+  $("r-gott").value = r.gott || ""; $("r-gut").value = r.gut || ""; $("r-besser").value = r.besser || ""; $("r-dank").value = r.dank || ""; $("r-tn").value = r.teilnehmer || ""; $("r-not").value = r.notizen || "";
+  $("r-meta").textContent = r.at ? "Dokumentiert von " + r.by + " · " + fmtTs(r.at) : (c.date >= TODAY() ? "Nach dem Abend ausfüllen" : "⚠ Noch nicht dokumentiert");
+  document.querySelectorAll("#c-refl textarea, #c-refl input").forEach((x) => { x.disabled = RO(); });
+}
+$("r-save").addEventListener("click", async () => {
+  if (!CEDIT) return; const m = $("r-msg");
+  const reflexion = { gott: $("r-gott").value, gut: $("r-gut").value, besser: $("r-besser").value, dank: $("r-dank").value, teilnehmer: $("r-tn").value, notizen: $("r-not").value };
+  try { const d = await api("saveReflexion", { id: CEDIT.id, reflexion }); CEDIT = d.entry; T.entries = T.entries.map((x) => (x.id === d.entry.id ? d.entry : x)); renderReflexion(CEDIT); renderTeamAll(); m.className = "msg ok"; m.textContent = "Reflexion gespeichert ✓"; }
+  catch { m.className = "msg err"; m.textContent = "Speichern fehlgeschlagen."; }
+});
+$("c-vis").addEventListener("click", () => {
+  const b = $("c-visbox"); if (!b.hidden) { b.hidden = true; return; }
+  const v = T.content?.vision || {}; b.textContent = "";
+  [["Was ist Powerhouse?", v.was], ["Unsere Vision in einem Satz", v.satz], ["Unsere Geschichte", v.geschichte]].forEach(([h, t]) => { if (t) b.append(el("p", "eyebrow", h), el("p", null, t)); });
+  b.hidden = false; b.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
 const syncAllDay = () => document.querySelectorAll(".c-time").forEach((x) => { x.hidden = $("c-allday").checked; });
 $("c-allday").addEventListener("change", syncAllDay);
 function openCal(c, date) {
@@ -1567,6 +1622,9 @@ function openCal(c, date) {
   if (c) { $("c-title").value = c.title; $("c-date").value = c.date; $("c-end").value = c.endDate || ""; $("c-allday").checked = c.allDay; $("c-time").value = c.time || "19:00"; $("c-etime").value = c.endTime || ""; $("c-place").value = c.place || ""; $("c-note").value = c.note || ""; }
   else { $("c-date").value = date || TODAY(); $("c-time").value = "19:00"; }
   $("c-remind").value = c ? (c.remind ?? "1d") : "1d";
+  $("c-thema").value = c?.thema || ""; $("c-team").value = c?.team || ""; $("c-mkt").value = c?.marketing || ""; $("c-ziel").value = c?.ziel || "";
+  $("c-planbox").open = !!(c && (c.team || c.marketing || c.ziel)) || !c;
+  $("c-visbox").hidden = true; renderReflexion(c);
   $("c-wa").hidden = !c;
   if (c) { const txt = "📅 " + c.title + "\n" + dmyL(c.date) + (c.time ? ", " + c.time + " Uhr" : " (ganztägig)") + (c.place ? "\n📍 " + c.place : "") + (c.note ? "\n\n" + c.note.slice(0, 300) : "") + "\n\n" + location.origin + "/admin/#cal=" + c.id;
     $("c-wa").href = waLink(c.who, txt); $("c-wa").textContent = c.who !== "alle" && userById(c.who) ? "WhatsApp an " + userById(c.who).name : "Per WhatsApp teilen"; }
@@ -1578,7 +1636,8 @@ function openCal(c, date) {
 $("cl-form").addEventListener("submit", async (e) => {
   e.preventDefault(); const m = $("c-msg"); m.className = "msg"; m.textContent = "";
   const entry = { id: CEDIT?.id, title: $("c-title").value.trim(), type: $("c-type").value, who: $("c-who").value, date: $("c-date").value, endDate: $("c-end").value,
-    allDay: $("c-allday").checked, time: $("c-time").value, endTime: $("c-etime").value, place: $("c-place").value.trim(), note: $("c-note").value.trim(), remind: $("c-remind").value, project: CEDIT?.project || "" };
+    allDay: $("c-allday").checked, time: $("c-time").value, endTime: $("c-etime").value, place: $("c-place").value.trim(), note: $("c-note").value.trim(), remind: $("c-remind").value, project: CEDIT?.project || "",
+    thema: $("c-thema").value.trim(), team: $("c-team").value.trim(), marketing: $("c-mkt").value.trim(), ziel: $("c-ziel").value.trim() };
   if (!entry.title || !entry.date) { m.className = "msg err"; m.textContent = "Bitte Titel und Datum ausfüllen."; return; }
   const btn = $("c-save"); btn.disabled = true;
   try { const d = await api("saveCal", { entry });
@@ -1679,8 +1738,10 @@ $("ov-pwlink").addEventListener("click", (e) => { e.preventDefault(); goTab("tea
 function renderOvTeam() {
   $("ov-pwnote").hidden = !ME?.mustChange;
   const req = ME?.role === "admin" ? ALLUSERS.filter((u) => u.resetRequestAt) : [];
+  const miss = T.entries.filter((c) => needsRefl(c) && c.date >= addDays(TODAY(), -45)).sort((a, b) => a.date.localeCompare(b.date));
   const pend = ME?.role === "admin" ? ALLUSERS.filter((u) => u.pending) : [];
-  const orq = $("ov-reset"); orq.textContent = ""; orq.hidden = !req.length && !pend.length;
+  const orq = $("ov-reset"); orq.textContent = ""; orq.hidden = !req.length && !pend.length && (!miss.length || RO());
+  if (!RO()) miss.forEach((c) => { const sp = el("span", null, "🪞 Reflexion fehlt: " + c.title + " (" + shortDate(c.date) + ")"); const b = el("button", "btn sm", "Jetzt dokumentieren"); b.type = "button"; b.onclick = () => { goTab("cal"); openCal(c); setTimeout(() => $("c-refl").scrollIntoView({ behavior: "smooth" }), 200); }; orq.append(sp, b); });
   pend.forEach((u) => { const sp = el("span", null, "👤 " + u.name + " (" + u.email + ") möchte ins Team."); const b = el("button", "btn sm", "Prüfen & bestätigen"); b.type = "button"; b.onclick = () => { goTab("team"); $("us-table").scrollIntoView({ behavior: "smooth", block: "center" }); }; orq.append(sp, b); });
   req.forEach((u) => { const sp = el("span", null, "🔑 " + u.name + " hat das Passwort vergessen."); const b = el("button", "btn sm", "Link per WhatsApp schicken"); b.type = "button"; b.onclick = () => resetLink(u.id); orq.append(sp, b); });
   const mav = $("me-av"); mav.textContent = ""; mav.appendChild(avatar(ME?.root ? { name: "Admin", color: "#C8102E" } : (userById(ME?.id) || { name: ME?.name || "?" })));

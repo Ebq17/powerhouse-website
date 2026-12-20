@@ -316,6 +316,9 @@ export default async (req) => {
         allDay, time: allDay ? "" : c.time, endTime: !allDay && isTime(c.endTime) ? c.endTime : "",
         place: clean(c.place, 140), who: clean(c.who, 40) || "alle", note: clean(c.note, 2000),
         remind: oneOf(String(c.remind ?? "1d"), CAL_REMIND, "1d"), project: clean(c.project, 40),
+        // Planung des Abends
+        thema: clean(c.thema, 200), team: clean(c.team, 1500), marketing: clean(c.marketing, 1500), ziel: clean(c.ziel, 1500),
+        reflexion: old?.reflexion || null,
         createdBy: old?.createdBy || me.name, createdAt: old?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString(),
       };
       await st.setJSON("cal/" + entry.id, entry);
@@ -323,6 +326,17 @@ export default async (req) => {
         const d = entry.date.split("-").reverse().join(".");
         await notify(await recipients(entry.who, me.id), { title: "📅 Neuer Termin: " + entry.title, body: d + (entry.time ? ", " + entry.time + " Uhr" : "") + (entry.place ? " · " + entry.place : "") + " (eingetragen von " + me.name + ")", url: ADMIN_URL + "#cal=" + entry.id, tag: "cal-" + entry.id });
       }
+      return json({ ok: true, entry });
+    }
+
+    case "saveReflexion": {
+      const st = await store("team");
+      const entry = await st.get("cal/" + clean(b.id, 40), { type: "json" });
+      if (!entry) return json({ error: "nicht_gefunden" }, 404);
+      const r = b.reflexion || {};
+      entry.reflexion = { gott: clean(r.gott, 2000), gut: clean(r.gut, 2000), besser: clean(r.besser, 2000), dank: clean(r.dank, 2000),
+        teilnehmer: Math.max(0, Math.min(5000, parseInt(r.teilnehmer, 10) || 0)), notizen: clean(r.notizen, 3000), by: me.name, at: new Date().toISOString() };
+      await st.setJSON("cal/" + entry.id, entry);
       return json({ ok: true, entry });
     }
 

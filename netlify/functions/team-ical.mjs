@@ -37,7 +37,7 @@ export default async (req) => {
 
   for (const c of await loadTeamItems("cal/")) {
     items.push(vevent({ uid: c.id, title: `${c.title}`, date: c.date, endDate: c.endDate, time: c.time, endTime: c.endTime, place: c.place, stamp,
-      desc: [c.type, nameOf(c.who) && "Wer: " + nameOf(c.who), c.note].filter(Boolean).join("\n"), alarm: REMIND_MIN[c.remind] ? "-PT" + REMIND_MIN[c.remind] + "M" : "" }));
+      desc: [c.type + (c.thema ? ": " + c.thema : ""), nameOf(c.who) && "Verantwortlich: " + nameOf(c.who), c.note, c.ziel && "Ziel: " + c.ziel, c.team && "Team: " + c.team, !c.place && !c.time ? "Ort & Uhrzeit folgen" : ""].filter(Boolean).join("\n"), alarm: REMIND_MIN[c.remind] ? "-PT" + REMIND_MIN[c.remind] + "M" : "" }));
   }
   for (const e of await loadEvents()) {
     items.push(vevent({ uid: "ev-" + e.id, title: "POWERHOUSE: " + e.title, date: e.date, time: e.time, endTime: e.endTime, place: [e.place, e.address].filter(Boolean).join(", "), stamp,
