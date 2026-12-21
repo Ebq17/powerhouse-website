@@ -407,8 +407,11 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
   .ag{grid-template-columns:78px minmax(0,1fr)}.ag>:last-child{grid-column:2}
   .cal .wd{padding:8px 2px;text-align:center;letter-spacing:.06em}
   .day{min-height:58px}
-  .ce{font-size:0;height:6px;padding:0;border-left-width:0;background:var(--ink)}
-  .ce.web{background:var(--ember)}.ce.task{background:#C08A00}
+  .ce{font-size:9.5px;line-height:12px;max-height:26px;padding:1px 3px;border-left-width:2px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+  .monthbar{padding:10px}.monthbar .mchip:nth-of-type(n+4){display:none}.monthbar .prog{width:60px}
+  .ce .tm{display:none}
+  .day{min-height:76px;padding:3px 2px;gap:2px}
+  .day .more{font-size:9px}
   .more{display:none}
   .me .nm{display:none}
   .cal-nav{flex-wrap:wrap}.cal-nav h2{min-width:0;font-size:14px;flex:1}
@@ -1725,7 +1728,7 @@ function renderCal() {
     items.slice(0, 3).forEach((it) => {
       const e = el("div", "ce" + (it.k === "web" ? " web" : it.k === "task" ? " task" : ""));
       if (it.k === "team") { e.style.borderLeftColor = typeColor(it.ref.type); if (it.ref.type === "Entfällt") e.classList.add("gone"); }
-      if (it.time) e.appendChild(el("span", "tm", it.time)); e.appendChild(document.createTextNode(it.title)); e.title = (it.time ? it.time + " · " : "") + it.title;
+      if (it.time) e.appendChild(el("span", "tm", it.time)); e.appendChild(document.createTextNode(it.k === "task" ? it.ref.title : it.title)); e.title = (it.time ? it.time + " · " : "") + it.title;
       e.onclick = (ev) => { ev.stopPropagation(); openItem(it); }; cell.appendChild(e);
     });
     if (items.length > 3) cell.appendChild(el("span", "more", "+ " + (items.length - 3) + " weitere"));
