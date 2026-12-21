@@ -344,6 +344,13 @@ export default async (req) => {
       await (await store("team")).delete("cal/" + clean(b.id, 40));
       return json({ ok: true });
 
+    case "deleteCalMany": {
+      const ids = (Array.isArray(b.ids) ? b.ids : []).slice(0, 500).map((x) => clean(x, 40)).filter(Boolean);
+      const st = await store("team");
+      for (let i = 0; i < ids.length; i += 20) await Promise.all(ids.slice(i, i + 20).map((id) => st.delete("cal/" + id)));
+      return json({ ok: true, deleted: ids.length });
+    }
+
     /* ── Planung: Projekte & Mindmap ── */
     case "projects":
       return json({ projects: await loadTeamItems("proj/") });

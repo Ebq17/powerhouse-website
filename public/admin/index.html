@@ -381,6 +381,10 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 /* Dialog */
 dialog{border:0;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:#fff;color:var(--ink)}
 dialog::backdrop{background:rgba(11,11,11,.55)}
+dialog.small{width:min(440px,calc(100vw - 24px))!important;height:fit-content!important;max-height:90dvh!important;margin:auto!important}
+dialog.small .dlg{min-height:0!important;padding-bottom:20px!important}
+.dayv .it .del{margin-left:auto;flex:none;background:none;border:1px solid var(--line);padding:6px 9px;cursor:pointer;color:var(--muted);font-size:12px}
+.dayv .it .del:hover{border-color:var(--ember);color:var(--ember)}
 .dlg{display:grid;gap:18px;padding:26px}
 .dlg-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .dlg .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1058,6 +1062,16 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
   <button type="button" data-t="plan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="18" r="2"/><path d="M6 7l4 3.5M18 7l-4 3.5M6 17l4-3.5M18 17l-4-3.5"/></svg>Planung</button>
   <button type="button" data-t="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mehr</button>
 </nav>
+<dialog id="del-dlg" class="small"><div class="dlg">
+  <div><p class="eyebrow">Termin löschen</p><h2 id="dd-title" style="font-size:20px"></h2></div>
+  <p class="muted" id="dd-text"></p>
+  <div style="display:grid;gap:8px">
+    <button class="btn red" type="button" id="dd-one">Nur diesen Termin</button>
+    <button class="btn red" type="button" id="dd-next" hidden></button>
+    <button class="btn red" type="button" id="dd-all" hidden></button>
+    <button class="btn ghost" type="button" id="dd-cancel">Abbrechen</button>
+  </div>
+</div></dialog>
 <dialog id="more-dlg"><div class="dlg">
   <div class="dlg-h"><h2>Mehr</h2><button class="x" type="button" data-close>Schließen</button></div>
   <div class="more-list" id="more-list"></div>
@@ -1831,7 +1845,14 @@ function renderDay() {
     const t = el("div"); t.appendChild(el("b", null, it.title));
     const sub = it.k === "team" ? [it.ref.type, it.ref.place, it.ref.thema].filter(Boolean).join(" · ") : it.k === "web" ? ["Website-Event", it.ref.place].filter(Boolean).join(" · ") : (userById(it.ref.assignee)?.name || (it.ref.assignee === "alle" ? "Alle" : ""));
     if (sub) { t.appendChild(el("br")); t.appendChild(el("small", "muted", sub)); }
-    r.appendChild(t); r.onclick = () => openItem(it); box.appendChild(r);
+    r.appendChild(t); r.onclick = () => openItem(it);
+    if (!RO() && it.k !== "web") { const x = el("button", "del", "Löschen"); x.type = "button"; x.title = "Löschen";
+      x.onclick = async (ev) => { ev.stopPropagation();
+        if (it.k === "team") return askDeleteEntry(it.ref);
+        if (!confirm(`Aufgabe „${it.ref.title}“ löschen?`)) return;
+        try { await api("deleteTask", { id: it.ref.id }); T.tasks = T.tasks.filter((y) => y.id !== it.ref.id); renderTeamAll(); toast("Aufgabe gelöscht"); } catch { toast("Löschen fehlgeschlagen"); } };
+      r.appendChild(x); }
+    box.appendChild(r);
   });
   if (!RO()) { const a = el("div", "acts"); const b1 = el("button", "btn sm", "+ Termin an diesem Tag"); b1.type = "button"; b1.onclick = () => openCal(null, CD);
     const b2 = el("button", "btn ghost sm", "+ Aufgabe für diesen Tag"); b2.type = "button"; b2.onclick = () => openTask(null, { due: CD }); a.append(b1, b2); box.appendChild(a); }
@@ -1903,10 +1924,28 @@ $("cl-form").addEventListener("submit", async (e) => {
   catch { m.className = "msg err"; m.textContent = "Speichern fehlgeschlagen."; }
   finally { btn.disabled = false; }
 });
-$("c-del").addEventListener("click", async () => {
-  if (!CEDIT || !confirm(`Termin „${CEDIT.title}“ löschen?`)) return;
-  try { await api("deleteCal", { id: CEDIT.id }); T.entries = T.entries.filter((x) => x.id !== CEDIT.id); $("cl-dlg").close(); renderTeamAll(); toast("Gelöscht"); } catch { toast("Löschen fehlgeschlagen"); }
-});
+// Löschen: einzeln, „diesen und alle folgenden“ oder die ganze Serie (gleicher Titel)
+async function removeEntries(ids) {
+  if (!ids.length) return;
+  try { if (ids.length === 1) await api("deleteCal", { id: ids[0] }); else await api("deleteCalMany", { ids });
+    const set = new Set(ids); T.entries = T.entries.filter((x) => !set.has(x.id)); renderTeamAll();
+    toast(ids.length === 1 ? "Termin gelöscht" : ids.length + " Termine gelöscht"); return true; }
+  catch { toast("Löschen fehlgeschlagen"); return false; }
+}
+function askDeleteEntry(c, after) {
+  if (!c || RO()) return;
+  const same = T.entries.filter((x) => x.title.trim().toLowerCase() === c.title.trim().toLowerCase()).sort((a, b) => a.date.localeCompare(b.date));
+  const next = same.filter((x) => x.date >= c.date);
+  $("dd-title").textContent = c.title;
+  $("dd-text").textContent = dmyL(c.date) + (c.time ? ", " + c.time + " Uhr" : "") + (same.length > 1 ? ` · Diesen Termin gibt es ${same.length}-mal.` : "") + " Gelöschte Termine lassen sich nicht wiederherstellen.";
+  $("dd-next").hidden = next.length < 2 || next.length === same.length; $("dd-next").textContent = `Diesen und alle folgenden (${next.length})`;
+  $("dd-all").hidden = same.length < 2; $("dd-all").textContent = `Alle ${same.length} Termine „${c.title}“`;
+  const go = async (ids) => { $("del-dlg").close(); if (await removeEntries(ids)) after?.(); };
+  $("dd-one").onclick = () => go([c.id]); $("dd-next").onclick = () => go(next.map((x) => x.id)); $("dd-all").onclick = () => go(same.map((x) => x.id));
+  $("dd-cancel").onclick = () => $("del-dlg").close();
+  $("del-dlg").showModal();
+}
+$("c-del").addEventListener("click", () => askDeleteEntry(CEDIT, () => $("cl-dlg").close()));
 
 /* ── Team ── */
 function renderTeam() {
