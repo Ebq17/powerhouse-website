@@ -323,8 +323,8 @@ footer{background:var(--black);color:rgba(255,255,255,.75);padding-block:64px 40
             </label>
           </div>
 
-          <label for="f-mail">E-Mail <small>(freiwillig, für eine Erinnerung)</small>
-            <input id="f-mail" type="email" autocomplete="email" placeholder="name@beispiel.de">
+          <label for="f-mail">E-Mail <small>(dein Ticket kommt per E-Mail)</small>
+            <input id="f-mail" type="email" autocomplete="email" placeholder="name@beispiel.de" required>
           </label>
 
           <p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span><b>Vertraulich.</b> Deine Angaben sieht nur das POWERHOUSE-Team. Wir nutzen sie ausschließlich für die Planung, geben nichts weiter und löschen sie auf Wunsch jederzeit.</span></p>
@@ -350,7 +350,7 @@ footer{background:var(--black);color:rgba(255,255,255,.75);padding-block:64px 40
           </dl>
         </div>
         <div class="after">
-          <p><b>Du bist dabei – Gott liebt dich!</b> Mach am besten einen Screenshot von deinem Ticket. Wir freuen uns auf dich.</p>
+          <p><b>Du bist dabei – Gott liebt dich!</b> <span id="t-mailnote">Mach am besten einen Screenshot von deinem Ticket.</span> Wir freuen uns auf dich.</p>
           <button class="btn ghost" type="button" id="again">Weitere Person anmelden</button>
         </div>
       </div>
@@ -452,7 +452,7 @@ let EVENTS = [];
 function statusLine(e) {
   const s = el("p", "status");
   s.appendChild(el("i"));
-  const map = { frei: "Freier Eintritt · alle sind willkommen", anmeldung: e.left != null ? `Anmeldung offen · noch ${e.left} Plätze` : "Anmeldung offen",
+  const map = { frei: "Freier Eintritt · alle sind willkommen", anmeldung: (e.left != null ? `Anmeldung offen · noch ${e.left} Plätze` : "Anmeldung offen") + (e.regUntil ? ` · bis ${e.regUntil.split("-").reverse().join(".")}` : ""),
     ausgebucht: "Ausgebucht", geschlossen: "Anmeldung geschlossen" };
   s.append(map[e.status] || "");
   if (e.status === "frei" || e.status === "anmeldung") s.classList.add("ok");
@@ -484,6 +484,7 @@ function renderEvent(e) {
   if (e.subtitle) t.appendChild(el("p", "script", e.subtitle));
   if (e.verse) { const q = el("blockquote", null, "„" + e.verse + "“"); if (e.verseRef) q.appendChild(el("cite", null, e.verseRef)); t.appendChild(q); }
   if (e.description) t.appendChild(el("p", "prose", e.description));
+  if (e.info) t.appendChild(el("p", "prose", e.info)).style.fontWeight = "500";
   const dl = el("dl", "facts");
   const fact = (k, v, extra) => { const d = el("div"); d.append(el("dt", null, k)); const dd = el("dd", null, v); d.appendChild(dd); if (extra) d.appendChild(extra); dl.appendChild(d); return dd; };
   fact("Datum", fmtDate(e.date, true));
@@ -545,7 +546,7 @@ async function load() {
 load();
 
 const ERR = { name: "Bitte trag deinen Namen ein.", ausgebucht: "Leider sind inzwischen alle Plätze vergeben.", geschlossen: "Die Anmeldung ist leider geschlossen.",
-  zu_wenig_plaetze: "So viele Plätze sind nicht mehr frei.", event: "Dieses Event gibt es nicht mehr." };
+  zu_wenig_plaetze: "So viele Plätze sind nicht mehr frei.", email: "Bitte gib deine E-Mail-Adresse an, damit wir dir dein Ticket schicken können.", event: "Dieses Event gibt es nicht mehr." };
 
 $("ticket-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -553,7 +554,7 @@ $("ticket-form").addEventListener("submit", async (e) => {
   const name = $("f-name").value.trim();
   if (name.length < 2) { msg.className = "msg err"; msg.textContent = ERR.name; $("f-name").focus(); return; }
   const mail = $("f-mail");
-  if (mail.value && !mail.checkValidity()) { msg.className = "msg err"; msg.textContent = "Die E-Mail-Adresse sieht nicht richtig aus. Lass das Feld leer oder korrigiere sie."; mail.focus(); return; }
+  if (!mail.value.trim() || !mail.checkValidity()) { msg.className = "msg err"; msg.textContent = mail.value.trim() ? "Die E-Mail-Adresse sieht nicht richtig aus. Bitte korrigiere sie." : ERR.email; mail.focus(); return; }
   const persons = document.querySelector('input[name="personen"]:checked').value;
   const body = { eventId: $("f-event").value, name, persons, gender: document.querySelector('input[name="gender"]:checked').value,
     age: $("f-age").value, church: $("f-church").value, email: mail.value.trim(), website: e.target.website.value };
@@ -566,6 +567,7 @@ $("ticket-form").addEventListener("submit", async (e) => {
     $("t-event").textContent = d.event.title; $("t-date").textContent = fmtDate(d.event.date);
     $("t-time").textContent = d.event.time + " Uhr"; $("t-place").textContent = [d.event.place, d.event.address].filter(Boolean).join(", ") || "wird bekannt gegeben";
     $("t-code").textContent = d.code;
+    $("t-mailnote").textContent = d.mailed ? "Dein Ticket ist auch auf dem Weg in dein E-Mail-Postfach (schau sonst im Spam-Ordner nach)." : "Mach am besten einen Screenshot von deinem Ticket.";
     $("form-view").hidden = true; $("done-view").hidden = false;
     const showTicket = () => $("ticket-box").scrollIntoView({ behavior: "smooth", block: "center" });
     if (window.phCelebrate) {

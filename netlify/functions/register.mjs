@@ -1,5 +1,5 @@
 // POST /api/register – Anmeldung zu einem Event, mit Platzlimit
-import { json, readBody, clean, oneOf, GENDERS, AGES, loadEvents, isPast, publicEvent, takenSeats, store, ticketCode } from "../lib/core.mjs";
+import { json, readBody, clean, oneOf, GENDERS, AGES, loadEvents, isPast, publicEvent, takenSeats, store, ticketCode, sendTicketMail } from "../lib/core.mjs";
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -9,6 +9,8 @@ export default async (req) => {
   const name = clean(b.name, 80);
   const persons = Math.min(10, Math.max(1, parseInt(b.persons, 10) || 1));
   if (name.length < 2) return json({ error: "name" }, 400);
+  const email = clean(b.email, 120);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: "email" }, 400);
 
   const all = await loadEvents();
   const ev = all.find((e) => e.id === b.eventId && e.published && !isPast(e));
@@ -24,12 +26,16 @@ export default async (req) => {
     gender: oneOf(b.gender, GENDERS, "keine Angabe"),
     age: oneOf(b.age, AGES, "keine Angabe"),
     church: clean(b.church, 60),
-    email: clean(b.email, 120),
+    email,
     phone: clean(b.phone, 40),
     createdAt: now,
   };
   const st = await store("registrations");
-  await st.setJSON(`reg/${ev.id}/${now.replace(/[:.]/g, "-")}-${code}_${persons}`, entry);
-  return json({ ok: true, code, event: { title: ev.title, date: ev.date, time: ev.time, place: ev.place, address: ev.address } });
+  const key = `reg/${ev.id}/${now.replace(/[:.]/g, "-")}-${code}_${persons}`;
+  await st.setJSON(key, entry);
+  let mailed = false;
+  try { mailed = await sendTicketMail(entry, ev); } catch (err) { console.error("mail", err); }
+  if (mailed) await st.setJSON(key, { ...entry, mailedAt: new Date().toISOString() });
+  return json({ ok: true, code, mailed, event: { title: ev.title, date: ev.date, time: ev.time, place: ev.place, address: ev.address } });
 };
 export const config = { path: "/api/register" };

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Dein Ticket · POWERHOUSE</title>
+<link rel="icon" href="/images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@400;500&display=swap">
+<style>
+:root{--ink:#161616;--paper:#F2F1EF;--line:#DCDAD6;--muted:#6E6B66;--ember:#C8102E;--ok:#1F7A4D;--display:"Jost","Avenir Next",Arial,sans-serif;--text:"Inter",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--text);-webkit-font-smoothing:antialiased}
+header{background:#0B0B0B;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:16px 22px}
+header a{color:#fff;text-decoration:none;font:500 12px/1 var(--display);letter-spacing:.3em}
+main{max-width:520px;margin:0 auto;padding:28px 16px 60px}
+.tk{background:#fff;border:1px solid var(--ink)}
+.tk img.poster{display:block;width:100%;height:auto;border-bottom:1px solid var(--ink)}
+.top{padding:22px 24px;border-bottom:1px dashed var(--ink)}
+.eyebrow{margin:0;font:500 11px/1.4 var(--display);letter-spacing:.24em;text-transform:uppercase;color:var(--ember)}
+h1{margin:6px 0 0;font:300 26px/1.2 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.sub{margin:2px 0 0;color:var(--muted)}
+dl{margin:0;padding:6px 24px 10px}dl div{display:grid;grid-template-columns:38% 1fr;gap:10px;padding:12px 0;border-bottom:1px solid #ECEAE6}
+dl div:last-child{border:0}dt{font:500 11px/1.6 var(--display);letter-spacing:.16em;text-transform:uppercase;color:#8A867F}dd{margin:0}
+.code{text-align:center;padding:22px 24px 26px;background:#FAF9F7;border-top:1px dashed var(--ink)}
+.code img{width:180px;height:180px;display:block;margin:0 auto 12px}
+.code b{display:block;font:500 28px/1.2 "Courier New",monospace;letter-spacing:.12em}
+.ok{display:inline-flex;gap:8px;align-items:center;font:500 11px/1 var(--display);letter-spacing:.2em;text-transform:uppercase;color:var(--ok);margin-bottom:14px}
+.note{color:var(--muted);font-size:14px;text-align:center;margin:18px 8px 0}
+.err{background:#fff;border:1px solid var(--line);padding:28px;text-align:center}
+.btn{display:inline-block;margin-top:14px;padding:13px 20px;background:var(--ink);color:#fff;text-decoration:none;font:500 12px/1 var(--display);letter-spacing:.16em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<header><a href="/">POWERHOUSE</a><img src="/images/logo.png" width="34" height="34" alt=""></header>
+<main id="m"><p class="note">Ticket wird geladen …</p></main>
+<script>
+const WD=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"],MO=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const longDate=(d)=>{const[y,m,a]=d.split("-").map(Number);return `${WD[new Date(y,m-1,a).getDay()]}, ${a}. ${MO[m-1]} ${y}`};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const m=document.getElementById("m");
+const code=(new URLSearchParams(location.search).get("c")||"").toUpperCase();
+(async()=>{
+  let d=null;try{const r=await fetch("/api/ticket?c="+encodeURIComponent(code),{cache:"no-store"});if(r.ok)d=await r.json()}catch{}
+  m.textContent="";
+  if(!d){const e=el("div","err");e.append(el("h1",null,"Ticket nicht gefunden"),el("p","sub","Prüfe bitte den Link aus deiner E-Mail. Bei Fragen schreib uns auf Instagram."));const a=el("a","btn","Zur Startseite");a.href="/";e.append(a);m.append(e);return}
+  const ev=d.event,tk=el("article","tk");
+  if(ev.image&&ev.image.startsWith("/")){const i=el("img","poster");i.src=ev.image;i.alt="Plakat: "+ev.title;tk.append(i)}
+  const top=el("div","top");top.append(el("p","eyebrow","Ticket"),el("h1",null,ev.title));if(ev.subtitle)top.append(el("p","sub",ev.subtitle));tk.append(top);
+  const dl=el("dl");const row=(k,v)=>{const x=el("div");x.append(el("dt",null,k),el("dd",null,v));dl.append(x)};
+  row("Name",d.name);row("Personen",String(d.persons));row("Datum",longDate(ev.date));row("Beginn",ev.time+" Uhr");
+  row("Ort",[ev.place,ev.address].filter(Boolean).join(", ")||"wird rechtzeitig bekannt gegeben");if(ev.info)row("Wichtig",ev.info);tk.append(dl);
+  const c=el("div","code");c.append(el("span","ok","✓ Gültiges Ticket"));const q=el("img");q.src="/api/qr?c="+encodeURIComponent(d.code);q.alt="QR-Code";c.append(q,el("span","eyebrow","Ticket-Code"),el("b",null,d.code));tk.append(c);
+  m.append(tk,el("p","note","Zeig dieses Ticket am Eingang. Wir freuen uns auf dich!"));
+  document.title=`Ticket ${d.code} · ${ev.title}`;
+})();
+</script>
+</body>
+</html>

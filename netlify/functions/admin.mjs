@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import {
   json, readBody, clean, oneOf, MODES, store, listKeys, getMany, rid,
-  loadEvents, saveEvents, takenSeats, isPast, checkPassword, makeToken, session,
+  loadEvents, saveEvents, takenSeats, isPast, checkPassword, makeToken, session, mailConfigured, sendTicketMail,
   driveSend, driveConfigured, DOC_CATS, DEFAULT_LINKS, buildBackup,
   ROLES, loadContent, hashPw, verifyPw, loadUsers, saveUsers, publicUser,
   TASK_STATUS, TASK_AREAS, CAL_TYPES, loadTeamItems, icalKey,
@@ -441,6 +441,8 @@ export default async (req) => {
         place: clean(e.place, 100), address: clean(e.address, 160),
         description: clean(e.description, 1500), verse: clean(e.verse, 400), verseRef: clean(e.verseRef, 60),
         mode: oneOf(e.mode, MODES, "frei"),
+        regUntil: isDate(e.regUntil) ? e.regUntil : "",
+        info: clean(e.info, 300),
         capacity: Number.isFinite(cap) && cap > 0 ? cap : null,
         published: e.published !== false,
         image: old?.image || "",
@@ -461,6 +463,18 @@ export default async (req) => {
       const next = old ? list.map((x) => (x.id === ev.id ? ev : x)) : [...list, ev];
       await saveEvents(next);
       return json({ ok: true, event: ev });
+    }
+
+    case "resendTicket": {
+      if (!mailConfigured()) return json({ error: "mail_nicht_eingerichtet" }, 400);
+      const rst = await store("registrations");
+      const entry = await rst.get(b.key, { type: "json" });
+      if (!entry || !entry.email) return json({ error: "keine_email" }, 400);
+      const ev = (await loadEvents()).find((x) => x.id === entry.eventId);
+      if (!ev) return json({ error: "event" }, 404);
+      const ok = await sendTicketMail(entry, ev);
+      if (ok) await rst.setJSON(b.key, { ...entry, mailedAt: new Date().toISOString() });
+      return json({ ok });
     }
 
     case "deleteEvent": {

@@ -763,6 +763,8 @@ dialog::backdrop{background:rgba(11,11,11,.55)}
         <label class="f" for="e-time">Beginn *<input id="e-time" type="time" required value="19:30"></label>
         <label class="f" for="e-end">Ende <small>(optional)</small><input id="e-end" type="time"></label>
         <label class="f" for="e-cap">Max. Plätze <small>(leer = unbegrenzt)</small><input id="e-cap" type="number" min="1" step="1" inputmode="numeric" placeholder="z. B. 150"></label>
+        <label class="f" for="e-until">Anmeldung bis <small>(letzter Tag, optional)</small><input id="e-until" type="date"></label>
+        <label class="f s3" for="e-info">Wichtiger Hinweis fürs Ticket <small>(optional, z. B. Teilnahmebeitrag)</small><input id="e-info" type="text" maxlength="300" placeholder="z. B. Teilnahmebeitrag 5 € · für junge Frauen von 18–30"></label>
         <label class="f s2" for="e-place">Ort<input id="e-place" type="text" maxlength="100" placeholder="z. B. Bürgerhaus Lerchenberg"></label>
         <label class="f s2" for="e-addr">Adresse<input id="e-addr" type="text" maxlength="160" placeholder="Straße, PLZ Ort"></label>
         <label class="f s4" for="e-desc">Beschreibung<textarea id="e-desc" maxlength="1500" placeholder="Worum geht es an dem Abend?"></textarea></label>
@@ -1272,7 +1274,7 @@ function openForm(e) {
   const set = (id, v) => { $(id).value = v ?? ""; };
   if (e) {
     set("e-title", e.title); set("e-sub", e.subtitle); set("e-date", e.date); set("e-time", e.time); set("e-end", e.endTime);
-    set("e-cap", e.capacity); set("e-place", e.place); set("e-addr", e.address); set("e-desc", e.description); set("e-verse", e.verse); set("e-ref", e.verseRef);
+    set("e-cap", e.capacity); set("e-place", e.place); set("e-addr", e.address); set("e-desc", e.description); set("e-verse", e.verse); set("e-ref", e.verseRef); set("e-until", e.regUntil); set("e-info", e.info);
     document.querySelector(`input[name=mode][value="${e.mode}"]`).checked = true; $("e-pub").checked = e.published !== false;
   } else { $("e-time").value = "19:30"; }
   const img = e && safeImg(e.image);
@@ -1302,7 +1304,7 @@ $("ev-form").addEventListener("submit", async (ev) => {
   const event = { id: EDIT?.id, title: $("e-title").value.trim(), subtitle: $("e-sub").value.trim(), date: $("e-date").value, time: $("e-time").value, endTime: $("e-end").value,
     capacity: $("e-cap").value, place: $("e-place").value.trim(), address: $("e-addr").value.trim(), description: $("e-desc").value.trim(),
     verse: $("e-verse").value.trim(), verseRef: $("e-ref").value.trim(), mode: document.querySelector("input[name=mode]:checked").value,
-    published: $("e-pub").checked, removeImage: $("e-rm").checked };
+    published: $("e-pub").checked, removeImage: $("e-rm").checked, regUntil: $("e-until").value, info: $("e-info").value.trim() };
   if (!event.title || !event.date || !event.time) { m.className = "msg err"; m.textContent = "Bitte Titel, Datum und Beginn ausfüllen."; return; }
   if (EDIT && event.capacity && Number(event.capacity) < EDIT.taken) { if (!confirm(`Es sind schon ${EDIT.taken} Personen angemeldet. Trotzdem auf ${event.capacity} Plätze begrenzen?`)) return; }
   const btn = $("e-save"); btn.disabled = true; btn.textContent = "Speichert …";
@@ -1339,6 +1341,10 @@ function renderRegs() {
     const td = el("td", "noprint"); const del = el("button", "x", "Löschen"); del.type = "button";
     del.onclick = async () => { if (!confirm(`Anmeldung von ${x.name} (${x.code}) löschen? Der Platz wird wieder frei.`)) return;
       try { await api("deleteRegistration", { key: x.key }); await reload(); toast("Anmeldung gelöscht"); } catch { toast("Löschen fehlgeschlagen"); } };
+    if (x.email) { const ml = el("button", "x", x.mailedAt ? "Ticket erneut senden" : "Ticket senden"); ml.type = "button"; ml.title = x.mailedAt ? "Zuletzt gesendet: " + fmtTs(x.mailedAt) : "Noch nicht per E-Mail gesendet";
+      ml.onclick = async () => { ml.disabled = true; try { const d = await api("resendTicket", { key: x.key }); toast(d.ok ? `Ticket an ${x.email} gesendet` : "Senden fehlgeschlagen"); if (d.ok) await reload(); }
+        catch (err) { toast(err.message === "mail_nicht_eingerichtet" ? "E-Mail-Versand ist noch nicht eingerichtet" : "Senden fehlgeschlagen"); } finally { ml.disabled = false; } };
+      td.append(ml, " "); }
     td.appendChild(del); tr.appendChild(td); t.appendChild(tr);
   });
 }

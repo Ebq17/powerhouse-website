@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "@netlify/blobs": "^11.1.12",
+    "qrcode": "^1.5.4",
     "web-push": "^4.0.0"
   }
 }

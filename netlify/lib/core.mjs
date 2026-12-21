@@ -110,12 +110,13 @@ export function publicEvent(e, taken) {
   const cap = Number.isFinite(e.capacity) && e.capacity > 0 ? e.capacity : null;
   const left = cap == null ? null : Math.max(0, cap - taken);
   const started = eventStart(e) <= berlinNow();
+  const deadlinePassed = !!e.regUntil && `${e.regUntil}T23:59` < berlinNow();
   let status = e.mode; // frei | anmeldung | geschlossen
-  if (e.mode === "anmeldung" && (started || (cap != null && left <= 0))) status = cap != null && left <= 0 ? "ausgebucht" : "geschlossen";
+  if (e.mode === "anmeldung" && (started || deadlinePassed || (cap != null && left <= 0))) status = cap != null && left <= 0 ? "ausgebucht" : "geschlossen";
   return {
     id: e.id, title: e.title, subtitle: e.subtitle, date: e.date, time: e.time, endTime: e.endTime,
     place: e.place, address: e.address, description: e.description, verse: e.verse, verseRef: e.verseRef,
-    image: e.image, status, capacity: cap, left,
+    image: e.image, status, capacity: cap, left, regUntil: e.regUntil || "", info: e.info || "",
   };
 }
 
@@ -336,4 +337,108 @@ export async function buildBackup() {
   const calendar = await loadTeamItems("cal/");
   const projects = await loadTeamItems("proj/");
   return { createdAt: new Date().toISOString(), site: "powerhouseministries.de", events, prayers, registrations, docs, links, team, tasks, calendar, projects };
+}
+
+/* ── Ticket per E-Mail (Brevo) ────────────────────────────────── */
+export const SITE = "https://powerhouseministries.de";
+export const mailConfigured = () => !!env("BREVO_API_KEY");
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const WDL = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+const MON = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+export function longDate(d) {
+  const [y, m, da] = d.split("-").map(Number);
+  return `${WDL[new Date(Date.UTC(y, m - 1, da)).getUTCDay()]}, ${da}. ${MON[m - 1]} ${y}`;
+}
+export const ticketUrl = (code) => `${SITE}/ticket/?c=${encodeURIComponent(code)}`;
+function gcalUrl(ev) {
+  const d = ev.date.replace(/-/g, ""), t = (ev.time || "00:00").replace(":", "") + "00";
+  const end = ev.endTime ? ev.endTime.replace(":", "") + "00" : String(Math.min(23, parseInt(t.slice(0, 2), 10) + 3)).padStart(2, "0") + t.slice(2);
+  const q = new URLSearchParams({ action: "TEMPLATE", text: `POWERHOUSE · ${ev.title}`, dates: `${d}T${t}/${d}T${end}`, ctz: "Europe/Berlin",
+    location: [ev.place, ev.address].filter(Boolean).join(", "), details: `Dein Ticket findest du in deiner E-Mail und auf ${SITE}` });
+  return "https://calendar.google.com/calendar/render?" + q.toString();
+}
+
+export function ticketMail(entry, ev) {
+  const first = esc(entry.name.split(" ")[0]);
+  const place = [ev.place, ev.address].filter(Boolean).join(", ") || "wird rechtzeitig bekannt gegeben";
+  const img = ev.image && ev.image.startsWith("/") ? SITE + ev.image : "";
+  const deadline = ev.regUntil ? ev.regUntil.split("-").reverse().join(".") : "";
+  const row = (k, v) => `<tr><td style="padding:14px 0;border-bottom:1px solid #ECEAE6;font:500 11px/1.4 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8A867F;width:38%;vertical-align:top">${k}</td><td style="padding:14px 0;border-bottom:1px solid #ECEAE6;font:400 15px/1.5 Arial,sans-serif;color:#161616;vertical-align:top">${v}</td></tr>`;
+  const btn = (href, label, dark) => `<a href="${esc(href)}" style="display:inline-block;padding:14px 22px;margin:4px;background:${dark ? "#161616" : "#FFFFFF"};color:${dark ? "#FFFFFF" : "#161616"};border:1px solid #161616;font:500 12px/1 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;text-decoration:none">${label}</a>`;
+  const html = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Dein Ticket · ${esc(ev.title)}</title></head>
+<body style="margin:0;padding:0;background:#F2F1EF">
+<div style="display:none;max-height:0;overflow:hidden">Dein Platz ist gesichert: ${esc(ev.title)} am ${esc(longDate(ev.date))}. Dein Ticket-Code: ${esc(entry.code)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F1EF"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF">
+  <tr><td style="background:#0B0B0B;padding:22px 32px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+      <td><img src="${SITE}/images/logo.png" width="40" height="40" alt="" style="display:block;border:0"></td>
+      <td align="right" style="font:500 12px/1 Arial,sans-serif;letter-spacing:.3em;color:#FFFFFF">POWERHOUSE</td>
+    </tr></table></td></tr>
+  ${img ? `<tr><td><img src="${esc(img)}" width="600" alt="${esc(ev.title)}" style="display:block;width:100%;height:auto;border:0"></td></tr>` : ""}
+  <tr><td style="padding:40px 32px 8px">
+    <p style="margin:0 0 10px;font:500 11px/1.4 Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#1F7A4D">&#10003;&nbsp; Anmeldung bestätigt</p>
+    <h1 style="margin:0 0 16px;font:300 30px/1.2 Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#161616">Hallo ${first}, du bist dabei!</h1>
+    <p style="margin:0;font:400 16px/1.7 Arial,sans-serif;color:#4A4743">Schön, dass du kommst. Dein Platz für <b style="color:#161616">${esc(ev.title)}</b> ist gesichert. Zeig dieses Ticket einfach am Eingang, auf dem Handy reicht völlig.</p>
+  </td></tr>
+  <tr><td style="padding:28px 32px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #161616">
+      <tr><td style="padding:20px 24px;border-bottom:1px dashed #161616">
+        <p style="margin:0;font:500 11px/1.4 Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#C8102E">Ticket</p>
+        <p style="margin:6px 0 0;font:300 22px/1.3 Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#161616">${esc(ev.title)}</p>
+        ${ev.subtitle ? `<p style="margin:4px 0 0;font:400 14px/1.5 Arial,sans-serif;color:#6E6B66">${esc(ev.subtitle)}</p>` : ""}
+      </td></tr>
+      <tr><td style="padding:4px 24px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+        ${row("Name", esc(entry.name))}${row("Personen", String(entry.persons))}${row("Datum", esc(longDate(ev.date)))}${row("Beginn", esc(ev.time) + " Uhr")}${row("Ort", esc(place))}
+        ${ev.info ? row("Wichtig", esc(ev.info)) : ""}
+      </table></td></tr>
+      <tr><td align="center" style="padding:20px 24px 26px;background:#FAF9F7;border-top:1px dashed #161616">
+        <img src="${SITE}/api/qr?c=${encodeURIComponent(entry.code)}" width="148" height="148" alt="QR-Code ${esc(entry.code)}" style="display:block;border:0;margin:0 auto 12px">
+        <p style="margin:0;font:500 11px/1.4 Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#8A867F">Ticket-Code</p>
+        <p style="margin:4px 0 0;font:500 26px/1.2 'Courier New',monospace;letter-spacing:.12em;color:#161616">${esc(entry.code)}</p>
+      </td></tr>
+    </table>
+  </td></tr>
+  <tr><td align="center" style="padding:0 28px 32px">${btn(ticketUrl(entry.code), "Ticket online ansehen", true)}${btn(gcalUrl(ev), "In den Kalender", false)}</td></tr>
+  <tr><td style="padding:0 32px 36px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F1EF"><tr><td style="padding:20px 22px;font:400 14px/1.7 Arial,sans-serif;color:#4A4743">
+    <b style="color:#161616">Gut zu wissen</b><br>
+    ${ev.address ? "" : "Die genaue Adresse schicken wir dir rechtzeitig vor dem Event per E-Mail.<br>"}
+    Du kannst doch nicht? Antworte einfach auf diese E-Mail, dann geben wir deinen Platz weiter.${deadline ? `<br>Freunde mitbringen? Anmeldung noch bis ${esc(deadline)} auf powerhouseministries.de.` : ""}
+  </td></tr></table></td></tr>
+  <tr><td style="background:#0B0B0B;padding:28px 32px" align="center">
+    <p style="margin:0 0 10px;font:400 14px/1.6 Georgia,serif;font-style:italic;color:#FFFFFF">„Ich habe dich je und je geliebt.“ <span style="font-style:normal;color:#9A968F">Jeremia 31,3</span></p>
+    <p style="margin:0;font:400 12px/1.8 Arial,sans-serif;color:#9A968F"><a href="https://www.instagram.com/__powerhousee/" style="color:#FFFFFF;text-decoration:none">Instagram @__powerhousee</a> &nbsp;·&nbsp; <a href="${SITE}" style="color:#FFFFFF;text-decoration:none">powerhouseministries.de</a><br>
+    POWERHOUSE · Mainz · Du bekommst diese E-Mail, weil du dich zu diesem Event angemeldet hast.</p>
+  </td></tr>
+</table></td></tr></table></body></html>`;
+  const text = `Hallo ${entry.name.split(" ")[0]}, du bist dabei!\n\n${ev.title}\n${longDate(ev.date)}, ${ev.time} Uhr\nOrt: ${place}\nPersonen: ${entry.persons}\nTicket-Code: ${entry.code}\n\nTicket online: ${ticketUrl(entry.code)}\n\nPOWERHOUSE · powerhouseministries.de`;
+  return { subject: `Dein Ticket: ${ev.title} · ${ev.date.split("-").reverse().join(".")}`, html, text };
+}
+
+export async function sendTicketMail(entry, ev) {
+  const key = env("BREVO_API_KEY");
+  if (!key || !entry.email) return false;
+  const m = ticketMail(entry, ev);
+  const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({
+      sender: { name: "POWERHOUSE", email: env("MAIL_FROM") || "tickets@powerhouseministries.de" },
+      replyTo: { email: env("MAIL_REPLY_TO") || "powerrhouseministries@gmail.com", name: "POWERHOUSE Team" },
+      to: [{ email: entry.email, name: entry.name }],
+      subject: m.subject, htmlContent: m.html, textContent: m.text, tags: ["ticket"],
+    }),
+  });
+  if (!r.ok) { console.error("brevo", r.status, (await r.text()).slice(0, 300)); return false; }
+  return true;
+}
+
+export async function findTicket(code) {
+  if (!/^PH-[A-Z0-9]{5}$/.test(code || "")) return null;
+  const st = await store("registrations");
+  const keys = await listKeys(st, "reg/");
+  const k = keys.find((x) => x.includes(`-${code}_`));
+  if (!k) return null;
+  const entry = await st.get(k, { type: "json" });
+  return entry ? { key: k, entry } : null;
 }
