@@ -885,7 +885,8 @@ dialog.small .dlg{min-height:0!important;padding-bottom:20px!important}
             <label class="check" id="e-rm-wrap" hidden><input type="checkbox" id="e-rm"> Plakat entfernen</label>
           </div>
         </div>
-        <label class="check s4"><input type="checkbox" id="e-pub" checked> Auf der Website anzeigen <small class="muted">(aus = Entwurf, nur hier sichtbar)</small></label>
+        <label class="check s2"><input type="checkbox" id="e-pub" checked> Auf der Website anzeigen <small class="muted">(aus = ausgeblendet, nur hier sichtbar)</small></label>
+        <label class="f s2" for="e-from">Erst sichtbar ab <small class="muted">(leer = sofort nach „Live schalten“)</small><input id="e-from" type="date"></label>
       </div>
       <div class="row" style="margin-top:18px">
         <button class="btn" type="submit" id="e-save">Speichern</button>
@@ -1329,7 +1330,8 @@ function eventRow(e, compact) {
   const full = e.mode === "anmeldung" && e.capacity && e.taken >= e.capacity;
   const [mt, mc] = full ? ["Ausgebucht", "red"] : MODE_TXT[e.mode] || ["", "grey"];
   meta.appendChild(el("span", "pill " + mc, mt));
-  if (!e.published) meta.appendChild(el("span", "pill grey", "Entwurf"));
+  if (!e.published) meta.appendChild(el("span", "pill grey", "Ausgeblendet"));
+  else if (e.showFrom && e.showFrom > new Date().toLocaleDateString("sv-SE")) meta.appendChild(el("span", "pill grey", "Sichtbar ab " + fmtDate(e.showFrom)));
   if (e.past) meta.appendChild(el("span", "pill grey", "Vorbei"));
   info.appendChild(meta);
   if (e.mode === "anmeldung" || e.taken) {
@@ -1404,7 +1406,7 @@ function openForm(e) {
   if (e) {
     set("e-title", e.title); set("e-sub", e.subtitle); set("e-date", e.date); set("e-time", e.time); set("e-end", e.endTime);
     set("e-cap", e.capacity); set("e-place", e.place); set("e-addr", e.address); set("e-desc", e.description); set("e-verse", e.verse); set("e-ref", e.verseRef); set("e-until", e.regUntil); set("e-info", e.info); set("e-who", e.who || "alle"); set("e-amin", e.ageMin); set("e-amax", e.ageMax); set("e-price", e.price ? String(e.price).replace(".", ",") : ""); set("e-paynote", e.payNote); set("e-pplink", e.paypalLink); $("e-paypp").checked = e.payPaypal !== false; $("e-paybank").checked = e.payBank !== false;
-    document.querySelector(`input[name=mode][value="${e.mode}"]`).checked = true; $("e-pub").checked = e.published !== false;
+    document.querySelector(`input[name=mode][value="${e.mode}"]`).checked = true; $("e-pub").checked = e.published !== false; $("e-from").value = e.showFrom || "";
   } else { $("e-time").value = "19:30"; }
   const img = e && safeImg(e.image);
   $("e-preview").hidden = !img; if (img) $("e-preview").src = img; $("e-rm-wrap").hidden = !img;
@@ -1433,7 +1435,7 @@ $("ev-form").addEventListener("submit", async (ev) => {
   const event = { id: EDIT?.id, title: $("e-title").value.trim(), subtitle: $("e-sub").value.trim(), date: $("e-date").value, time: $("e-time").value, endTime: $("e-end").value,
     capacity: $("e-cap").value, place: $("e-place").value.trim(), address: $("e-addr").value.trim(), description: $("e-desc").value.trim(),
     verse: $("e-verse").value.trim(), verseRef: $("e-ref").value.trim(), mode: document.querySelector("input[name=mode]:checked").value,
-    published: $("e-pub").checked, removeImage: $("e-rm").checked, regUntil: $("e-until").value, info: $("e-info").value.trim(), who: $("e-who").value, ageMin: $("e-amin").value, ageMax: $("e-amax").value, price: $("e-price").value, payNote: $("e-paynote").value.trim(), paypalLink: $("e-pplink").value.trim(), payPaypal: $("e-paypp").checked, payBank: $("e-paybank").checked };
+    published: $("e-pub").checked, showFrom: $("e-from").value, removeImage: $("e-rm").checked, regUntil: $("e-until").value, info: $("e-info").value.trim(), who: $("e-who").value, ageMin: $("e-amin").value, ageMax: $("e-amax").value, price: $("e-price").value, payNote: $("e-paynote").value.trim(), paypalLink: $("e-pplink").value.trim(), payPaypal: $("e-paypp").checked, payBank: $("e-paybank").checked };
   if (!event.title || !event.date || !event.time) { m.className = "msg err"; m.textContent = "Bitte Titel, Datum und Beginn ausfüllen."; return; }
   if (EDIT && event.capacity && Number(event.capacity) < EDIT.taken) { if (!confirm(`Es sind schon ${EDIT.taken} Personen angemeldet. Trotzdem auf ${event.capacity} Plätze begrenzen?`)) return; }
   const btn = $("e-save"); btn.disabled = true; btn.textContent = "Speichert …";

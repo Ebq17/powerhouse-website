@@ -1,5 +1,5 @@
 // POST /api/register – Anmeldung zu einem Event, mit Platzlimit
-import { json, readBody, clean, oneOf, GENDERS, AGES, loadEvents, isPast, publicEvent, takenSeats, store, ticketCode, sendTicketMail, loadDonate, payInfo } from "../lib/core.mjs";
+import { isVisible, json, readBody, clean, oneOf, GENDERS, AGES, loadEvents, isPast, publicEvent, takenSeats, store, ticketCode, sendTicketMail, loadDonate, payInfo } from "../lib/core.mjs";
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -13,7 +13,7 @@ export default async (req) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: "email" }, 400);
 
   const all = await loadEvents();
-  const ev = all.find((e) => e.id === b.eventId && e.published && !isPast(e));
+  const ev = all.find((e) => e.id === b.eventId && isVisible(e) && !isPast(e));
   if (!ev) return json({ error: "event" }, 404);
   const pub = publicEvent(ev, await takenSeats(ev.id));
   if (pub.status !== "anmeldung") return json({ error: pub.status }, 409);

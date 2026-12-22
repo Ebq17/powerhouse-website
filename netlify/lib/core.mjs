@@ -72,6 +72,8 @@ export function berlinNow() {
 export const eventEnd = (e) => `${e.date}T${e.endTime || "23:59"}`;
 export const eventStart = (e) => `${e.date}T${e.time || "00:00"}`;
 export const isPast = (e, now = berlinNow()) => eventEnd(e) < now;
+// Erst ab diesem Tag auf der Website sichtbar (leer = sofort)
+export const isVisible = (e, now = berlinNow()) => e.published !== false && (!e.showFrom || now.slice(0, 10) >= e.showFrom);
 
 /* ── Events ───────────────────────────────────────────────────── */
 const SEED = [{

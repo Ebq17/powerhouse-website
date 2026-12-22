@@ -574,11 +574,12 @@ function renderFooter(e) {
 }
 
 const PREVIEW = /[?&]vorschau\b/.test(location.search);
-function showPreviewBar(ok) {
+function showPreviewBar(ok, later = []) {
   const b = document.createElement("div");
   b.setAttribute("role", "status");
   b.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#C8102E;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;box-shadow:0 -4px 16px rgba(0,0,0,.2)";
   b.append(ok ? "VORSCHAU – so sieht die Seite mit deinen Änderungen aus. Für Besucher ist das noch nicht sichtbar." : "Vorschau nicht möglich – bitte zuerst im Admin-Bereich anmelden.");
+  if (ok && later.length) { const n = document.createElement("span"); n.style.fontWeight = "400"; n.textContent = "Enthält auch: " + later.map((e) => e.title + " (erst ab " + e.showFrom.split("-").reverse().join(".") + " sichtbar)").join(", "); b.append(n); }
   const a = document.createElement("a"); a.href = "/admin/#events"; a.textContent = "Zurück zum Admin"; a.style.cssText = "color:#fff;text-decoration:underline";
   b.append(a); document.body.appendChild(b); document.body.style.paddingBottom = "56px";
 }
@@ -588,7 +589,7 @@ async function load() {
     if (PREVIEW) { let t = null; try { t = sessionStorage.getItem("ph_admin") || localStorage.getItem("ph_team"); } catch {} if (t) hdr["x-ph-preview"] = t; }
     const r = await fetch("/api/events", { cache: "no-store", headers: hdr });
     const d = await r.json(); EVENTS = d.events || [];
-    if (PREVIEW) showPreviewBar(!!d.preview);
+    if (PREVIEW) showPreviewBar(!!d.preview, EVENTS.filter((e) => e.showFrom));
   } catch { EVENTS = []; }
   renderEvent(EVENTS[0]); renderMore(EVENTS.slice(1)); setupForm(); renderFooter(EVENTS[0]);
   if (window.phReveal) window.phReveal();

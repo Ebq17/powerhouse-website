@@ -500,6 +500,7 @@ export default async (req) => {
         paypalLink: /^https:\/\/(www\.)?paypal\.(me|com)\//i.test(clean(e.paypalLink, 200)) ? clean(e.paypalLink, 200) : "",
         capacity: Number.isFinite(cap) && cap > 0 ? cap : null,
         published: e.published !== false,
+        showFrom: isDate(e.showFrom) ? e.showFrom : "",
         image: old?.image || "",
         createdAt: old?.createdAt || new Date().toISOString(),
         updatedAt: new Date().toISOString(),
