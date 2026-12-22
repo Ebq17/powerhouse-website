@@ -180,7 +180,14 @@ footer{background:var(--black);color:rgba(255,255,255,.75);padding-block:64px 40
 .belief .no{font:300 13px/1 var(--display);letter-spacing:.2em;color:var(--ember)}
 .belief h3{font-size:17px;letter-spacing:.14em;line-height:1.4}
 .belief p{margin:0;color:#3D3A36;font-size:15.5px}
-@media (max-width:760px){.beliefs{grid-template-columns:1fr}.belief{padding:24px 20px}}
+.beliefs-toggle{width:100%}
+.beliefs-toggle summary{list-style:none;cursor:pointer;display:none}
+.beliefs-toggle summary::-webkit-details-marker{display:none}
+@media (max-width:760px){.beliefs{grid-template-columns:1fr}.belief{padding:24px 20px}
+  .beliefs-toggle summary{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding:16px 18px;border:1px solid var(--ink);font:400 13px/1 var(--display);text-transform:uppercase;letter-spacing:.16em;text-align:left}
+  .beliefs-toggle summary span{color:var(--muted);text-transform:none;letter-spacing:0}
+  .beliefs-toggle summary::after{content:"+";font-size:20px;line-height:1}
+  .beliefs-toggle[open] summary::after{content:"–"}}
 
 .ev-empty{max-width:640px;margin:0 auto}
 .status{display:inline-flex;align-items:center;gap:10px;font:400 13px/1 var(--display);text-transform:uppercase;letter-spacing:.2em}
@@ -238,33 +245,12 @@ footer{background:var(--black);color:rgba(255,255,255,.75);padding-block:64px 40
       <a class="btn line" href="gebet/">Gebetsanliegen</a>
     </div>
   </div>
-  <a class="scroll" href="#ueber-uns" aria-label="Weiter nach unten">
+  <a class="scroll" href="#event" aria-label="Weiter nach unten">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
   </a>
 </div>
 
 <main>
-<section id="ueber-uns" class="beliefs-sec">
-  <div class="wrap center">
-    <p class="eyebrow">Über uns</p>
-    <h2>Wofür wir stehen und was wir glauben</h2>
-    <p class="prose">POWERHOUSE bringt Christen aus verschiedenen Gemeinden zusammen, um gemeinsam zu beten. Unser Herzenswunsch ist, dass die Kirchen in unseren Städten zusammenwachsen und als eine Familie in Jesus eins werden. Gemeinsam stehen wir im Gebet für unsere Stadt und die Menschen um uns herum ein. Gerade sind wir vor allem in Mainz und Wiesbaden unterwegs und rufen alle zusammen, die mitbeten möchten. Jeder ist herzlich willkommen.</p>
-    <div class="beliefs">
-        <div class="belief"><span class="no">01</span><h3>Der eine Gott in drei Personen (Dreieinigkeit)</h3><p>Wir glauben an den einen wahren Gott, der in drei Personen existiert – als Vater, Sohn und Heiliger Geist, die eins im Wesen sind. Gott ist also keine einzelne Person, sondern offenbart sich in dieser dreifaltigen Einigkeit.</p></div>
-        <div class="belief"><span class="no">02</span><h3>Die Heilige Schrift</h3><p>Wir glauben, dass die Bibel von Gott inspiriert und unfehlbar ist und als maßgebliche Grundlage für unseren Glauben dient.</p></div>
-        <div class="belief"><span class="no">03</span><h3>Jesus Christus</h3><p>Wir glauben an Jesus Christus, den einziggeborenen Sohn Gottes. Er wurde von einer Jungfrau geboren, starb stellvertretend für unsere Sünden am Kreuz, ist auferstanden und wird wiederkommen.</p></div>
-        <div class="belief"><span class="no">04</span><h3>Mensch, Sünde und Erlösung</h3><p>Der Mensch wurde als Ebenbild Gottes geschaffen, kam jedoch durch den Sündenfall in die Sünde. Die Errettung geschieht allein aus Gnade durch den persönlichen Glauben an Jesus Christus und sein Sühneopfer, und nicht durch äußere Handlungen.</p></div>
-        <div class="belief"><span class="no">05</span><h3>Wassertaufe</h3><p>Wir praktizieren die Wassertaufe durch Untertauchen als biblischen Schritt des Gehorsams. Dabei betonen wir klar, dass die Taufe allein den Menschen nicht errettet, sondern die Errettung ausschließlich durch den Glauben an Jesus Christus empfangen wird.</p></div>
-        <div class="belief"><span class="no">06</span><h3>Gaben des Heiligen Geistes</h3><p>Wir glauben an das kraftvolle Wirken und an alle Gaben des Heiligen Geistes, die den Gläubigen heute geschenkt sind.</p></div>
-        <div class="belief"><span class="no">07</span><h3>Zungensprache</h3><p>Wir glauben an die Zungensprache als einen geistlichen Ausdruck und ein Zeichen des Wirkens des Heiligen Geistes im Leben der Gläubigen.</p></div>
-        <div class="belief"><span class="no">08</span><h3>Göttliche Heilung</h3><p>Wir glauben an göttliche Heilung von Krankheiten durch die Kraft und das Sühnewerk Jesu Christi.</p></div>
-    </div>
-  </div>
-  </div>
-</section>
-
-<hr class="rule">
-
 <section id="event">
   <div class="wrap" id="event-box">
     <div class="center"><p class="eyebrow">Events werden geladen …</p></div>
@@ -392,6 +378,27 @@ footer{background:var(--black);color:rgba(255,255,255,.75);padding-block:64px 40
   </div>
 </div>
 
+<section id="ueber-uns" class="beliefs-sec">
+  <div class="wrap center">
+    <p class="eyebrow">Über uns</p>
+    <h2>Wofür wir stehen und was wir glauben</h2>
+    <p class="prose">POWERHOUSE bringt Christen aus verschiedenen Gemeinden zusammen, um gemeinsam zu beten. Unser Herzenswunsch ist, dass die Kirchen in unseren Städten zusammenwachsen und als eine Familie in Jesus eins werden. Gemeinsam stehen wir im Gebet für unsere Stadt und die Menschen um uns herum ein. Gerade sind wir vor allem in Mainz und Wiesbaden unterwegs und rufen alle zusammen, die mitbeten möchten. Jeder ist herzlich willkommen.</p>
+    <details class="beliefs-toggle" open>
+      <summary>Woran wir glauben <span>(8 Punkte)</span></summary>
+    <div class="beliefs">
+        <div class="belief"><span class="no">01</span><h3>Der eine Gott in drei Personen (Dreieinigkeit)</h3><p>Wir glauben an den einen wahren Gott, der in drei Personen existiert – als Vater, Sohn und Heiliger Geist, die eins im Wesen sind. Gott ist also keine einzelne Person, sondern offenbart sich in dieser dreifaltigen Einigkeit.</p></div>
+        <div class="belief"><span class="no">02</span><h3>Die Heilige Schrift</h3><p>Wir glauben, dass die Bibel von Gott inspiriert und unfehlbar ist und als maßgebliche Grundlage für unseren Glauben dient.</p></div>
+        <div class="belief"><span class="no">03</span><h3>Jesus Christus</h3><p>Wir glauben an Jesus Christus, den einziggeborenen Sohn Gottes. Er wurde von einer Jungfrau geboren, starb stellvertretend für unsere Sünden am Kreuz, ist auferstanden und wird wiederkommen.</p></div>
+        <div class="belief"><span class="no">04</span><h3>Mensch, Sünde und Erlösung</h3><p>Der Mensch wurde als Ebenbild Gottes geschaffen, kam jedoch durch den Sündenfall in die Sünde. Die Errettung geschieht allein aus Gnade durch den persönlichen Glauben an Jesus Christus und sein Sühneopfer, und nicht durch äußere Handlungen.</p></div>
+        <div class="belief"><span class="no">05</span><h3>Wassertaufe</h3><p>Wir praktizieren die Wassertaufe durch Untertauchen als biblischen Schritt des Gehorsams. Dabei betonen wir klar, dass die Taufe allein den Menschen nicht errettet, sondern die Errettung ausschließlich durch den Glauben an Jesus Christus empfangen wird.</p></div>
+        <div class="belief"><span class="no">06</span><h3>Gaben des Heiligen Geistes</h3><p>Wir glauben an das kraftvolle Wirken und an alle Gaben des Heiligen Geistes, die den Gläubigen heute geschenkt sind.</p></div>
+        <div class="belief"><span class="no">07</span><h3>Zungensprache</h3><p>Wir glauben an die Zungensprache als einen geistlichen Ausdruck und ein Zeichen des Wirkens des Heiligen Geistes im Leben der Gläubigen.</p></div>
+        <div class="belief"><span class="no">08</span><h3>Göttliche Heilung</h3><p>Wir glauben an göttliche Heilung von Krankheiten durch die Kraft und das Sühnewerk Jesu Christi.</p></div>
+    </div>
+    </details>
+  </div>
+</section>
+
 <section class="follow">
   <div class="wrap center">
     <p class="eyebrow">Neue Events &amp; freie Plätze</p>
@@ -436,6 +443,7 @@ footer{background:var(--black);color:rgba(255,255,255,.75);padding-block:64px 40
 
 <script src="/assets/motion.js"></script>
 <script src="/assets/mobile.js"></script>
+<script>(function(){var d=document.querySelector(".beliefs-toggle");if(d&&matchMedia("(max-width:760px)").matches)d.removeAttribute("open");})();</script>
 <script src="/assets/i18n.js"></script>
 <script>
 const INSTA = "https://www.instagram.com/__powerhousee/";
