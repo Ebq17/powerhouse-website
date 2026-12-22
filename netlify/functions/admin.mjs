@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import {
   json, readBody, clean, oneOf, MODES, store, listKeys, getMany, rid,
-  loadEvents, saveEvents, takenSeats, isPast, checkPassword, makeToken, session, mailConfigured, sendTicketMail, sendMail, welcomeMail, simpleMail, adminInbox, SITE,
+  loadEvents, saveEvents, takenSeats, isPast, checkPassword, makeToken, session, mailConfigured, sendTicketMail, sendPaymentReceipt, sendMail, welcomeMail, simpleMail, adminInbox, SITE,
   driveSend, driveConfigured, DOC_CATS, DEFAULT_LINKS, buildBackup,
   ROLES, loadContent, hashPw, verifyPw, loadUsers, saveUsers, publicUser,
   TASK_STATUS, TASK_AREAS, CAL_TYPES, loadTeamItems, icalKey,
@@ -521,8 +521,14 @@ export default async (req) => {
       const entry = await rst.get(clean(b.key, 300), { type: "json" });
       if (!entry) return json({ error: "nicht_gefunden" }, 404);
       const next = { ...entry, paidAt: b.paid ? new Date().toISOString() : "", paidBy: b.paid ? me.name : "", paidVia: b.paid ? clean(b.via, 20) : "" };
+      let receipt = false;
+      if (b.paid && b.notify !== false && !entry.receiptAt && next.email) {
+        const ev = (await loadEvents()).find((x) => x.id === next.eventId);
+        if (ev) try { receipt = await sendPaymentReceipt(next, ev); } catch (err) { console.error("receipt", err); }
+        if (receipt) next.receiptAt = new Date().toISOString();
+      }
       await rst.setJSON(b.key, next);
-      return json({ ok: true, entry: { ...next, key: b.key } });
+      return json({ ok: true, receipt, entry: { ...next, key: b.key } });
     }
 
     case "resendTicket": {

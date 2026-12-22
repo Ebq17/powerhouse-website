@@ -1444,7 +1444,9 @@ function renderRegs() {
     if (paidCol) { const td = el("td"); const lab = el("label", "check"); const cb = el("input"); cb.type = "checkbox"; cb.checked = !!x.paidAt; cb.disabled = RO();
       const amt = (e.price * (x.persons || 1)).toFixed(2).replace(".", ",") + " €";
       lab.append(cb, " " + (x.paidAt ? "✓ " + amt : amt)); lab.title = x.paidAt ? "Bestätigt von " + (x.paidBy || "?") + " am " + fmtTs(x.paidAt) : "Haken setzen, sobald das Geld da ist";
-      cb.onchange = async () => { try { const d = await api("setPaid", { key: x.key, paid: cb.checked }); Object.assign(x, d.entry); renderRegs(); toast(cb.checked ? "Als bezahlt markiert" : "Zahlung zurückgesetzt"); } catch { cb.checked = !cb.checked; toast("Speichern fehlgeschlagen"); } };
+      cb.onchange = async () => { let via = "";
+        if (cb.checked) { via = prompt("Wie wurde bezahlt? paypal, bank oder bar\n(Die Person bekommt automatisch eine Zahlungsbestätigung per E-Mail.)", "paypal"); if (via === null) { cb.checked = false; return; } via = via.trim().toLowerCase(); }
+        try { const d = await api("setPaid", { key: x.key, paid: cb.checked, via }); Object.assign(x, d.entry); renderRegs(); toast(cb.checked ? (d.receipt ? "Bezahlt ✓ – Bestätigung an " + x.email + " gesendet" : "Als bezahlt markiert") : "Zahlung zurückgesetzt"); } catch { cb.checked = !cb.checked; toast("Speichern fehlgeschlagen"); } };
       td.appendChild(lab); tr.appendChild(td); }
     const td = el("td", "noprint"); const del = el("button", "x", "Löschen"); del.type = "button";
     del.onclick = async () => { if (!confirm(`Anmeldung von ${x.name} (${x.code}) löschen? Der Platz wird wieder frei.`)) return;

@@ -576,3 +576,35 @@ function payMailBlock(pay, entry) {
       <p style="margin:0;font:400 12px/1.5 Arial,sans-serif;color:#8A867F">Mit der Banking-App scannen, dann ist alles schon ausgefüllt.</p></td></tr>` : ""}
   </table></td></tr>`;
 }
+
+/* ── Zahlungsbestätigung (Beleg) nach „Bezahlt“ ───────────────── */
+export async function sendPaymentReceipt(entry, ev) {
+  const key = env("BREVO_API_KEY");
+  if (!key || !entry.email) return false;
+  const price = Number(ev.price) || 0, persons = Math.max(1, parseInt(entry.persons, 10) || 1), amount = price * persons;
+  const via = { paypal: "PayPal", bank: "Überweisung", bar: "Bar", karte: "Karte / Apple Pay" }[entry.paidVia] || "";
+  const d = new Date(entry.paidAt || Date.now()).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" });
+  const beleg = "B-" + entry.code.replace("PH-", "") + "-" + (entry.paidAt || "").slice(0, 10).replace(/-/g, "");
+  const r = (k, v) => `<tr><td style="padding:10px 0;border-bottom:1px solid #ECEAE6;font:500 11px/1.4 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8A867F;width:42%">${k}</td><td style="padding:10px 0;border-bottom:1px solid #ECEAE6;font:400 15px/1.5 Arial,sans-serif;color:#161616">${v}</td></tr>`;
+  const m = simpleMail({
+    kicker: "Zahlung erhalten", title: `Danke, ${entry.name.split(" ")[0]}!`,
+    paragraphs: [
+      `Wir haben deinen Teilnahmebeitrag für <b>${esc(ev.title)}</b> erhalten. Vielen Dank, wir freuen uns auf dich!`,
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:2px solid #161616">${r("Beleg-Nr.", esc(beleg))}${r("Datum", d)}${r("Ticket", esc(entry.code))}${r("Name", esc(entry.name))}${r("Leistung", `Teilnahmebeitrag ${esc(ev.title)}, ${esc(longDate(ev.date))}`)}${r("Personen", `${persons} × ${euro(price)}`)}${via ? r("Bezahlt per", via) : ""}${r("Betrag", `<b>${euro(amount)}</b>`)}</table>`,
+      `<span style="font-size:13px;color:#8A867F">Diese E-Mail ist deine Zahlungsbestätigung. Bitte bewahre sie auf. Dein Ticket bleibt gleich: Zeig einfach den QR-Code aus deiner Ticket-Mail am Eingang.</span>`,
+    ],
+    button: "Mein Ticket ansehen", buttonUrl: ticketUrl(entry.code),
+    footer: "Du bekommst diese E-Mail, weil du einen Teilnahmebeitrag an POWERHOUSE bezahlt hast.",
+  });
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST", headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({
+      sender: { name: "POWERHOUSE", email: env("MAIL_FROM") || "tickets@powerhouseministries.de" },
+      replyTo: { email: env("MAIL_REPLY_TO") || "powerrhouseministries@gmail.com", name: "POWERHOUSE Team" },
+      ...(mailBcc(entry.email) ? { bcc: [{ email: mailBcc(entry.email), name: "POWERHOUSE Kopie" }] } : {}),
+      to: [{ email: entry.email, name: entry.name }], subject: `Zahlung erhalten – ${ev.title} (${euro(amount)})`,
+      htmlContent: m.html, textContent: m.text, tags: ["zahlung"],
+    }),
+  }).catch(() => null);
+  return !!(res && res.ok);
+}
