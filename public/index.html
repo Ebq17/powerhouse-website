@@ -573,10 +573,22 @@ function renderFooter(e) {
   $("band-eyebrow").textContent = fmtDate(e.date, true) + " · " + e.time + " Uhr";
 }
 
+const PREVIEW = /[?&]vorschau\b/.test(location.search);
+function showPreviewBar(ok) {
+  const b = document.createElement("div");
+  b.setAttribute("role", "status");
+  b.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#C8102E;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;box-shadow:0 -4px 16px rgba(0,0,0,.2)";
+  b.append(ok ? "VORSCHAU – so sieht die Seite mit deinen Änderungen aus. Für Besucher ist das noch nicht sichtbar." : "Vorschau nicht möglich – bitte zuerst im Admin-Bereich anmelden.");
+  const a = document.createElement("a"); a.href = "/admin/#events"; a.textContent = "Zurück zum Admin"; a.style.cssText = "color:#fff;text-decoration:underline";
+  b.append(a); document.body.appendChild(b); document.body.style.paddingBottom = "56px";
+}
 async function load() {
   try {
-    const r = await fetch("/api/events", { cache: "no-store" });
+    const hdr = {};
+    if (PREVIEW) { let t = null; try { t = sessionStorage.getItem("ph_admin") || localStorage.getItem("ph_team"); } catch {} if (t) hdr["x-ph-preview"] = t; }
+    const r = await fetch("/api/events", { cache: "no-store", headers: hdr });
     const d = await r.json(); EVENTS = d.events || [];
+    if (PREVIEW) showPreviewBar(!!d.preview);
   } catch { EVENTS = []; }
   renderEvent(EVENTS[0]); renderMore(EVENTS.slice(1)); setupForm(); renderFooter(EVENTS[0]);
   if (window.phReveal) window.phReveal();
@@ -618,6 +630,7 @@ $("ticket-form").addEventListener("submit", async (e) => {
   }
   const body = { eventId: $("f-event").value, name, persons, gender: document.querySelector('input[name="gender"]:checked').value,
     age: $("f-age").value, ageNum: $("f-agenum").value, church: $("f-church").value, email: mail.value.trim(), website: e.target.website.value };
+  if (PREVIEW) { alert("Das ist nur die Vorschau – hier werden keine Anmeldungen gespeichert."); return; }
   const btn = $("f-submit"); btn.disabled = true; btn.textContent = "Wird gesendet …";
   try {
     const res = await fetch("/api/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });

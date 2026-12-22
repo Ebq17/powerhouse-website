@@ -1,10 +1,14 @@
 // GET /api/events – kommende, veröffentlichte Events (ohne persönliche Daten)
-import { json, loadEvents, isPast, publicEvent, takenSeats } from "../lib/core.mjs";
+// Mit Header x-ph-preview: <Team-Token> → Entwurf (noch nicht live) für die Vorschau
+import { json, loadEvents, loadDraftEvents, session, isPast, publicEvent, takenSeats } from "../lib/core.mjs";
 
-export default async () => {
-  const all = await loadEvents();
+export default async (req) => {
+  let preview = false;
+  const tok = req.headers.get("x-ph-preview");
+  if (tok) preview = !!(await session(tok));
+  const all = preview ? await loadDraftEvents() : await loadEvents();
   const upcoming = all.filter((e) => e.published && !isPast(e)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   const events = await Promise.all(upcoming.map(async (e) => publicEvent(e, e.mode === "anmeldung" ? await takenSeats(e.id) : 0)));
-  return json({ events });
+  return json({ events, preview });
 };
 export const config = { path: "/api/events" };

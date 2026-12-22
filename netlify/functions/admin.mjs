@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import {
   json, readBody, clean, oneOf, MODES, store, listKeys, getMany, rid,
   loadEvents, saveEvents, takenSeats, isPast, checkPassword, makeToken, session, mailConfigured, sendTicketMail, sendPaymentReceipt, sendMail, welcomeMail, simpleMail, adminInbox, SITE,
-  driveSend, driveConfigured, DOC_CATS, DEFAULT_LINKS, buildBackup,
+  driveSend, driveConfigured, loadDraft, loadDraftEvents, saveDraft, discardDraft, draftChanges, DOC_CATS, DEFAULT_LINKS, buildBackup,
   ROLES, loadContent, hashPw, verifyPw, loadUsers, saveUsers, publicUser,
   TASK_STATUS, TASK_AREAS, CAL_TYPES, loadTeamItems, icalKey,
   normPhone, vapidKeys, savePushSub, removePushSub, pushCount, sendPush, recipients,
@@ -26,7 +26,7 @@ const notify = async (uids, payload) => { try { await sendPush(uids, payload); }
 // „Nur ansehen“: darf lesen, kommentieren, eigene Aufgaben abhaken, eigenes Konto pflegen
 const READ_OK = new Set(["me", "team", "tasks", "calendar", "projects", "data", "docs", "getDoc", "content", "commentTask", "saveTask",
   "changePassword", "saveMyPhone", "pushInfo", "pushSubscribe", "pushUnsubscribe", "pushTest"]);
-const ADMIN_ONLY = new Set(["inviteUser", "saveContent", "approveUser", "rejectUser", "makeResetLink", "users", "saveUser", "deleteUser", "saveDonate", "backup", "backupToDrive", "renewIcal"]);
+const ADMIN_ONLY = new Set(["publishDraft", "discardDraft", "inviteUser", "saveContent", "approveUser", "rejectUser", "makeResetLink", "users", "saveUser", "deleteUser", "saveDonate", "backup", "backupToDrive", "renewIcal"]);
 
 const MAX_FILE = 4_200_000; // ca. 4 MB pro Datei (Grenze der Server-Funktion)
 const safeName = (n) => clean(n, 140).replace(/[\\/:*?"<>|]+/g, "_") || "datei";
@@ -461,21 +461,25 @@ export default async (req) => {
     case "renewIcal":
       return json({ icalKey: await icalKey(true) });
     case "data": {
-      const events = await loadEvents();
+      const live = await loadEvents();
+      const draft = await loadDraft();
+      const events = draft ? draft.events : live;
+      const changes = draftChanges(live, draft);
+      const draftInfo = changes.length ? { changes, updatedAt: draft.updatedAt, updatedBy: draft.updatedBy } : null;
       const withSeats = await Promise.all(events.map(async (e) => ({ ...e, taken: await takenSeats(e.id), past: isPast(e) })));
       // Gebetsanliegen und Anmeldungen (persönliche Daten) nur für Leute mit Bearbeiten-Recht
-      if (me.role === "lesen") return json({ events: withSeats, prayers: [], registrations: [], restricted: true });
+      if (me.role === "lesen") return json({ events: withSeats, draft: draftInfo, prayers: [], registrations: [], restricted: true });
       const pst = await store("prayers");
       const prayers = await getMany(pst, await listKeys(pst, "p/"));
       const rst = await store("registrations");
       const registrations = await getMany(rst, await listKeys(rst, "reg/"));
-      return json({ events: withSeats, prayers, registrations });
+      return json({ events: withSeats, draft: draftInfo, prayers, registrations });
     }
 
     case "saveEvent": {
       const e = b.event || {};
       if (!clean(e.title) || !isDate(e.date) || !isTime(e.time)) return json({ error: "pflichtfelder" }, 400);
-      const list = await loadEvents();
+      const list = await loadDraftEvents();
       const old = list.find((x) => x.id === e.id);
       const cap = parseInt(e.capacity, 10);
       const ev = {
@@ -512,8 +516,8 @@ export default async (req) => {
         ev.image = `/api/image/${imgId}`;
       }
       const next = old ? list.map((x) => (x.id === ev.id ? ev : x)) : [...list, ev];
-      await saveEvents(next);
-      return json({ ok: true, event: ev });
+      await saveDraft(next, me.name);
+      return json({ ok: true, event: ev, draft: true });
     }
 
     case "setPaid": {
@@ -543,13 +547,29 @@ export default async (req) => {
       return json({ ok });
     }
 
+    case "publishDraft": {
+      const d = await loadDraft();
+      if (!d) return json({ ok: true, nothing: true });
+      const liveIds = new Set(d.events.map((e) => e.id));
+      await saveEvents(d.events);
+      const rst = await store("registrations");
+      for (const id of d.regDeletes || []) if (!liveIds.has(id)) for (const k of await listKeys(rst, `reg/${id}/`)) await rst.delete(k);
+      await discardDraft();
+      return json({ ok: true });
+    }
+
+    case "discardDraft": {
+      await discardDraft();
+      return json({ ok: true });
+    }
+
     case "deleteEvent": {
-      const list = await loadEvents();
-      await saveEvents(list.filter((x) => x.id !== b.id));
-      if (b.withRegistrations) {
-        const rst = await store("registrations");
-        for (const k of await listKeys(rst, `reg/${b.id}/`)) await rst.delete(k);
-      }
+      const list = await loadDraftEvents();
+      const d = await loadDraft();
+      const regDeletes = [...(d?.regDeletes || [])];
+      if (b.withRegistrations && !regDeletes.includes(b.id)) regDeletes.push(String(b.id));
+      // Anmeldungen werden erst beim Live-Schalten gelöscht
+      await saveDraft(list.filter((x) => x.id !== b.id), me.name, regDeletes);
       return json({ ok: true });
     }
 

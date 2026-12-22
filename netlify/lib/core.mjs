@@ -99,6 +99,41 @@ export async function saveEvents(list) {
   await st.setJSON("all", list);
 }
 
+/* ── Entwurf: Änderungen an Events gehen erst live, wenn ein Admin „Live schalten“ klickt ── */
+// Entwurf = { events: [...], regDeletes: [eventId, ...], updatedAt, updatedBy }
+export async function loadDraft() {
+  const st = await store("events");
+  const d = await st.get("draft", { type: "json" });
+  return d && Array.isArray(d.events) ? d : null;
+}
+export async function loadDraftEvents() {
+  const d = await loadDraft();
+  return d ? d.events : await loadEvents();
+}
+export async function saveDraft(events, by = "", regDeletes) {
+  const st = await store("events");
+  const old = await loadDraft();
+  await st.setJSON("draft", { events, regDeletes: regDeletes || old?.regDeletes || [], updatedAt: new Date().toISOString(), updatedBy: by });
+}
+export async function discardDraft() {
+  const st = await store("events");
+  await st.delete("draft");
+}
+// Was ist im Entwurf anders als live?
+export function draftChanges(live, draft) {
+  if (!draft) return [];
+  const L = new Map(live.map((e) => [e.id, e])), out = [];
+  const strip = (e) => JSON.stringify({ ...e, updatedAt: "", createdAt: "" });
+  for (const e of draft.events) {
+    const o = L.get(e.id);
+    if (!o) out.push({ id: e.id, title: e.title, kind: "neu" });
+    else if (strip(o) !== strip(e)) out.push({ id: e.id, title: e.title, kind: "geändert" });
+  }
+  const D = new Set(draft.events.map((e) => e.id));
+  for (const e of live) if (!D.has(e.id)) out.push({ id: e.id, title: e.title, kind: "gelöscht" });
+  return out;
+}
+
 // Belegte Plätze: Personenanzahl steckt im Schlüssel → kein Nachladen nötig.
 export async function takenSeats(eventId) {
   const st = await store("registrations");

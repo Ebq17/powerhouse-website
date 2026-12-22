@@ -524,6 +524,7 @@ dialog.small .dlg{min-height:0!important;padding-bottom:20px!important}
 .mday .it{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--paper);border-left:3px solid var(--ink);cursor:pointer;font-size:14px;min-width:0}
 .mday .it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mday .it .tm{color:var(--muted);font-size:12px;flex:none}
+.draftbar{display:flex;gap:20px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-left:4px solid var(--ember);background:#FFF7F7}.draftbtns{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -829,6 +830,14 @@ dialog.small .dlg{min-height:0!important;padding-bottom:20px!important}
 <!-- Events -->
 <div class="page" id="tab-events" hidden>
   <div class="card-head"><div><p class="eyebrow">Programme planen</p><h1>Events</h1></div><button class="btn" id="ev-new" type="button">+ Neues Event</button></div>
+
+  <div class="card draftbar" id="ev-draft" hidden>
+    <div><p class="eyebrow" style="color:var(--ember)">Noch nicht live</p><h2 style="margin:4px 0 6px">Du hast Änderungen, die Besucher noch nicht sehen</h2>
+      <ul id="ev-draft-list" class="muted" style="margin:0 0 6px;padding-left:18px"></ul><p class="muted" id="ev-draft-meta" style="margin:0"></p></div>
+    <div class="draftbtns"><a class="btn ghost" id="ev-preview" href="/?vorschau" target="_blank" rel="noopener">Vorschau ansehen</a>
+      <button class="btn" type="button" id="ev-publish">Live schalten</button>
+      <button class="btn ghost red" type="button" id="ev-discard">Änderungen verwerfen</button></div>
+  </div>
 
   <div class="card" id="ev-form-card" hidden>
     <div class="card-head"><h2 id="ev-form-title">Neues Event</h2><button class="x" type="button" id="ev-cancel">Schließen</button></div>
@@ -1339,7 +1348,26 @@ function eventRow(e, compact) {
   }
   return r;
 }
+function renderDraft() {
+  const box = $("ev-draft"); const d = D.draft; box.hidden = !d;
+  if (!d) return;
+  const ul = $("ev-draft-list"); ul.textContent = "";
+  d.changes.forEach((c) => ul.appendChild(el("li", null, `${c.title} – ${c.kind}`)));
+  $("ev-draft-meta").textContent = "Zuletzt bearbeitet" + (d.updatedBy ? " von " + d.updatedBy : "") + (d.updatedAt ? " · " + fmtTs(d.updatedAt) : "");
+  const admin = ME?.role === "admin";
+  $("ev-publish").hidden = !admin; $("ev-discard").hidden = !admin;
+}
+$("ev-publish").addEventListener("click", async () => {
+  if (!confirm("Alle Änderungen jetzt auf powerhouseministries.de veröffentlichen?")) return;
+  const b = $("ev-publish"); b.disabled = true;
+  try { await api("publishDraft"); await reload(); toast("Live geschaltet – die Website ist aktualisiert"); } catch { toast("Live schalten fehlgeschlagen"); } finally { b.disabled = false; }
+});
+$("ev-discard").addEventListener("click", async () => {
+  if (!confirm("Alle Änderungen verwerfen? Die Website bleibt wie sie live ist.")) return;
+  try { await api("discardDraft"); await reload(); toast("Änderungen verworfen"); } catch { toast("Verwerfen fehlgeschlagen"); }
+});
 function renderEvents() {
+  renderDraft();
   const sorted = [...D.events].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   const up = $("ev-up"), past = $("ev-past"); up.textContent = ""; past.textContent = "";
   const u = sorted.filter((e) => !e.past), p = sorted.filter((e) => e.past).reverse();
@@ -1350,8 +1378,8 @@ function renderEvents() {
 }
 async function deleteEvent(e) {
   const n = D.registrations.filter((r) => r.eventId === e.id).length;
-  if (!confirm(`„${e.title}“ endgültig löschen?` + (n ? `\n\nDie ${n} Anmeldungen zu diesem Event werden ebenfalls gelöscht.` : "") + "\n\nDas kann nicht rückgängig gemacht werden.")) return;
-  try { await api("deleteEvent", { id: e.id, withRegistrations: true }); await reload(); toast("Event gelöscht"); } catch { toast("Löschen fehlgeschlagen"); }
+  if (!confirm(`„${e.title}“ endgültig löschen?` + (n ? `\n\nDie ${n} Anmeldungen zu diesem Event werden beim Live schalten ebenfalls gelöscht.` : "") + "\n\nBis zum Live schalten kannst du das noch verwerfen.")) return;
+  try { await api("deleteEvent", { id: e.id, withRegistrations: true }); await reload(); toast("Gelöscht – wird beim Live schalten übernommen"); } catch { toast("Löschen fehlgeschlagen"); }
 }
 function copyInsta(e) {
   const free = e.capacity ? Math.max(0, e.capacity - e.taken) : null;
@@ -1410,7 +1438,7 @@ $("ev-form").addEventListener("submit", async (ev) => {
   const btn = $("e-save"); btn.disabled = true; btn.textContent = "Speichert …";
   try {
     await api("saveEvent", { event, imageData: IMG });
-    $("ev-form-card").hidden = true; await reload(); toast("Event gespeichert – die Website ist aktualisiert");
+    $("ev-form-card").hidden = true; await reload(); toast("Gespeichert – noch nicht live. Oben „Vorschau ansehen“ oder „Live schalten“.");
   } catch (err) { m.className = "msg err"; m.textContent = err.message === "bild_zu_gross" ? "Das Bild ist zu groß." : "Speichern fehlgeschlagen. Bitte prüfen und erneut versuchen."; }
   finally { btn.disabled = false; btn.textContent = "Speichern"; }
 });
