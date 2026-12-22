@@ -343,6 +343,8 @@ export async function buildBackup() {
 /* ── Ticket per E-Mail (Brevo) ────────────────────────────────── */
 export const SITE = "https://powerhouseministries.de";
 export const mailConfigured = () => !!env("BREVO_API_KEY");
+// Kopie jeder verschickten Mail an das POWERHOUSE-Postfach (abschaltbar mit MAIL_BCC=aus)
+const mailBcc = (to) => { const b = (env("MAIL_BCC") || "powerrhouseministries@gmail.com").trim().toLowerCase(); return b === "aus" || b === (to || "").toLowerCase() ? "" : b; };
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const WDL = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 const MON = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
@@ -420,12 +422,14 @@ export async function sendTicketMail(entry, ev) {
   const key = env("BREVO_API_KEY");
   if (!key || !entry.email) return false;
   const m = ticketMail(entry, ev);
+  const entryMail = entry.email;
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({
       sender: { name: "POWERHOUSE", email: env("MAIL_FROM") || "tickets@powerhouseministries.de" },
       replyTo: { email: env("MAIL_REPLY_TO") || "powerrhouseministries@gmail.com", name: "POWERHOUSE Team" },
+      ...(mailBcc(entryMail) ? { bcc: [{ email: mailBcc(entryMail), name: "POWERHOUSE Kopie" }] } : {}),
       to: [{ email: entry.email, name: entry.name }],
       subject: m.subject, htmlContent: m.html, textContent: m.text, tags: ["ticket"],
     }),
@@ -448,6 +452,7 @@ export async function findTicket(code) {
 export async function sendMail({ to, name, subject, html, text, tag = "team" }) {
   const key = env("BREVO_API_KEY");
   if (!key || !to) return false;
+  const entryMail = to;
   let r;
   try { r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
@@ -455,6 +460,7 @@ export async function sendMail({ to, name, subject, html, text, tag = "team" }) 
     body: JSON.stringify({
       sender: { name: "POWERHOUSE", email: env("MAIL_FROM") || "tickets@powerhouseministries.de" },
       replyTo: { email: env("MAIL_REPLY_TO") || "powerrhouseministries@gmail.com", name: "POWERHOUSE Team" },
+      ...(mailBcc(entryMail) ? { bcc: [{ email: mailBcc(entryMail), name: "POWERHOUSE Kopie" }] } : {}),
       to: [{ email: to, name: name || to }], subject, htmlContent: html, textContent: text, tags: [tag],
     }),
   }); } catch (err) { console.error("brevo", err?.message); return false; }
