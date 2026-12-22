@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import {
   json, readBody, clean, oneOf, MODES, store, listKeys, getMany, rid,
-  loadEvents, saveEvents, takenSeats, isPast, checkPassword, makeToken, session, mailConfigured, sendTicketMail,
+  loadEvents, saveEvents, takenSeats, isPast, checkPassword, makeToken, session, mailConfigured, sendTicketMail, sendMail, welcomeMail, SITE,
   driveSend, driveConfigured, DOC_CATS, DEFAULT_LINKS, buildBackup,
   ROLES, loadContent, hashPw, verifyPw, loadUsers, saveUsers, publicUser,
   TASK_STATUS, TASK_AREAS, CAL_TYPES, loadTeamItems, icalKey,
@@ -26,7 +26,7 @@ const notify = async (uids, payload) => { try { await sendPush(uids, payload); }
 // „Nur ansehen“: darf lesen, kommentieren, eigene Aufgaben abhaken, eigenes Konto pflegen
 const READ_OK = new Set(["me", "team", "tasks", "calendar", "projects", "data", "docs", "getDoc", "content", "commentTask", "saveTask",
   "changePassword", "saveMyPhone", "pushInfo", "pushSubscribe", "pushUnsubscribe", "pushTest"]);
-const ADMIN_ONLY = new Set(["saveContent", "approveUser", "rejectUser", "makeResetLink", "users", "saveUser", "deleteUser", "saveDonate", "backup", "backupToDrive", "renewIcal"]);
+const ADMIN_ONLY = new Set(["inviteUser", "saveContent", "approveUser", "rejectUser", "makeResetLink", "users", "saveUser", "deleteUser", "saveDonate", "backup", "backupToDrive", "renewIcal"]);
 
 const MAX_FILE = 4_200_000; // ca. 4 MB pro Datei (Grenze der Server-Funktion)
 const safeName = (n) => clean(n, 140).replace(/[\\/:*?"<>|]+/g, "_") || "datei";
@@ -143,7 +143,7 @@ export default async (req) => {
     }
 
     case "users":
-      return json({ users: (await loadUsers()).map((u) => ({ ...publicUser(u), email: u.email || "", pending: !!u.pending, note: u.note || "", mustChange: !!u.mustChange, createdAt: u.createdAt, resetRequestAt: u.resetRequestAt || "" })) });
+      return json({ users: (await loadUsers()).map((u) => ({ ...publicUser(u), email: u.email || "", pending: !!u.pending, note: u.note || "", mustChange: !!u.mustChange, createdAt: u.createdAt, resetRequestAt: u.resetRequestAt || "", invitedAt: u.invitedAt || "" })) });
 
     case "approveUser": {
       const list = await loadUsers();
@@ -160,6 +160,30 @@ export default async (req) => {
       const list = await loadUsers();
       await saveUsers(list.filter((x) => !(x.id === b.id && x.pending)));
       return json({ ok: true });
+    }
+
+    case "inviteUser": {
+      // Konto mit E-Mail anlegen (oder vorhandenes nehmen) und Willkommens-Mail mit „Passwort festlegen“-Link schicken
+      if (!mailConfigured()) return json({ error: "mail_nicht_eingerichtet" }, 400);
+      const list = await loadUsers();
+      const email = clean(b.email, 200).toLowerCase();
+      if (!isEmail(email)) return json({ error: "email" }, 400);
+      let u = list.find((x) => x.email === email);
+      if (!u) {
+        if (!clean(b.name)) return json({ error: "name" }, 400);
+        let base = email.split("@")[0].toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 30) || "person", username = base, i = 2;
+        while (list.some((x) => x.username === username)) username = base + i++;
+        u = { id: "u-" + rid(5), name: clean(b.name, 60), username, email, bereich: clean(b.bereich, 300), color: "", phone: normPhone(b.phone),
+          role: oneOf(b.role, ROLES, "team"), active: true, pending: false, pw: hashPw(rid(24)), mustChange: false,
+          createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+        list.push(u);
+      }
+      const tok = rid(24);
+      u.resetHash = sha(tok); u.resetExp = new Date(Date.now() + 7 * 24 * 3600_000).toISOString(); u.resetRequestAt = ""; u.invitedAt = new Date().toISOString();
+      await saveUsers(list);
+      const m = welcomeMail({ name: u.name, email: u.email, link: `${SITE}/admin/#reset=${tok}`, roleLabel: { admin: "Admin", team: "Bearbeiten", lesen: "Nur ansehen" }[u.role] || u.role, bereich: u.bereich });
+      const ok = await sendMail({ to: u.email, name: u.name, subject: m.subject, html: m.html, text: m.text, tag: "einladung" });
+      return json({ ok, user: publicUser(u) });
     }
 
     case "makeResetLink": {

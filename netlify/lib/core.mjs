@@ -443,3 +443,60 @@ export async function findTicket(code) {
   const entry = await st.get(k, { type: "json" });
   return entry ? { key: k, entry } : null;
 }
+
+/* ── Allgemeiner Mailversand + Willkommens-Mail ───────────────── */
+export async function sendMail({ to, name, subject, html, text, tag = "team" }) {
+  const key = env("BREVO_API_KEY");
+  if (!key || !to) return false;
+  let r;
+  try { r = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({
+      sender: { name: "POWERHOUSE", email: env("MAIL_FROM") || "tickets@powerhouseministries.de" },
+      replyTo: { email: env("MAIL_REPLY_TO") || "powerrhouseministries@gmail.com", name: "POWERHOUSE Team" },
+      to: [{ email: to, name: name || to }], subject, htmlContent: html, textContent: text, tags: [tag],
+    }),
+  }); } catch (err) { console.error("brevo", err?.message); return false; }
+  if (!r.ok) { console.error("brevo", r.status, (await r.text()).slice(0, 300)); return false; }
+  return true;
+}
+
+export function welcomeMail({ name, email, link, roleLabel, bereich }) {
+  const first = esc(String(name).split(" ")[0]);
+  const html = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Willkommen im POWERHOUSE-Team</title></head>
+<body style="margin:0;padding:0;background:#F2F1EF">
+<div style="display:none;max-height:0;overflow:hidden">Dein Zugang zum POWERHOUSE-Team-Bereich ist fertig. Leg jetzt dein Passwort fest.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F1EF"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF">
+  <tr><td style="background:#0B0B0B;padding:22px 32px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+    <td><img src="${SITE}/images/logo.png" width="40" height="40" alt="" style="display:block;border:0"></td>
+    <td align="right" style="font:500 12px/1 Arial,sans-serif;letter-spacing:.3em;color:#FFFFFF">POWERHOUSE <span style="color:#C8102E">TEAM</span></td></tr></table></td></tr>
+  <tr><td style="padding:40px 32px 10px">
+    <p style="margin:0 0 10px;font:500 11px/1.4 Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#C8102E">Dein Zugang ist fertig</p>
+    <h1 style="margin:0 0 16px;font:300 30px/1.2 Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#161616">Willkommen im Team, ${first}!</h1>
+    <p style="margin:0;font:400 16px/1.7 Arial,sans-serif;color:#4A4743">Für dich wurde ein Konto im POWERHOUSE-Team-Bereich angelegt. Dort planen wir gemeinsam: Aufgaben, Kalender, Events, Dokumente und unsere Vision, alles an einem Ort.</p>
+  </td></tr>
+  <tr><td style="padding:24px 32px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #161616">
+    <tr><td style="padding:16px 22px;border-bottom:1px solid #ECEAE6;font:500 11px/1.4 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8A867F;width:38%">Anmelden mit</td><td style="padding:16px 22px;border-bottom:1px solid #ECEAE6;font:400 15px/1.5 Arial,sans-serif;color:#161616">${esc(email)}</td></tr>
+    <tr><td style="padding:16px 22px;${bereich ? "border-bottom:1px solid #ECEAE6;" : ""}font:500 11px/1.4 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8A867F">Rechte</td><td style="padding:16px 22px;${bereich ? "border-bottom:1px solid #ECEAE6;" : ""}font:400 15px/1.5 Arial,sans-serif;color:#161616">${esc(roleLabel)}</td></tr>
+    ${bereich ? `<tr><td style="padding:16px 22px;font:500 11px/1.4 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8A867F;vertical-align:top">Dein Bereich</td><td style="padding:16px 22px;font:400 15px/1.5 Arial,sans-serif;color:#161616">${esc(bereich)}</td></tr>` : ""}
+  </table></td></tr>
+  <tr><td align="center" style="padding:28px 32px 10px">
+    <a href="${esc(link)}" style="display:inline-block;padding:16px 28px;background:#161616;color:#FFFFFF;font:500 13px/1 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;text-decoration:none">Passwort festlegen &amp; loslegen</a>
+    <p style="margin:14px 0 0;font:400 13px/1.6 Arial,sans-serif;color:#8A867F">Der Link gilt 7 Tage und funktioniert nur einmal.</p>
+  </td></tr>
+  <tr><td style="padding:20px 32px 36px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F1EF"><tr><td style="padding:20px 22px;font:400 14px/1.7 Arial,sans-serif;color:#4A4743">
+    <b style="color:#161616">So geht's</b><br>
+    1. Auf den Knopf tippen und dein eigenes Passwort wählen.<br>
+    2. Danach meldest du dich immer auf <a href="${SITE}/admin/" style="color:#161616">powerhouseministries.de/admin</a> mit deiner E-Mail-Adresse und deinem Passwort an.<br>
+    3. Tipp fürs Handy: Seite öffnen, „Zum Home-Bildschirm“ wählen, dann hast du den Team-Bereich wie eine App.<br><br>
+    Passwort vergessen? Einfach auf der Anmeldeseite „Passwort vergessen“ antippen.
+  </td></tr></table></td></tr>
+  <tr><td style="background:#0B0B0B;padding:26px 32px" align="center">
+    <p style="margin:0;font:400 12px/1.8 Arial,sans-serif;color:#9A968F">POWERHOUSE · Mainz · <a href="${SITE}" style="color:#FFFFFF;text-decoration:none">powerhouseministries.de</a><br>Du bekommst diese E-Mail, weil du ins POWERHOUSE-Team eingeladen wurdest.</p>
+  </td></tr>
+</table></td></tr></table></body></html>`;
+  const text = `Willkommen im Team, ${String(name).split(" ")[0]}!\n\nFür dich wurde ein Konto im POWERHOUSE-Team-Bereich angelegt.\nAnmelden mit: ${email}\n\nPasswort festlegen (Link gilt 7 Tage): ${link}\n\nDanach: ${SITE}/admin/`;
+  return { subject: "Willkommen im POWERHOUSE-Team – dein Zugang ist fertig", html, text };
+}

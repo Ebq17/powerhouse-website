@@ -1988,6 +1988,9 @@ function renderTeam() {
     if (u.resetRequestAt) { st.appendChild(document.createTextNode(" ")); st.appendChild(el("span", "pill red", "Passwort vergessen")); }
     const a = el("td"); a.style.textAlign = "right"; a.style.whiteSpace = "nowrap";
     const r = el("button", "btn " + (u.resetRequestAt ? "" : "ghost ") + "sm", "Reset-Link"); r.type = "button"; r.onclick = () => resetLink(u.id); a.appendChild(r); a.appendChild(document.createTextNode(" "));
+    if (u.email) { const iv = el("button", "btn ghost sm", u.invitedAt ? "Einladung erneut" : "Einladung per E-Mail"); iv.type = "button"; iv.title = "Schickt eine Willkommens-Mail mit Link zum Passwort-Festlegen";
+      iv.onclick = async () => { iv.disabled = true; try { const d = await api("inviteUser", { email: u.email }); toast(d.ok ? "Einladung an " + u.email + " gesendet" : "Senden fehlgeschlagen"); } catch (err) { toast(err.message === "mail_nicht_eingerichtet" ? "E-Mail-Versand ist nicht eingerichtet" : "Senden fehlgeschlagen"); } finally { iv.disabled = false; } };
+      a.append(iv, " "); }
     const b = el("button", "btn ghost sm", "Bearbeiten"); b.type = "button"; b.onclick = () => openUser(u); a.appendChild(b);
     const lg = el("td"); lg.appendChild(el("span", "code", u.username)); if (u.email) { lg.appendChild(el("br")); lg.appendChild(el("span", "muted", u.email)); }
     tr.append(n, lg, el("td", null, ROLE_LABEL[u.role] || u.role), st, a); t.appendChild(tr);
