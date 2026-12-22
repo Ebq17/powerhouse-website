@@ -452,6 +452,8 @@ export async function findTicket(code) {
 
 /* ── Allgemeiner Mailversand + Willkommens-Mail ───────────────── */
 export async function sendMail({ to, name, subject, html, text, tag = "team" }) {
+  // Team-Mails (Einladungen, Registrierung, Freigabe) kommen von team@ – tickets@ ist nur für Tickets
+  const fromEmail = env("MAIL_FROM_TEAM") || "team@powerhouseministries.de";
   const key = env("BREVO_API_KEY");
   if (!key || !to) return false;
   const entryMail = to;
@@ -460,7 +462,7 @@ export async function sendMail({ to, name, subject, html, text, tag = "team" }) 
     method: "POST",
     headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({
-      sender: { name: "POWERHOUSE", email: env("MAIL_FROM") || "tickets@powerhouseministries.de" },
+      sender: { name: "POWERHOUSE Team", email: fromEmail },
       replyTo: { email: env("MAIL_REPLY_TO") || "powerrhouseministries@gmail.com", name: "POWERHOUSE Team" },
       ...(mailBcc(entryMail) ? { bcc: [{ email: mailBcc(entryMail), name: "POWERHOUSE Kopie" }] } : {}),
       to: [{ email: to, name: name || to }], subject, htmlContent: html, textContent: text, tags: [tag],
