@@ -526,6 +526,24 @@ dialog.small .dlg{min-height:0!important;padding-bottom:20px!important}
 .mday .it .tm{color:var(--muted);font-size:12px;flex:none}
 .draftbar{display:flex;gap:20px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-left:4px solid var(--ember);background:#FFF7F7}.draftbtns{display:flex;gap:8px;flex-wrap:wrap}
 .pill-btn{cursor:pointer;background:transparent}.pill-btn:hover:not(:disabled){filter:brightness(.9);text-decoration:underline}.pill-btn:disabled{cursor:default;opacity:.85}
+.ysum{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);background:#fff;padding:10px 14px;margin-bottom:12px}
+.ysum .lbl{font:400 13px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;margin-right:6px}
+.ychip{font-size:12px;padding:4px 9px;font-weight:600;white-space:nowrap}
+.ychip.own{background:#FBEDEF;color:#C8102E}.ychip.ext{background:#EFEAF6;color:#5B3F8A}.ychip.tot{background:var(--ink);color:#fff}.ychip.none{background:var(--paper);color:var(--muted);font-weight:400}
+.ym-ev{display:grid;gap:3px;font-size:12.5px}
+.ym-ev div{display:flex;gap:6px;align-items:baseline;cursor:pointer;min-width:0}
+.ym-ev div:hover b{text-decoration:underline}
+.ym-ev i{width:7px;height:7px;border-radius:50%;flex:none;transform:translateY(-1px)}
+.ym-ev span{color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+.ym-ev b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ce.ext{border-left:3px dashed #7A5BA6;background:#F6F2FB}
+.extlist{display:grid;gap:8px}
+.extlist .xr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);padding:8px 12px}
+.extlist .xr i{width:12px;height:12px;border-radius:50%;flex:none}
+.extlist .xr .sp{flex:1}
+.extform{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.extform .f{flex:1;min-width:180px}
+@media (max-width:640px){.extform .f{min-width:100%}}
 </style>
 </head>
 <body>
@@ -644,19 +662,21 @@ dialog.small .dlg{min-height:0!important;padding-bottom:20px!important}
 <div class="page" id="tab-cal" hidden>
   <div class="card-head">
     <div><p class="eyebrow">Treffen, Schulungen, Proben, Events</p><h1>Kalender</h1></div>
-    <button class="btn rw" id="cl-new" type="button">+ Neuer Termin</button>
+    <div class="row"><button class="btn ghost rw" id="cl-ext" type="button">+ Event von anderen</button><button class="btn rw" id="cl-new" type="button">+ Neuer Termin</button></div>
   </div>
   <div class="card">
     <div class="cal-head">
       <div class="cal-nav"><button class="btn ghost sm" id="cl-prev" type="button" aria-label="Vorheriger Monat">‹</button><h2 id="cl-title"></h2><button class="btn ghost sm" id="cl-next" type="button" aria-label="Nächster Monat">›</button><button class="btn ghost sm" id="cl-today" type="button">Heute</button></div>
-      <div class="legend"><span><i style="background:#7A4FA0"></i>Gebet</span><span><i style="background:#2F5D8A"></i>Lehre</span><span><i style="background:#C8102E"></i>Event</span><span><i style="background:#B26B00"></i>Planung / Deadline</span><span><i style="background:#161616"></i>Treffen</span><span><i style="background:#FFF1CC;border-left:3px solid #C08A00"></i>Aufgabe fällig</span></div>
+      <div class="legend"><span><i style="background:#7A4FA0"></i>Gebet</span><span><i style="background:#2F5D8A"></i>Lehre</span><span><i style="background:#C8102E"></i>Event</span><span><i style="background:#B26B00"></i>Planung / Deadline</span><span><i style="background:#161616"></i>Treffen</span><span><i style="background:#FFF1CC;border-left:3px solid #C08A00"></i>Aufgabe fällig</span><span><i style="background:#fff;border:2px dashed #7A5BA6"></i>Von anderen</span></div>
     </div>
     <div class="cal-tools">
       <div class="seg" role="group" aria-label="Zeitraum" id="cl-vseg"><button type="button" data-v="jahr" aria-pressed="false">Jahr</button><button type="button" data-v="monat" aria-pressed="true">Monat</button><button type="button" data-v="tag" aria-pressed="false">Tag</button></div>
+      <label class="check" style="margin:0"><input type="checkbox" id="cl-showext" checked> Events von anderen zeigen</label>
       <span class="sp"></span>
       <select id="cl-jm" aria-label="Monat wählen"></select><select id="cl-jy" aria-label="Jahr wählen"></select><input type="date" id="cl-jd" aria-label="Tag wählen" hidden>
     </div>
     <div class="monthbar" id="cl-monthbar"></div>
+    <div class="ysum" id="cl-ysum" hidden></div>
     <div class="yr" id="cl-year" hidden></div>
     <div class="dayv" id="cl-day" hidden></div>
     <div class="seg m-only" role="group" aria-label="Ansicht" id="cl-mseg" style="width:100%;grid-template-columns:1fr 1fr"><button type="button" data-v="list" aria-pressed="true">Liste</button><button type="button" data-v="grid" aria-pressed="false">Monat</button></div>
@@ -673,6 +693,21 @@ dialog.small .dlg{min-height:0!important;padding-bottom:20px!important}
         <button class="x adminonly" id="cl-renew" type="button" style="justify-self:start">Neuen Link erzeugen (alter Link funktioniert dann nicht mehr)</button>
       </div>
     </div>
+  </div>
+  <div class="card">
+    <div><p class="eyebrow">Andere Gemeinden, Dachverband, Partner</p><h2>Kalender von anderen einbinden</h2></div>
+    <p class="muted">Füge den Kalender-Link (iCal/ICS) einer anderen Gemeinde oder Organisation ein. Ihre Termine erscheinen dann automatisch hier im Kalender – gestrichelt und in ihrer Farbe – und aktualisieren sich von selbst (ca. alle 3 Stunden). Einzelne große Events kannst du auch über „+ Event von anderen“ von Hand eintragen.</p>
+    <div class="extlist" id="cl-extlist"></div>
+    <form class="extform rw" id="xc-form" novalidate>
+      <label class="f">Name <input id="xc-name" maxlength="60" placeholder="z. B. CLGI Europa"></label>
+      <label class="f" style="flex:2">Kalender-Link (iCal / .ics / webcal://) <input id="xc-url" type="url" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics"></label>
+      <label class="f" style="flex:0 0 auto">Farbe <input id="xc-color" type="color" value="#7A5BA6"></label>
+      <button class="btn" type="submit" id="xc-save">Einbinden</button>
+    </form>
+    <p class="msg" id="xc-msg"></p>
+    <details class="muted"><summary>Wo finde ich den Kalender-Link?</summary>
+      <p><b>Google Kalender:</b> Einstellungen → links den Kalender wählen → „Kalender integrieren“ → „Öffentliche Adresse im iCal-Format“ (oder „Geheime Adresse im iCal-Format“) kopieren.<br><b>Outlook / Microsoft 365:</b> Einstellungen → Kalender → Freigegebene Kalender → „Kalender veröffentlichen“ → ICS-Link kopieren.<br><b>Apple iCloud:</b> Kalender teilen → „Öffentlicher Kalender“ → Link kopieren (webcal://…).<br>Oft steht auf Websites auch „Kalender abonnieren“ – das ist derselbe Link.</p>
+    </details>
   </div>
 </div>
 
@@ -1037,6 +1072,23 @@ dialog.small .dlg{min-height:0!important;padding-bottom:20px!important}
 </form></dialog>
 
 <!-- Dialog: Konto -->
+<dialog id="xe-dlg"><form class="dlg" id="xe-form" method="dialog" novalidate>
+  <div class="dlg-h"><div><p class="eyebrow" style="color:#7A5BA6">Von anderen</p><h2 id="xe-h">Event von anderen</h2></div><button class="x" type="button" data-close>Schließen</button></div>
+  <p class="muted" id="xe-meta" style="margin:0"></p>
+  <div class="fgrid">
+    <label class="f s4">Titel *<input id="xe-title" maxlength="120" required placeholder="z. B. Europäische Jugendkonferenz"></label>
+    <label class="f s4">Veranstalter *<input id="xe-org" maxlength="60" list="xe-orgs" required placeholder="z. B. CLGI Europa, ICF Mainz …"><datalist id="xe-orgs"></datalist></label>
+    <label class="f s2">Datum *<input id="xe-date" type="date" required></label>
+    <label class="f s2">bis (bei mehreren Tagen)<input id="xe-end" type="date"></label>
+    <label class="f s2">Uhrzeit (optional)<input id="xe-time" type="time"></label>
+    <label class="f s2">Ort<input id="xe-place" maxlength="140"></label>
+    <label class="f s4">Link (Website / Anmeldung)<input id="xe-link" type="url" placeholder="https://…"></label>
+    <label class="f s4">Notiz<textarea id="xe-note" rows="3" maxlength="2000" placeholder="z. B. Wir fahren mit 10 Leuten hin, Tickets über …"></textarea></label>
+  </div>
+  <p class="msg" id="xe-msg"></p>
+  <div class="row"><button class="btn" id="xe-save" type="submit">Speichern</button><a class="btn ghost" id="xe-open" href="#" target="_blank" rel="noopener" hidden>Website öffnen</a><span class="sp" style="flex:1"></span><button class="btn ghost red" id="xe-del" type="button" hidden>Löschen</button></div>
+</form></dialog>
+
 <dialog id="us-dlg"><form class="dlg" id="us-form" method="dialog" novalidate>
   <div class="dlg-h"><h2 id="u-h">Person hinzufügen</h2><button class="x" type="button" data-close>Schließen</button></div>
   <div class="fgrid">
@@ -1630,7 +1682,7 @@ const peopleOpts = () => [["alle", "Alle"], ...T.users.map((u) => [u.id, u.name]
 async function loadTeam() {
   try {
     const [tm, tk, cl, pj, ct] = await Promise.all([api("team"), api("tasks"), api("calendar"), api("projects"), api("content")]);
-    T = { ...tm, tasks: tk.tasks, entries: cl.entries, events: cl.events, icalKey: cl.icalKey, projects: pj.projects, content: ct };
+    T = { ...tm, tasks: tk.tasks, entries: cl.entries, events: cl.events, icalKey: cl.icalKey, ext: cl.ext || [], extCals: cl.extCals || [], extStatus: cl.extStatus || [], projects: pj.projects, content: ct };
     ALLUSERS = ME?.role === "admin" ? (await api("users")).users : T.users;
   } catch (e) { if (e.message !== "login") toast("Team-Daten konnten nicht geladen werden."); }
 }
@@ -1771,14 +1823,18 @@ $("t-csend").addEventListener("click", async () => {
 /* ── Kalender ── */
 let CM = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
 const MONL = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+let SHOWEXT = (() => { try { return localStorage.getItem("ph_showext") !== "0"; } catch { return true; } })();
+const EXTC = "#7A5BA6";
+const isExtEntry = (c) => c.type === "Extern";
 function itemsOn(day) {
   const out = [];
-  T.entries.filter((c) => c.date <= day && day <= (c.endDate || c.date)).forEach((c) => out.push({ k: "team", time: c.time, title: c.title, ref: c }));
+  T.entries.filter((c) => c.date <= day && day <= (c.endDate || c.date) && (SHOWEXT || !isExtEntry(c))).forEach((c) => out.push({ k: isExtEntry(c) ? "ext" : "team", time: c.time, title: c.title, org: c.org, ref: c }));
+  if (SHOWEXT) (T.ext || []).filter((x) => x.date <= day && day <= (x.endDate || x.date)).forEach((x) => out.push({ k: "ext", time: x.time, title: x.title, org: x.org, ref: { ...x, sub: true } }));
   T.events.filter((e) => e.date === day).forEach((e) => out.push({ k: "web", time: e.time, title: e.title, ref: e }));
   T.tasks.filter((t) => t.due === day && t.status !== "erledigt").forEach((t) => out.push({ k: "task", time: "", title: "✓ " + t.title, ref: t }));
   return out.sort((a, b) => (a.k === "task") - (b.k === "task") || (a.time || "").localeCompare(b.time || ""));
 }
-function openItem(it) { if (it.k === "team") openCal(it.ref); else if (it.k === "task") openTask(it.ref); else goTab("events"); }
+function openItem(it) { if (it.k === "team") openCal(it.ref); else if (it.k === "ext") openExt(it.ref); else if (it.k === "task") openTask(it.ref); else goTab("events"); }
 let CVIEW = "monat", CD = null;
 const monthKey = (d) => isoDay(d).slice(0, 7);
 function monthTasks(ym) { return T.tasks.filter((t) => t.due && t.due.slice(0, 7) === ym); }
@@ -1794,7 +1850,7 @@ function renderCal() {
   jm.value = String(CM.getMonth()); jy.value = String(CM.getFullYear()); $("cl-jd").value = CD;
   jm.hidden = CVIEW !== "monat"; jy.hidden = CVIEW === "tag"; $("cl-jd").hidden = CVIEW !== "tag";
   const isM = CVIEW === "monat";
-  $("cl-year").hidden = CVIEW !== "jahr"; $("cl-day").hidden = CVIEW !== "tag";
+  $("cl-year").hidden = CVIEW !== "jahr"; $("cl-ysum").hidden = CVIEW !== "jahr"; $("cl-day").hidden = CVIEW !== "tag"; $("cl-showext").checked = SHOWEXT;
   $("cl-prev").setAttribute("aria-label", { jahr: "Vorheriges Jahr", monat: "Vorheriger Monat", tag: "Vorheriger Tag" }[CVIEW]);
   $("cl-next").setAttribute("aria-label", { jahr: "Nächstes Jahr", monat: "Nächster Monat", tag: "Nächster Tag" }[CVIEW]);
   renderMonthBar();
@@ -1815,9 +1871,10 @@ function renderCal() {
     cell.title = "Tag öffnen";
     const items = itemsOn(iso);
     items.slice(0, 3).forEach((it) => {
-      const e = el("div", "ce" + (it.k === "web" ? " web" : it.k === "task" ? " task" : ""));
+      const e = el("div", "ce" + (it.k === "web" ? " web" : it.k === "task" ? " task" : it.k === "ext" ? " ext" : ""));
+      if (it.k === "ext" && it.ref.color) e.style.borderLeftColor = it.ref.color;
       if (it.k === "team") { e.style.borderLeftColor = typeColor(it.ref.type); if (it.ref.type === "Entfällt") e.classList.add("gone"); }
-      if (it.time) e.appendChild(el("span", "tm", it.time)); e.appendChild(document.createTextNode(it.k === "task" ? it.ref.title : it.title)); e.title = (it.time ? it.time + " · " : "") + it.title;
+      if (it.time) e.appendChild(el("span", "tm", it.time)); e.appendChild(document.createTextNode(it.k === "task" ? it.ref.title : it.title)); e.title = (it.time ? it.time + " · " : "") + it.title + (it.org ? " (" + it.org + ")" : "");
       e.onclick = (ev) => { ev.stopPropagation(); openItem(it); }; cell.appendChild(e);
     });
     if (items.length > 3) cell.appendChild(el("span", "more", "+ " + (items.length - 3) + " weitere"));
@@ -1828,13 +1885,16 @@ function renderCal() {
   if (!isM) { $("cl-grid").hidden = true; $("cl-mlist").hidden = true; $("cl-mseg").hidden = true; }
   else { $("cl-grid").hidden = false; $("cl-mseg").hidden = false; }
   const url = location.origin + "/api/team-kalender.ics?k=" + T.icalKey, wc = url.replace(/^https?:/, "webcal:");
+  renderExtCals();
   $("cl-url").textContent = url; $("cl-webcal").href = wc; $("cl-gcal").href = "https://calendar.google.com/calendar/r?cid=" + encodeURIComponent(wc);
 }
 function agendaItems(days) {
   const from = TODAY(), to = addDays(from, days), out = [];
   T.entries.filter((c) => (c.endDate || c.date) >= from && c.date <= to).forEach((c) => out.push({ k: "team", date: c.date < from ? from : c.date, time: c.time, title: c.title, sub: [c.thema, c.place || (c.time ? "" : "Ort & Uhrzeit folgen")].filter(Boolean).join(" · "), ref: c }));
   T.events.filter((e) => e.date >= from && e.date <= to).forEach((e) => out.push({ k: "web", date: e.date, time: e.time, title: e.title, sub: ["Event", e.place].filter(Boolean).join(" · "), ref: e }));
-  return out.sort((a, b) => (a.date + (a.time || "00:00")).localeCompare(b.date + (b.time || "00:00")));
+  if (SHOWEXT) (T.ext || []).filter((x) => (x.endDate || x.date) >= from && x.date <= to).forEach((x) => out.push({ k: "ext", date: x.date < from ? from : x.date, time: x.time, title: x.title, sub: [x.org, x.place].filter(Boolean).join(" · "), org: x.org, ref: { ...x, sub: true } }));
+  out.forEach((it) => { if (it.k === "team" && isExtEntry(it.ref)) { it.k = "ext"; it.org = it.ref.org; it.sub = [it.ref.org, it.ref.place].filter(Boolean).join(" · "); } });
+  return out.filter((it) => SHOWEXT || it.k !== "ext").sort((a, b) => (a.date + (a.time || "00:00")).localeCompare(b.date + (b.time || "00:00")));
 }
 function renderAgenda(box, days, max) {
   box.textContent = ""; const list = agendaItems(days).slice(0, max);
@@ -1844,6 +1904,7 @@ function renderAgenda(box, days, max) {
     const d = pd(it.date); const dd = el("div", "d"); dd.append(el("b", null, String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "."), document.createTextNode(WDL[d.getDay()].slice(0, 2) + (it.time ? " · " + it.time : " · ganztägig")));
     const t = el("div", "t"); t.append(el("b", null, it.title), el("span", "muted", it.sub)); r.append(dd, t);
     if (it.k === "web") r.appendChild(el("span", "pill red", "Website"));
+    else if (it.k === "ext") { const ch = el("span", "tchip", it.org || "Von anderen"); ch.style.background = it.ref.color || EXTC; r.appendChild(ch); }
     else { const ch = el("span", "tchip", it.ref.type); ch.style.background = typeColor(it.ref.type); r.appendChild(ch); }
     box.appendChild(r);
   });
@@ -1873,15 +1934,47 @@ function renderMonthBar() {
   if (open.length > 6) bar.appendChild(el("span", "muted", "+ " + (open.length - 6) + " weitere"));
   if (!RO()) { const b = el("button", "btn ghost sm", "+ Aufgabe für " + MONL[CM.getMonth()]); b.type = "button"; b.onclick = () => addMonthTodo(ym); bar.appendChild(b); }
 }
-function dotColor(it) { return it.k === "web" ? "#C8102E" : it.k === "task" ? "#C08A00" : typeColor(it.ref.type); }
+function dotColor(it) { return it.k === "web" ? "#C8102E" : it.k === "task" ? "#C08A00" : it.k === "ext" ? (it.ref.color || EXTC) : typeColor(it.ref.type); }
+// Events eines Monats: eigene (Website-Events + Termine vom Typ „Event“) und von anderen
+function monthEvents(ym) {
+  const own = [...T.events.filter((e) => e.date.slice(0, 7) === ym).map((e) => ({ k: "web", date: e.date, title: e.title, ref: e })),
+    ...T.entries.filter((c) => c.type === "Event" && c.date.slice(0, 7) === ym).map((c) => ({ k: "team", date: c.date, title: c.title, ref: c }))];
+  const ext = !SHOWEXT ? [] : [...T.entries.filter((c) => isExtEntry(c) && c.date.slice(0, 7) === ym).map((c) => ({ k: "ext", date: c.date, title: c.title, org: c.org, ref: c })),
+    ...(T.ext || []).filter((x) => x.date.slice(0, 7) === ym).map((x) => ({ k: "ext", date: x.date, title: x.title, org: x.org, ref: { ...x, sub: true } }))];
+  return { own, ext };
+}
+function renderYearSum(Y) {
+  const box = $("cl-ysum"); box.textContent = ""; let o = 0, x = 0; const byOrg = {};
+  for (let m = 1; m <= 12; m++) { const r = monthEvents(`${Y}-${String(m).padStart(2, "0")}`); o += r.own.length; x += r.ext.length; r.ext.forEach((e) => { byOrg[e.org || "Andere"] = (byOrg[e.org || "Andere"] || 0) + 1; }); }
+  box.appendChild(el("span", "lbl", "Events " + Y));
+  box.appendChild(el("span", "ychip own", o + " eigene"));
+  if (SHOWEXT) { const orgs = Object.entries(byOrg).sort((a, b) => b[1] - a[1]);
+    if (!orgs.length) box.appendChild(el("span", "ychip ext", "0 von anderen"));
+    orgs.forEach(([n, c]) => box.appendChild(el("span", "ychip ext", c + " " + n))); }
+  box.appendChild(el("span", "ychip tot", (o + x) + " gesamt"));
+}
 function renderYear() {
   const box = $("cl-year"); box.textContent = ""; const Y = CM.getFullYear(), today = TODAY();
+  renderYearSum(Y);
   for (let m = 0; m < 12; m++) {
     const ym = `${Y}-${String(m + 1).padStart(2, "0")}`;
     const card = el("div", "ym" + (today.slice(0, 7) === ym ? " cur" : ""));
     const h = el("div", "ym-h"); h.appendChild(el("b", null, MONL[m])); h.title = "Monat öffnen";
     h.onclick = () => { CM = new Date(Y, m, 1); CD = null; CVIEW = "monat"; renderCal(); }; card.appendChild(h);
-    const ents = T.entries.filter((c) => c.date.slice(0, 7) === ym && c.type !== "Entfällt"), evs = T.events.filter((e) => e.date.slice(0, 7) === ym);
+    const me_ = monthEvents(ym), all = [...me_.own, ...me_.ext].sort((a, b) => a.date.localeCompare(b.date));
+    const ec = el("div", "ym-n");
+    ec.appendChild(me_.own.length ? el("span", "ychip own", "Eigene: " + me_.own.length) : el("span", "ychip none", "Keine eigenen Events"));
+    if (SHOWEXT) { const orgs = {}; me_.ext.forEach((e) => { orgs[e.org || "Andere"] = (orgs[e.org || "Andere"] || 0) + 1; });
+      Object.entries(orgs).forEach(([n, c]) => ec.appendChild(el("span", "ychip ext", n + ": " + c))); }
+    ec.appendChild(el("span", "ychip tot", "Gesamt: " + all.length + (all.length === 1 ? " Event" : " Events")));
+    card.appendChild(ec);
+    if (all.length) { const lst = el("div", "ym-ev");
+      all.slice(0, 5).forEach((it) => { const r = el("div"); const i = el("i"); i.style.background = dotColor(it);
+        r.append(i, el("span", null, it.date.slice(8, 10) + "."), el("b", null, it.title)); r.title = it.title + (it.org ? " · " + it.org : "");
+        r.onclick = () => openItem(it); lst.appendChild(r); });
+      if (all.length > 5) lst.appendChild(el("small", "muted", "+ " + (all.length - 5) + " weitere"));
+      card.appendChild(lst); }
+    const ents = T.entries.filter((c) => c.date.slice(0, 7) === ym && c.type !== "Entfällt" && c.type !== "Event" && !isExtEntry(c)), evs = [];
     const tasks = monthTasks(ym), open = tasks.filter((t) => t.status !== "erledigt"), late = open.filter((t) => t.due < today);
     const n = el("div", "ym-n");
     if (ents.length) n.appendChild(el("span", null, ents.length + " Termin" + (ents.length > 1 ? "e" : "")));
@@ -1918,12 +2011,12 @@ function renderDay() {
     const r = el("div", "it" + (it.k === "task" ? " task" : "")); r.style.borderLeftColor = dotColor(it);
     r.appendChild(el("span", "tm", it.time || (it.k === "task" ? "fällig" : "ganztägig")));
     const t = el("div"); t.appendChild(el("b", null, it.title));
-    const sub = it.k === "team" ? [it.ref.type, it.ref.place, it.ref.thema].filter(Boolean).join(" · ") : it.k === "web" ? ["Website-Event", it.ref.place].filter(Boolean).join(" · ") : (userById(it.ref.assignee)?.name || (it.ref.assignee === "alle" ? "Alle" : ""));
+    const sub = it.k === "ext" ? ["Von " + (it.org || "anderen"), it.ref.place].filter(Boolean).join(" · ") : it.k === "team" ? [it.ref.type, it.ref.place, it.ref.thema].filter(Boolean).join(" · ") : it.k === "web" ? ["Website-Event", it.ref.place].filter(Boolean).join(" · ") : (userById(it.ref.assignee)?.name || (it.ref.assignee === "alle" ? "Alle" : ""));
     if (sub) { t.appendChild(el("br")); t.appendChild(el("small", "muted", sub)); }
     r.appendChild(t); r.onclick = () => openItem(it);
-    if (!RO() && it.k !== "web") { const x = el("button", "del", "Löschen"); x.type = "button"; x.title = "Löschen";
+    if (!RO() && it.k !== "web" && !(it.k === "ext" && it.ref.sub)) { const x = el("button", "del", "Löschen"); x.type = "button"; x.title = "Löschen";
       x.onclick = async (ev) => { ev.stopPropagation();
-        if (it.k === "team") return askDeleteEntry(it.ref);
+        if (it.k === "team" || it.k === "ext") return askDeleteEntry(it.ref);
         if (!confirm(`Aufgabe „${it.ref.title}“ löschen?`)) return;
         try { await api("deleteTask", { id: it.ref.id }); T.tasks = T.tasks.filter((y) => y.id !== it.ref.id); renderTeamAll(); toast("Aufgabe gelöscht"); } catch { toast("Löschen fehlgeschlagen"); } };
       r.appendChild(x); }
@@ -1939,6 +2032,72 @@ $("cl-renew").addEventListener("click", async () => {
   try { T.icalKey = (await api("renewIcal")).icalKey; renderCal(); toast("Neuer Link erzeugt"); } catch { toast("Hat nicht geklappt"); }
 });
 
+
+/* ── Events von anderen ── */
+let XEDIT = null;
+function extOrgs() { return [...new Set([...T.entries.filter(isExtEntry).map((c) => c.org), ...(T.extCals || []).map((c) => c.name)].filter(Boolean))].sort(); }
+function openExt(c, date) {
+  if (!c && RO()) return;
+  const sub = !!c?.sub; XEDIT = sub ? null : c;
+  $("xe-form").reset(); $("xe-msg").textContent = "";
+  const dl = $("xe-orgs"); dl.textContent = ""; extOrgs().forEach((o) => { const op = el("option"); op.value = o; dl.appendChild(op); });
+  $("xe-h").textContent = sub ? c.title : c ? "Event von anderen bearbeiten" : "Event von anderen eintragen";
+  $("xe-meta").textContent = sub ? "Aus dem eingebundenen Kalender „" + c.org + "“ – wird automatisch aktualisiert." : c ? "Eingetragen von " + c.createdBy : "Große Events anderer Gemeinden oder Organisationen – erscheinen nur im Team-Kalender, nicht auf der Website.";
+  const v = c || {};
+  $("xe-title").value = v.title || ""; $("xe-org").value = v.org || ""; $("xe-date").value = v.date || date || TODAY(); $("xe-end").value = v.endDate || "";
+  $("xe-time").value = v.time || ""; $("xe-place").value = v.place || ""; $("xe-link").value = v.link || ""; $("xe-note").value = v.note || "";
+  const ro = sub || RO();
+  document.querySelectorAll("#xe-form .fgrid input, #xe-form .fgrid textarea").forEach((x) => { x.disabled = ro; });
+  $("xe-save").hidden = ro; $("xe-del").hidden = ro || !c;
+  $("xe-open").hidden = !v.link; if (v.link) $("xe-open").href = v.link;
+  $("xe-dlg").showModal(); if (!c) $("xe-title").focus();
+}
+$("cl-ext").addEventListener("click", () => openExt(null, CVIEW === "tag" ? CD : TODAY()));
+$("xe-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("xe-msg"); m.className = "msg"; m.textContent = "";
+  const t = $("xe-time").value;
+  const entry = { id: XEDIT?.id, type: "Extern", title: $("xe-title").value.trim(), org: $("xe-org").value.trim(), date: $("xe-date").value, endDate: $("xe-end").value,
+    allDay: !t, time: t, endTime: "", place: $("xe-place").value.trim(), link: $("xe-link").value.trim(), note: $("xe-note").value.trim(), who: "alle", remind: "" };
+  if (!entry.title || !entry.org || !entry.date) { m.className = "msg err"; m.textContent = "Bitte Titel, Veranstalter und Datum angeben."; return; }
+  if (entry.link && !/^https?:\/\//.test(entry.link)) entry.link = "https://" + entry.link;
+  const b = $("xe-save"); b.disabled = true;
+  try { const d = await api("saveCal", { entry, announce: false });
+    T.entries = XEDIT ? T.entries.map((x) => (x.id === d.entry.id ? d.entry : x)) : [...T.entries, d.entry];
+    $("xe-dlg").close(); renderTeamAll(); toast("Event von „" + d.entry.org + "“ eingetragen"); }
+  catch { m.className = "msg err"; m.textContent = "Speichern fehlgeschlagen."; } finally { b.disabled = false; }
+});
+$("xe-del").addEventListener("click", async () => {
+  if (!XEDIT || !confirm(`„${XEDIT.title}“ aus dem Kalender löschen?`)) return;
+  try { await api("deleteCal", { id: XEDIT.id }); T.entries = T.entries.filter((x) => x.id !== XEDIT.id); $("xe-dlg").close(); renderTeamAll(); toast("Gelöscht"); } catch { toast("Löschen fehlgeschlagen"); }
+});
+$("cl-showext").addEventListener("change", () => { SHOWEXT = $("cl-showext").checked; try { localStorage.setItem("ph_showext", SHOWEXT ? "1" : "0"); } catch {} renderCal(); });
+function renderExtCals() {
+  const box = $("cl-extlist"); box.textContent = "";
+  if (!(T.extCals || []).length) { box.appendChild(el("p", "empty", "Noch kein Kalender eingebunden.")); return; }
+  T.extCals.forEach((c) => {
+    const st = (T.extStatus || []).find((x) => x.id === c.id) || {};
+    const r = el("div", "xr"); const i = el("i"); i.style.background = c.color; r.append(i, el("b", null, c.name));
+    r.appendChild(el("span", "muted", st.error ? "⚠ Konnte nicht geladen werden (" + st.error + ")" : (st.count || 0) + " Termine" + (st.at ? " · aktualisiert " + fmtTs(new Date(st.at).toISOString()) : "")));
+    r.appendChild(el("span", "sp"));
+    if (!RO()) { const x = el("button", "btn ghost red sm", "Entfernen"); x.type = "button";
+      x.onclick = async () => { if (!confirm(`Kalender „${c.name}“ entfernen? Seine Termine verschwinden aus eurem Kalender.`)) return;
+        try { const d = await api("deleteExtCal", { id: c.id }); Object.assign(T, { extCals: d.extCals, ext: d.ext, extStatus: d.extStatus }); renderTeamAll(); toast("Entfernt"); } catch { toast("Hat nicht geklappt"); } };
+      r.appendChild(x); }
+    box.appendChild(r);
+  });
+}
+$("xc-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("xc-msg"); m.className = "msg"; m.textContent = "";
+  const cal = { name: $("xc-name").value.trim(), url: $("xc-url").value.trim(), color: $("xc-color").value };
+  if (!cal.name || !/^(https?|webcal):\/\//i.test(cal.url)) { m.className = "msg err"; m.textContent = "Bitte Name und den Kalender-Link (beginnt mit https:// oder webcal://) eingeben."; return; }
+  const b = $("xc-save"); b.disabled = true; b.textContent = "Wird geladen …";
+  try { const d = await api("saveExtCal", { cal }); Object.assign(T, { extCals: d.extCals, ext: d.ext, extStatus: d.extStatus });
+    const st = d.extStatus.find((x) => x.id === d.extCals[d.extCals.length - 1]?.id) || {};
+    $("xc-form").reset(); $("xc-color").value = "#7A5BA6"; renderTeamAll();
+    if (st.error) { m.className = "msg err"; m.textContent = "Eingebunden, aber der Kalender konnte nicht geladen werden: " + st.error + ". Prüf bitte den Link."; }
+    else { m.className = "msg ok"; m.textContent = "Eingebunden ✓ – " + (st.count || 0) + " Termine gefunden."; } }
+  catch { m.className = "msg err"; m.textContent = "Hat nicht geklappt. Prüf bitte den Link."; } finally { b.disabled = false; b.textContent = "Einbinden"; }
+});
 let CEDIT = null;
 const TYPE_COL = { Gebet: "#7A4FA0", Lehre: "#2F5D8A", Event: "#C8102E", Planung: "#B26B00", Deadline: "#B26B00", Treffen: "#161616", Schulung: "#0E7C86", Probe: "#1F7A4D", "Entfällt": "#9A968F" };
 const typeColor = (t) => TYPE_COL[t] || "#161616";
@@ -1968,7 +2127,7 @@ $("c-allday").addEventListener("change", syncAllDay);
 function openCal(c, date) {
   if (!c && RO()) return;
   CEDIT = c; $("cl-form").reset(); $("c-msg").textContent = "";
-  fillSelect($("c-type"), T.calTypes.map((x) => [x, x]), c ? c.type : "Treffen");
+  fillSelect($("c-type"), T.calTypes.filter((x) => x !== "Extern").map((x) => [x, x]), c ? c.type : "Treffen");
   fillSelect($("c-who"), peopleOpts(), c ? c.who : "alle");
   $("c-h").textContent = c ? "Termin bearbeiten" : "Neuer Termin";
   $("c-meta").textContent = c ? "Eingetragen von " + c.createdBy : "";

@@ -1,5 +1,6 @@
 // POST /api/admin – alles für die Admin-Seite (nur mit gültigem Login)
 import { createHash } from "node:crypto";
+import { loadExtCals, saveExtCals, extEvents } from "../lib/extcal.mjs";
 import {
   json, readBody, clean, oneOf, MODES, store, listKeys, getMany, rid,
   loadEvents, saveEvents, takenSeats, isPast, checkPassword, makeToken, session, mailConfigured, sendTicketMail, sendPaymentReceipt, sendMail, welcomeMail, simpleMail, adminInbox, SITE,
@@ -337,7 +338,29 @@ export default async (req) => {
     case "calendar": {
       const entries = await loadTeamItems("cal/");
       const events = (await loadEvents()).map((e) => ({ id: e.id, title: e.title, date: e.date, time: e.time, endTime: e.endTime, place: e.place, published: e.published }));
-      return json({ entries, events, icalKey: await icalKey() });
+      const ext = await extEvents(!!b.refresh);
+      return json({ entries, events, icalKey: await icalKey(), extCals: await loadExtCals(), ext: ext.events, extStatus: ext.status });
+    }
+
+    case "saveExtCal": {
+      const c = b.cal || {};
+      const url = clean(c.url, 600).replace(/^webcal:/i, "https:");
+      if (!clean(c.name) || !/^https:\/\//.test(url)) return json({ error: "pflichtfelder" }, 400);
+      const list = await loadExtCals();
+      const color = /^#[0-9a-f]{6}$/i.test(c.color || "") ? c.color : "#7A5BA6";
+      const id = c.id && list.some((x) => x.id === c.id) ? c.id : "x-" + Date.now().toString(36) + rid(2);
+      const item = { id, name: clean(c.name, 60), url, color, by: me.name, at: new Date().toISOString() };
+      await saveExtCals(list.some((x) => x.id === id) ? list.map((x) => (x.id === id ? item : x)) : [...list, item]);
+      const ext = await extEvents(true);
+      return json({ ok: true, extCals: await loadExtCals(), ext: ext.events, extStatus: ext.status });
+    }
+
+    case "deleteExtCal": {
+      const list = await loadExtCals();
+      await saveExtCals(list.filter((x) => x.id !== b.id));
+      try { await (await store("settings")).delete("extcache/" + clean(b.id, 40)); } catch {}
+      const ext = await extEvents();
+      return json({ ok: true, extCals: await loadExtCals(), ext: ext.events, extStatus: ext.status });
     }
 
     case "saveCal": {
@@ -356,6 +379,7 @@ export default async (req) => {
         remind: oneOf(String(c.remind ?? "1d"), CAL_REMIND, "1d"), project: clean(c.project, 40),
         // Planung des Abends
         thema: clean(c.thema, 200), team: clean(c.team, 1500), marketing: clean(c.marketing, 1500), ziel: clean(c.ziel, 1500),
+        org: clean(c.org, 60), link: /^https?:\/\//.test(c.link || "") ? clean(c.link, 300) : "",
         reflexion: old?.reflexion || null,
         createdBy: old?.createdBy || me.name, createdAt: old?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString(),
       };

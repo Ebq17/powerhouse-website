@@ -317,7 +317,7 @@ export const DEFAULT_LINKS = [
 /* ── Aufgaben & Team-Kalender ─────────────────────────────────── */
 export const TASK_STATUS = ["offen", "in_arbeit", "erledigt"];
 export const TASK_AREAS = ["Social Media", "Schulungen & Ablauf", "Gebet", "Finanzen", "Organisation", "Musik & Sound", "Räume & Einladungen", "Sonstiges"];
-export const CAL_TYPES = ["Gebet", "Lehre", "Event", "Treffen", "Planung", "Schulung", "Probe", "Deadline", "Entfällt", "Sonstiges"];
+export const CAL_TYPES = ["Gebet", "Lehre", "Event", "Treffen", "Planung", "Schulung", "Probe", "Deadline", "Entfällt", "Sonstiges", "Extern"];
 export const TASK_REMIND = ["", "0", "1", "3", "7"];        // Tage vor Fälligkeit, morgens um 9
 export const CAL_REMIND = ["", "1h", "3h", "1d", "3d", "1w"]; // vor Beginn
 export const REMIND_MIN = { "1h": 60, "3h": 180, "1d": 1440, "3d": 4320, "1w": 10080 };
