@@ -524,6 +524,7 @@ dialog.small .dlg{min-height:0!important;padding-bottom:20px!important}
 .mday .it{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--paper);border-left:3px solid var(--ink);cursor:pointer;font-size:14px;min-width:0}
 .mday .it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mday .it .tm{color:var(--muted);font-size:12px;flex:none}
+.pill-btn{cursor:pointer;background:transparent}.pill-btn:hover:not(:disabled){filter:brightness(.9);text-decoration:underline}.pill-btn:disabled{cursor:default;opacity:.85}
 </style>
 </head>
 <body>
@@ -2025,7 +2026,22 @@ function renderTeam() {
       a.append(ok, document.createTextNode(" "), no); tr.append(n, lg, rl, st, a); t.appendChild(tr); return;
     }
     const tr = el("tr"); const n = el("td"); n.appendChild(whoTag(u.id));
-    const st = el("td"); st.appendChild(el("span", "pill " + (u.active ? "ok" : "red"), u.active ? "Aktiv" : "Gesperrt")); if (u.mustChange) { st.appendChild(document.createTextNode(" ")); st.appendChild(el("span", "pill grey", "Startpasswort")); }
+    const self = u.id === ME?.id;
+    const quickSave = async (patch, ctl) => {
+      ctl.disabled = true;
+      const user = { id: u.id, name: u.name, username: u.username, email: u.email || "", bereich: u.bereich || "", color: u.color || "", phone: u.phone || "", role: u.role, active: u.active, password: "", ...patch };
+      try { await api("saveUser", { user }); await loadTeam(); renderTeamAll(); toast(patch.active === false ? u.name + " ist jetzt gesperrt" : patch.active === true ? u.name + " ist wieder aktiv" : u.name + " ist jetzt " + (ROLE_LABEL[user.role] || user.role)); }
+      catch { toast("Speichern fehlgeschlagen"); ctl.disabled = false; renderTeamAll(); }
+    };
+    const rlc = el("td"); const rsel = el("select", "inline-sel"); rsel.style.width = "auto";
+    [["admin", "Admin"], ["team", "Bearbeiten"], ["lesen", "Nur ansehen"]].forEach(([v, x]) => { const o = el("option", null, x); o.value = v; rsel.appendChild(o); });
+    rsel.value = u.role; rsel.disabled = self; if (self) rsel.title = "Deine eigene Rolle kannst du nicht ändern";
+    rsel.onchange = () => { if (!confirm(`${u.name} wird „${rsel.options[rsel.selectedIndex].text}“. Fortfahren?`)) { rsel.value = u.role; return; } quickSave({ role: rsel.value }, rsel); };
+    rlc.appendChild(rsel);
+    const st = el("td"); const tg = el("button", "pill " + (u.active ? "ok" : "red") + " pill-btn", u.active ? "Aktiv" : "Gesperrt"); tg.type = "button";
+    tg.title = self ? "Dein eigenes Konto kannst du nicht sperren" : (u.active ? "Klicken zum Sperren" : "Klicken zum Freischalten"); tg.disabled = self;
+    tg.onclick = () => { if (!confirm(u.active ? `${u.name} sperren? Sie/er wird sofort abgemeldet.` : `${u.name} wieder freischalten?`)) return; quickSave({ active: !u.active }, tg); };
+    st.appendChild(tg); if (u.mustChange) { st.appendChild(document.createTextNode(" ")); st.appendChild(el("span", "pill grey", "Startpasswort")); }
     if (u.resetRequestAt) { st.appendChild(document.createTextNode(" ")); st.appendChild(el("span", "pill red", "Passwort vergessen")); }
     const a = el("td"); a.style.textAlign = "right"; a.style.whiteSpace = "nowrap";
     const r = el("button", "btn " + (u.resetRequestAt ? "" : "ghost ") + "sm", "Reset-Link"); r.type = "button"; r.onclick = () => resetLink(u.id); a.appendChild(r); a.appendChild(document.createTextNode(" "));
@@ -2034,7 +2050,7 @@ function renderTeam() {
       a.append(iv, " "); }
     const b = el("button", "btn ghost sm", "Bearbeiten"); b.type = "button"; b.onclick = () => openUser(u); a.appendChild(b);
     const lg = el("td"); lg.appendChild(el("span", "code", u.username)); if (u.email) { lg.appendChild(el("br")); lg.appendChild(el("span", "muted", u.email)); }
-    tr.append(n, lg, el("td", null, ROLE_LABEL[u.role] || u.role), st, a); t.appendChild(tr);
+    tr.append(n, lg, rlc, st, a); t.appendChild(tr);
   });
 }
 let UEDIT = null;
