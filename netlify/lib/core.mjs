@@ -512,14 +512,14 @@ export function welcomeMail({ name, email, link, roleLabel, bereich }) {
 }
 
 /* ── Kurze Team-Mails im gleichen Design (Registrierung, Freigabe) ── */
-export function simpleMail({ kicker, title, paragraphs = [], button, buttonUrl, footer }) {
+export function simpleMail({ kicker, title, paragraphs = [], button, buttonUrl, footer, team = true }) {
   const ps = paragraphs.map((p) => `<p style="margin:0 0 14px;font:400 16px/1.7 Arial,sans-serif;color:#4A4743">${p}</p>`).join("");
   const html = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title></head>
 <body style="margin:0;padding:0;background:#F2F1EF"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F1EF"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF">
   <tr><td style="background:#0B0B0B;padding:22px 32px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
     <td><img src="${SITE}/images/logo.png" width="40" height="40" alt="" style="display:block;border:0"></td>
-    <td align="right" style="font:500 12px/1 Arial,sans-serif;letter-spacing:.3em;color:#FFFFFF">POWERHOUSE <span style="color:#C8102E">TEAM</span></td></tr></table></td></tr>
+    <td align="right" style="font:500 12px/1 Arial,sans-serif;letter-spacing:.3em;color:#FFFFFF">POWERHOUSE${team ? ' <span style="color:#C8102E">TEAM</span>' : ""}</td></tr></table></td></tr>
   <tr><td style="padding:40px 32px 16px">
     <p style="margin:0 0 10px;font:500 11px/1.4 Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#C8102E">${esc(kicker)}</p>
     <h1 style="margin:0 0 18px;font:300 28px/1.25 Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#161616">${esc(title)}</h1>
@@ -594,7 +594,7 @@ export async function sendPaymentReceipt(entry, ev) {
       `<span style="font-size:13px;color:#8A867F">Diese E-Mail ist deine Zahlungsbestätigung. Bitte bewahre sie auf. Dein Ticket bleibt gleich: Zeig einfach den QR-Code aus deiner Ticket-Mail am Eingang.</span>`,
     ],
     button: "Mein Ticket ansehen", buttonUrl: ticketUrl(entry.code),
-    footer: "Du bekommst diese E-Mail, weil du einen Teilnahmebeitrag an POWERHOUSE bezahlt hast.",
+    footer: "Du bekommst diese E-Mail, weil du einen Teilnahmebeitrag an POWERHOUSE bezahlt hast.", team: false,
   });
   const res = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST", headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
