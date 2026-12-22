@@ -506,3 +506,25 @@ export function welcomeMail({ name, email, link, roleLabel, bereich }) {
   const text = `Willkommen im Team, ${String(name).split(" ")[0]}!\n\nFür dich wurde ein Konto im POWERHOUSE-Team-Bereich angelegt.\nAnmelden mit: ${email}\n\nPasswort festlegen (Link gilt 7 Tage): ${link}\n\nDanach: ${SITE}/admin/`;
   return { subject: "Willkommen im POWERHOUSE-Team – dein Zugang ist fertig", html, text };
 }
+
+/* ── Kurze Team-Mails im gleichen Design (Registrierung, Freigabe) ── */
+export function simpleMail({ kicker, title, paragraphs = [], button, buttonUrl, footer }) {
+  const ps = paragraphs.map((p) => `<p style="margin:0 0 14px;font:400 16px/1.7 Arial,sans-serif;color:#4A4743">${p}</p>`).join("");
+  const html = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title></head>
+<body style="margin:0;padding:0;background:#F2F1EF"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F1EF"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF">
+  <tr><td style="background:#0B0B0B;padding:22px 32px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+    <td><img src="${SITE}/images/logo.png" width="40" height="40" alt="" style="display:block;border:0"></td>
+    <td align="right" style="font:500 12px/1 Arial,sans-serif;letter-spacing:.3em;color:#FFFFFF">POWERHOUSE <span style="color:#C8102E">TEAM</span></td></tr></table></td></tr>
+  <tr><td style="padding:40px 32px 16px">
+    <p style="margin:0 0 10px;font:500 11px/1.4 Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#C8102E">${esc(kicker)}</p>
+    <h1 style="margin:0 0 18px;font:300 28px/1.25 Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#161616">${esc(title)}</h1>
+    ${ps}
+  </td></tr>
+  ${button ? `<tr><td align="center" style="padding:8px 32px 36px"><a href="${esc(buttonUrl)}" style="display:inline-block;padding:16px 28px;background:#161616;color:#FFFFFF;font:500 13px/1 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;text-decoration:none">${esc(button)}</a></td></tr>` : ""}
+  <tr><td style="background:#0B0B0B;padding:24px 32px" align="center"><p style="margin:0;font:400 12px/1.8 Arial,sans-serif;color:#9A968F">POWERHOUSE · Mainz · <a href="${SITE}" style="color:#FFFFFF;text-decoration:none">powerhouseministries.de</a>${footer ? "<br>" + esc(footer) : ""}</p></td></tr>
+</table></td></tr></table></body></html>`;
+  const text = [title, "", ...paragraphs.map((p) => p.replace(/<[^>]+>/g, "")), button ? `${button}: ${buttonUrl}` : ""].join("\n");
+  return { html, text };
+}
+export const adminInbox = () => env("ADMIN_NOTIFY_EMAIL") || "powerrhouseministries@gmail.com";

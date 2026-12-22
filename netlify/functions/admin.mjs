@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import {
   json, readBody, clean, oneOf, MODES, store, listKeys, getMany, rid,
-  loadEvents, saveEvents, takenSeats, isPast, checkPassword, makeToken, session, mailConfigured, sendTicketMail, sendMail, welcomeMail, SITE,
+  loadEvents, saveEvents, takenSeats, isPast, checkPassword, makeToken, session, mailConfigured, sendTicketMail, sendMail, welcomeMail, simpleMail, adminInbox, SITE,
   driveSend, driveConfigured, DOC_CATS, DEFAULT_LINKS, buildBackup,
   ROLES, loadContent, hashPw, verifyPw, loadUsers, saveUsers, publicUser,
   TASK_STATUS, TASK_AREAS, CAL_TYPES, loadTeamItems, icalKey,
@@ -80,6 +80,14 @@ export default async (req) => {
     await saveUsers([...list, u]);
     const admins = [...list.filter((x) => x.active && x.role === "admin").map((x) => x.id), "root"];
     await notify(admins, { title: "👤 Neue Registrierung: " + name, body: email + (u.note ? " · " + u.note.slice(0, 80) : "") + " – bitte bestätigen", url: ADMIN_URL + "#approve-user=" + u.id, tag: "reg-" + u.id });
+    // E-Mails: Bestätigung an die Person, Hinweis ans POWERHOUSE-Postfach
+    try {
+      const esc2 = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const m1 = simpleMail({ kicker: "Anfrage erhalten", title: `Danke, ${name.split(" ")[0]}!`, paragraphs: ["Deine Registrierung für den POWERHOUSE-Team-Bereich ist bei uns angekommen.", "Ein Admin schaut sie sich an und schaltet dich frei. Sobald das passiert ist, bekommst du eine E-Mail und kannst dich mit deiner E-Mail-Adresse und deinem Passwort anmelden."], footer: "Du bekommst diese E-Mail, weil du dich im POWERHOUSE-Team-Bereich registriert hast." });
+      await sendMail({ to: email, name, subject: "Deine Registrierung bei POWERHOUSE ist eingegangen", html: m1.html, text: m1.text, tag: "registrierung" });
+      const m2 = simpleMail({ kicker: "Neue Registrierung", title: `${name} möchte ins Team`, paragraphs: [`<b>E-Mail:</b> ${esc2(email)}`, u.note ? `<b>Nachricht:</b> ${esc2(u.note)}` : "", "Öffne den Team-Bereich, um die Person freizugeben und die Rechte festzulegen, oder um die Anfrage abzulehnen."].filter(Boolean), button: "Jetzt prüfen", buttonUrl: SITE + ADMIN_URL + "#approve-user=" + u.id });
+      await sendMail({ to: adminInbox(), name: "POWERHOUSE Admin", subject: `Neue Registrierung: ${name} – bitte freigeben`, html: m2.html, text: m2.text, tag: "registrierung-admin" });
+    } catch (err) { console.error("reg-mail", err); }
     return json({ ok: true, username: u.username });
   }
 
@@ -153,7 +161,13 @@ export default async (req) => {
       u.ver = (u.ver || 0) + 1; u.approvedBy = me.name; u.updatedAt = new Date().toISOString();
       await saveUsers(list);
       await notify([u.id], { title: "✅ Willkommen im POWERHOUSE-Team!", body: "Dein Konto ist freigeschaltet. Du kannst dich jetzt anmelden.", url: ADMIN_URL, tag: "welcome" });
-      return json({ ok: true, user: publicUser(u) });
+      let mailed = false;
+      if (u.email) try {
+        const rl = { admin: "Admin", team: "Bearbeiten", lesen: "Nur ansehen" }[u.role];
+        const m = simpleMail({ kicker: "Du bist freigeschaltet", title: `Willkommen im Team, ${u.name.split(" ")[0]}!`, paragraphs: ["Dein Konto im POWERHOUSE-Team-Bereich ist jetzt freigegeben.", `Melde dich mit <b>${u.email}</b> und deinem Passwort an. Deine Rechte: <b>${rl}</b>${u.bereich ? ` · Dein Bereich: <b>${u.bereich.replace(/[<>&]/g, "")}</b>` : ""}.`, "Tipp fürs Handy: Seite öffnen und „Zum Home-Bildschirm“ wählen, dann hast du den Team-Bereich wie eine App."], button: "Jetzt anmelden", buttonUrl: SITE + ADMIN_URL, footer: "Du bekommst diese E-Mail, weil deine Registrierung freigegeben wurde." });
+        mailed = await sendMail({ to: u.email, name: u.name, subject: "Du bist im POWERHOUSE-Team freigeschaltet", html: m.html, text: m.text, tag: "freigabe" });
+      } catch (err) { console.error("approve-mail", err); }
+      return json({ ok: true, mailed, user: publicUser(u) });
     }
 
     case "rejectUser": {

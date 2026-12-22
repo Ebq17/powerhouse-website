@@ -100,7 +100,7 @@ main{padding:28px 0 80px}
 /* Formulare */
 label.f{display:grid;gap:7px;font:400 11px/1.2 var(--display);text-transform:uppercase;letter-spacing:.16em;min-width:0}
 label.f small{text-transform:none;letter-spacing:0;font-family:var(--text);color:var(--muted);font-size:12px}
-input[type=text],input[type=password],input[type=number],input[type=date],input[type=time],textarea,select{width:100%;font:15px/1.4 var(--text);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:0;padding:12px;min-width:0;-webkit-appearance:none;appearance:none}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=time],textarea,select{width:100%;font:15px/1.4 var(--text);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:0;padding:12px;min-width:0;-webkit-appearance:none;appearance:none}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
 textarea{min-height:90px;resize:vertical}
 input:focus,textarea:focus,select:focus{border-color:var(--ink);outline:none}
@@ -769,6 +769,27 @@ dialog.small .dlg{min-height:0!important;padding-bottom:20px!important}
       <div class="row" style="align-self:end"><button class="btn" type="submit">Passwort ändern</button></div>
       <p class="msg" id="pw-msg" style="grid-column:1/-1"></p>
     </form>
+  </div>
+
+  <div class="card adminonly">
+    <div><p class="eyebrow">Nur für Admins</p><h2>Leute ins Team holen</h2></div>
+    <div class="grid2" style="gap:18px;align-items:start">
+      <form id="iv-form" novalidate style="display:grid;gap:10px;padding:16px;border:1px solid var(--line)">
+        <b>1 · E-Mail eintragen &amp; einladen</b>
+        <p class="muted" style="margin:0;font-size:14px">Die Person bekommt eine Mail mit Link, legt ihr Passwort selbst fest und ist sofort mit den Rechten drin, die du hier wählst.</p>
+        <label class="f" for="iv-name">Name<input id="iv-name" type="text" maxlength="60" placeholder="z. B. Rabi"></label>
+        <label class="f" for="iv-email">E-Mail<input id="iv-email" type="email" maxlength="200" placeholder="name@gmail.com"></label>
+        <label class="f" for="iv-role">Rechte<select id="iv-role"><option value="team">Bearbeiten</option><option value="lesen">Nur ansehen</option><option value="admin">Admin</option></select></label>
+        <label class="f" for="iv-bereich">Bereich <small>(optional)</small><input id="iv-bereich" type="text" maxlength="300" placeholder="z. B. Musik"></label>
+        <div class="row"><button class="btn" type="submit" id="iv-send">Einladung schicken</button><p class="msg" id="iv-msg"></p></div>
+      </form>
+      <div style="display:grid;gap:10px;padding:16px;border:1px solid var(--line)">
+        <b>2 · Link schicken, du gibst frei</b>
+        <p class="muted" style="margin:0;font-size:14px">Schick diesen Link. Die Person registriert sich selbst mit E-Mail und Passwort. Du bekommst eine Mail und eine Push-Nachricht und entscheidest unten, ob und mit welchen Rechten sie rein darf.</p>
+        <code id="iv-link" style="word-break:break-all;padding:10px;background:var(--paper)"></code>
+        <div class="row"><button class="btn sm" type="button" id="iv-copy">Link kopieren</button><a class="btn ghost sm" id="iv-wa" target="_blank" rel="noopener">Per WhatsApp schicken</a></div>
+      </div>
+    </div>
   </div>
 
   <div class="card adminonly">
@@ -2586,7 +2607,21 @@ function mmZoom(f, cx, cy) { const k = Math.max(0.25, Math.min(2.5, MM.k * f)); 
 
 function renderAll() { renderOverview(); renderPrayer(); renderEvents(); renderRegSelect(); renderRegs(); renderTeamAll(); }
 
-{ const rm = location.hash.match(/^#reset=([\w-]+)/); if (rm) showReset(rm[1]); else if (TOKEN) start(); }
+{ const rm = location.hash.match(/^#reset=([\w-]+)/); if (rm) showReset(rm[1]); else if (location.hash === "#registrieren" && !TOKEN) { loginPane("rg-form"); setTimeout(() => $("rg-name")?.focus(), 100); } else if (TOKEN) start(); }
+/* Einladen: E-Mail eintragen oder Registrierungs-Link teilen */
+{ const link = location.origin + "/admin/#registrieren"; $("iv-link").textContent = link;
+  $("iv-wa").href = "https://wa.me/?text=" + encodeURIComponent("Hey! Hier kannst du dich für den POWERHOUSE-Team-Bereich registrieren. Ich schalte dich danach frei 🙌\n\n" + link);
+  $("iv-copy").addEventListener("click", () => navigator.clipboard.writeText(link).then(() => toast("Link kopiert"), () => prompt("Link kopieren:", link)));
+  $("iv-form").addEventListener("submit", async (e) => {
+    e.preventDefault(); const m = $("iv-msg"); m.className = "msg"; m.textContent = "";
+    const d = { name: $("iv-name").value.trim(), email: $("iv-email").value.trim(), role: $("iv-role").value, bereich: $("iv-bereich").value.trim() };
+    if (d.name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) { m.className = "msg err"; m.textContent = "Bitte Name und eine gültige E-Mail eintragen."; return; }
+    const b = $("iv-send"); b.disabled = true;
+    try { const r = await api("inviteUser", d); if (!r.ok) throw new Error("send");
+      m.className = "msg ok"; m.textContent = "Einladung an " + d.email + " verschickt."; $("iv-form").reset(); await loadTeam(); }
+    catch (err) { m.className = "msg err"; m.textContent = err.message === "mail_nicht_eingerichtet" ? "E-Mail-Versand ist nicht eingerichtet." : "Das hat nicht geklappt. Bitte erneut versuchen."; }
+    finally { b.disabled = false; }
+  }); }
 </script>
 
 </body>
