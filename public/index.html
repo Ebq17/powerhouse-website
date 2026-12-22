@@ -3,8 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>POWERHOUSE</title>
-<meta name="description" content="POWERHOUSE – ein Raum für Glauben, Wachstum und Bestimmung. Christen aus verschiedenen Gemeinden kommen zusammen, beten gemeinsam und stehen für ihre Stadt ein.">
+<title>POWERHOUSE Mainz – Gebet, Lobpreis &amp; Events für junge Christen</title>
+<meta name="description" content="POWERHOUSE bringt Christen aus verschiedenen Gemeinden in Mainz und Wiesbaden zusammen: Gebetsabende, Lobpreis und Events für junge Erwachsene. Jetzt das nächste Event entdecken und anmelden.">
+<link rel="canonical" href="https://powerhouseministries.de/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="POWERHOUSE">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="POWERHOUSE Mainz – Gebet, Lobpreis &amp; Events für junge Christen">
+<meta property="og:description" content="POWERHOUSE bringt Christen aus verschiedenen Gemeinden in Mainz und Wiesbaden zusammen: Gebetsabende, Lobpreis und Events für junge Erwachsene. Jetzt das nächste Event entdecken und anmelden.">
+<meta property="og:url" content="https://powerhouseministries.de/">
+<meta property="og:image" content="https://powerhouseministries.de/images/logo.png">
+<meta name="twitter:card" content="summary">
+<link rel="apple-touch-icon" href="/images/logo.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Organization","name":"POWERHOUSE","alternateName":["Powerhouse Mainz","POWERHOUSE Ministries"],"url":"https://powerhouseministries.de/","logo":"https://powerhouseministries.de/images/logo.png","description":"Überkonfessionelle christliche Gebets- und Jugendbewegung in Mainz und Wiesbaden: Gebetsabende, Lobpreis und Events für junge Christen aus verschiedenen Gemeinden.","areaServed":[{"@type":"City","name":"Mainz"},{"@type":"City","name":"Wiesbaden"}],"email":"service@powerhouseministries.de","sameAs":["https://www.instagram.com/__powerhousee/"]}
+</script>
 <meta name="theme-color" content="#0B0B0B">
 <link rel="icon" href="images/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -574,6 +588,25 @@ function renderFooter(e) {
 }
 
 const PREVIEW = /[?&]vorschau\b/.test(location.search);
+// Strukturierte Daten für Google (Events erscheinen so in der Google-Suche)
+function berlinOffset(date, time) {
+  try { const d = new Date(date + "T" + (time || "12:00") + ":00Z"); const n = new Intl.DateTimeFormat("en", { timeZone: "Europe/Berlin", timeZoneName: "shortOffset" }).formatToParts(d).find((p) => p.type === "timeZoneName").value;
+    const m = n.match(/GMT([+-]\d+)/); return m ? (m[1].startsWith("-") ? "-" : "+") + String(Math.abs(+m[1])).padStart(2, "0") + ":00" : "+01:00"; } catch { return "+01:00"; }
+}
+function eventSchema(list) {
+  try {
+    const data = list.map((e) => ({ "@context": "https://schema.org", "@type": "Event", name: e.title,
+      startDate: e.date + (e.time ? "T" + e.time + ":00" + berlinOffset(e.date, e.time) : ""), ...(e.endTime ? { endDate: e.date + "T" + e.endTime + ":00" + berlinOffset(e.date, e.endTime) } : {}),
+      eventStatus: "https://schema.org/EventScheduled", eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      location: { "@type": "Place", name: e.place || "Mainz", address: { "@type": "PostalAddress", addressLocality: (e.place && /wiesbaden/i.test(e.place)) ? "Wiesbaden" : "Mainz", addressCountry: "DE" } },
+      ...(e.image ? { image: [location.origin + e.image] } : { image: [location.origin + "/images/logo.png"] }),
+      description: (e.info || e.text || "POWERHOUSE Event in Mainz").toString().slice(0, 300),
+      organizer: { "@type": "Organization", name: "POWERHOUSE", url: location.origin + "/" },
+      ...(e.price ? { offers: { "@type": "Offer", price: String(e.price), priceCurrency: "EUR", url: location.origin + "/#anmeldung", availability: "https://schema.org/InStock" } } : { isAccessibleForFree: true }) }));
+    if (!data.length) return;
+    const sc = document.createElement("script"); sc.type = "application/ld+json"; sc.textContent = JSON.stringify(data).replace(/</g, "\\u003c"); document.head.appendChild(sc);
+  } catch {}
+}
 function showPreviewBar(ok, later = []) {
   const b = document.createElement("div");
   b.setAttribute("role", "status");
@@ -590,6 +623,7 @@ async function load() {
     const r = await fetch("/api/events", { cache: "no-store", headers: hdr });
     const d = await r.json(); EVENTS = d.events || [];
     if (PREVIEW) showPreviewBar(!!d.preview, EVENTS.filter((e) => e.showFrom));
+    if (!PREVIEW) eventSchema(EVENTS);
   } catch { EVENTS = []; }
   renderEvent(EVENTS[0]); renderMore(EVENTS.slice(1)); setupForm(); renderFooter(EVENTS[0]);
   if (window.phReveal) window.phReveal();
