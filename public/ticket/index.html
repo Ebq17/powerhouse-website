@@ -28,6 +28,15 @@ dl div:last-child{border:0}dt{font:500 11px/1.6 var(--display);letter-spacing:.1
 .ok{display:inline-flex;gap:8px;align-items:center;font:500 11px/1 var(--display);letter-spacing:.2em;text-transform:uppercase;color:var(--ok);margin-bottom:14px}
 .note{color:var(--muted);font-size:14px;text-align:center;margin:18px 8px 0}
 .err{background:#fff;border:1px solid var(--line);padding:28px;text-align:center}
+.paybox{border:2px solid var(--ember);background:#fff;padding:18px 20px;display:grid;gap:12px;text-align:left}
+.paybox .k{font:500 11px/1.4 var(--display);letter-spacing:.22em;text-transform:uppercase;color:var(--ember);margin:0}
+.paybox .amt{font:300 28px/1.1 var(--display);margin:0}
+.paybox .pp{display:inline-flex;justify-content:center;align-items:center;padding:14px 20px;background:#0070BA;color:#fff;font:600 15px/1 Arial,sans-serif;text-decoration:none;border-radius:4px}
+.paybox dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14.5px}
+.paybox dt{color:#8A867F;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding-top:2px}.paybox dd{margin:0;word-break:break-word}
+.paybox .copy{background:none;border:1px solid var(--line);padding:3px 8px;font-size:12px;cursor:pointer;margin-left:6px}
+.paybox img{width:120px;height:120px}.paybox small{color:#6E6B66}
+.paybox .ok{color:#1F7A4D;font-weight:600}
 .btn{display:inline-block;margin-top:14px;padding:13px 20px;background:var(--ink);color:#fff;text-decoration:none;font:500 12px/1 var(--display);letter-spacing:.16em;text-transform:uppercase}
 </style>
 </head>
@@ -38,6 +47,21 @@ dl div:last-child{border:0}dt{font:500 11px/1.6 var(--display);letter-spacing:.1
 const WD=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"],MO=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 const longDate=(d)=>{const[y,m,a]=d.split("-").map(Number);return `${WD[new Date(y,m-1,a).getDay()]}, ${a}. ${MO[m-1]} ${y}`};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+
+function renderPay(box, pay) {
+  box.textContent = ""; box.hidden = !pay; if (!pay) return;
+  box.appendChild(el("p", "k", "Teilnahmebeitrag"));
+  box.appendChild(el("p", "amt", pay.amountFmt + (pay.persons > 1 ? " (" + pay.persons + " Personen)" : "")));
+  if (pay.paid) { box.appendChild(el("p", "ok", "✓ Bezahlt – danke!")); return; }
+  if (pay.note) box.appendChild(el("p", null, pay.note));
+  const cp = (txt) => { const b = el("button", "copy", "Kopieren"); b.type = "button"; b.onclick = () => navigator.clipboard.writeText(txt).then(() => { b.textContent = "Kopiert ✓"; }); return b; };
+  if (pay.paypal && /^https:\/\//.test(pay.paypal)) { const a = el("a", "pp", "Mit PayPal bezahlen"); a.href = pay.paypal; a.target = "_blank"; a.rel = "noopener"; box.appendChild(a);
+    const s = el("small", null, (pay.paypalAmountInLink ? "" : "Betrag: " + pay.amountFmt + " · ") + "Als Nachricht bitte angeben: "); s.appendChild(el("b", null, pay.purpose)); box.appendChild(s); }
+  if (pay.bank) { box.appendChild(el("b", null, pay.paypal ? "Oder per Überweisung" : "Per Überweisung")); const dl = el("dl");
+    const row = (k, v, copy) => { dl.appendChild(el("dt", null, k)); const dd = el("dd", null, v); if (copy) dd.appendChild(cp(copy)); dl.appendChild(dd); };
+    row("Empfänger", pay.bank.holder); row("IBAN", pay.bank.ibanFmt, pay.bank.iban); if (pay.bank.bic) row("BIC", pay.bank.bic); row("Betrag", pay.amountFmt); row("Zweck", pay.purpose, pay.purpose);
+    box.appendChild(dl); }
+}
 const m=document.getElementById("m");
 const code=(new URLSearchParams(location.search).get("c")||"").toUpperCase();
 (async()=>{
@@ -51,7 +75,9 @@ const code=(new URLSearchParams(location.search).get("c")||"").toUpperCase();
   row("Name",d.name);row("Personen",String(d.persons));row("Datum",longDate(ev.date));row("Beginn",ev.time+" Uhr");
   row("Ort",[ev.place,ev.address].filter(Boolean).join(", ")||"wird rechtzeitig bekannt gegeben");if(ev.info)row("Wichtig",ev.info);tk.append(dl);
   const c=el("div","code");c.append(el("span","ok","✓ Gültiges Ticket"));const q=el("img");q.src="/api/qr?c="+encodeURIComponent(d.code);q.alt="QR-Code";c.append(q,el("span","eyebrow","Ticket-Code"),el("b",null,d.code));tk.append(c);
-  m.append(tk,el("p","note","Zeig dieses Ticket am Eingang. Wir freuen uns auf dich!"));
+  m.append(tk);
+  if(d.pay){const pb=el("div","paybox");pb.style.marginTop="18px";renderPay(pb,d.pay);if(d.pay.bank&&!d.pay.paid){const g=el("img");g.src="/api/girocode?c="+encodeURIComponent(d.code);g.alt="GiroCode";const w=el("div");w.append(g,el("small",null," Mit der Banking-App scannen – alles ist schon ausgefüllt."));pb.append(w)}m.append(pb)}
+  m.append(el("p","note","Zeig dieses Ticket am Eingang. Wir freuen uns auf dich!"));
   document.title=`Ticket ${d.code} · ${ev.title}`;
 })();
 </script>

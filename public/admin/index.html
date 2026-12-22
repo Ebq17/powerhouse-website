@@ -100,7 +100,7 @@ main{padding:28px 0 80px}
 /* Formulare */
 label.f{display:grid;gap:7px;font:400 11px/1.2 var(--display);text-transform:uppercase;letter-spacing:.16em;min-width:0}
 label.f small{text-transform:none;letter-spacing:0;font-family:var(--text);color:var(--muted);font-size:12px}
-input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=time],textarea,select{width:100%;font:15px/1.4 var(--text);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:0;padding:12px;min-width:0;-webkit-appearance:none;appearance:none}
+input[type=text],input[type=email],input[type=url],input[type=password],input[type=number],input[type=date],input[type=time],textarea,select{width:100%;font:15px/1.4 var(--text);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:0;padding:12px;min-width:0;-webkit-appearance:none;appearance:none}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
 textarea{min-height:90px;resize:vertical}
 input:focus,textarea:focus,select:focus{border-color:var(--ink);outline:none}
@@ -841,10 +841,20 @@ dialog.small .dlg{min-height:0!important;padding-bottom:20px!important}
         <label class="f" for="e-end">Ende <small>(optional)</small><input id="e-end" type="time"></label>
         <label class="f" for="e-cap">Max. Plätze <small>(leer = unbegrenzt)</small><input id="e-cap" type="number" min="1" step="1" inputmode="numeric" placeholder="z. B. 150"></label>
         <label class="f" for="e-until">Anmeldung bis <small>(letzter Tag, optional)</small><input id="e-until" type="date"></label>
-        <label class="f s3" for="e-info">Wichtiger Hinweis fürs Ticket <small>(optional, z. B. Teilnahmebeitrag)</small><input id="e-info" type="text" maxlength="300" placeholder="z. B. Teilnahmebeitrag 5 € · für junge Frauen von 18–30"></label>
+        <label class="f s3" for="e-info">Hinweis im roten Kasten <small>(optional, steht bei der Anmeldung und auf dem Ticket, z. B. „Bitte Bibel mitbringen“)</small><input id="e-info" type="text" maxlength="300" placeholder="z. B. Teilnahmebeitrag 5 € · für junge Frauen von 18–30"></label>
         <label class="f" for="e-who">Wer darf kommen?<select id="e-who"><option value="alle">Alle</option><option value="Frau">Nur Frauen</option><option value="Mann">Nur Männer</option></select></label>
         <label class="f" for="e-amin">Alter von <small>(optional)</small><input id="e-amin" type="number" min="1" max="119" inputmode="numeric" placeholder="z. B. 18"></label>
         <label class="f" for="e-amax">Alter bis <small>(optional)</small><input id="e-amax" type="number" min="1" max="119" inputmode="numeric" placeholder="z. B. 30"></label>
+        <fieldset class="s4" style="border:1px solid var(--line);margin:0;padding:14px;display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))">
+          <legend class="eyebrow" style="padding:0 6px">Teilnahmebeitrag (optional)</legend>
+          <label class="f" for="e-price">Betrag pro Person in €<input id="e-price" type="text" inputmode="decimal" placeholder="z. B. 5"></label>
+          <label class="check" style="align-self:end"><input type="checkbox" id="e-paypp" checked> PayPal anbieten</label>
+          <label class="check" style="align-self:end"><input type="checkbox" id="e-paybank" checked> Überweisung anbieten</label>
+          <span></span>
+          <label class="f" for="e-paynote" style="grid-column:span 2">Hinweis zur Zahlung <small>(optional)</small><input id="e-paynote" type="text" maxlength="200" placeholder="z. B. Bitte bis 10.01. bezahlen – oder bar vor Ort"></label>
+          <label class="f" for="e-pplink" style="grid-column:span 2">Eigener PayPal-Link <small>(optional, sonst der aus „Spenden“)</small><input id="e-pplink" type="url" maxlength="200" placeholder="https://paypal.me/…"></label>
+          <p class="muted" style="grid-column:1/-1;margin:0;font-size:13px">Bankdaten kommen aus den Spenden-Einstellungen. Der Verwendungszweck wird automatisch gebildet: Eventname + Ticket-Code + Name, z. B. „Sisterhood to Grow PH-7KQ2M Lea Müller“.</p>
+        </fieldset>
         <label class="f s2" for="e-place">Ort<input id="e-place" type="text" maxlength="100" placeholder="z. B. Bürgerhaus Lerchenberg"></label>
         <label class="f s2" for="e-addr">Adresse<input id="e-addr" type="text" maxlength="160" placeholder="Straße, PLZ Ort"></label>
         <label class="f s4" for="e-desc">Beschreibung<textarea id="e-desc" maxlength="1500" placeholder="Worum geht es an dem Abend?"></textarea></label>
@@ -1364,7 +1374,7 @@ function openForm(e) {
   const set = (id, v) => { $(id).value = v ?? ""; };
   if (e) {
     set("e-title", e.title); set("e-sub", e.subtitle); set("e-date", e.date); set("e-time", e.time); set("e-end", e.endTime);
-    set("e-cap", e.capacity); set("e-place", e.place); set("e-addr", e.address); set("e-desc", e.description); set("e-verse", e.verse); set("e-ref", e.verseRef); set("e-until", e.regUntil); set("e-info", e.info); set("e-who", e.who || "alle"); set("e-amin", e.ageMin); set("e-amax", e.ageMax);
+    set("e-cap", e.capacity); set("e-place", e.place); set("e-addr", e.address); set("e-desc", e.description); set("e-verse", e.verse); set("e-ref", e.verseRef); set("e-until", e.regUntil); set("e-info", e.info); set("e-who", e.who || "alle"); set("e-amin", e.ageMin); set("e-amax", e.ageMax); set("e-price", e.price ? String(e.price).replace(".", ",") : ""); set("e-paynote", e.payNote); set("e-pplink", e.paypalLink); $("e-paypp").checked = e.payPaypal !== false; $("e-paybank").checked = e.payBank !== false;
     document.querySelector(`input[name=mode][value="${e.mode}"]`).checked = true; $("e-pub").checked = e.published !== false;
   } else { $("e-time").value = "19:30"; }
   const img = e && safeImg(e.image);
@@ -1394,7 +1404,7 @@ $("ev-form").addEventListener("submit", async (ev) => {
   const event = { id: EDIT?.id, title: $("e-title").value.trim(), subtitle: $("e-sub").value.trim(), date: $("e-date").value, time: $("e-time").value, endTime: $("e-end").value,
     capacity: $("e-cap").value, place: $("e-place").value.trim(), address: $("e-addr").value.trim(), description: $("e-desc").value.trim(),
     verse: $("e-verse").value.trim(), verseRef: $("e-ref").value.trim(), mode: document.querySelector("input[name=mode]:checked").value,
-    published: $("e-pub").checked, removeImage: $("e-rm").checked, regUntil: $("e-until").value, info: $("e-info").value.trim(), who: $("e-who").value, ageMin: $("e-amin").value, ageMax: $("e-amax").value };
+    published: $("e-pub").checked, removeImage: $("e-rm").checked, regUntil: $("e-until").value, info: $("e-info").value.trim(), who: $("e-who").value, ageMin: $("e-amin").value, ageMax: $("e-amax").value, price: $("e-price").value, payNote: $("e-paynote").value.trim(), paypalLink: $("e-pplink").value.trim(), payPaypal: $("e-paypp").checked, payBank: $("e-paybank").checked };
   if (!event.title || !event.date || !event.time) { m.className = "msg err"; m.textContent = "Bitte Titel, Datum und Beginn ausfüllen."; return; }
   if (EDIT && event.capacity && Number(event.capacity) < EDIT.taken) { if (!confirm(`Es sind schon ${EDIT.taken} Personen angemeldet. Trotzdem auf ${event.capacity} Plätze begrenzen?`)) return; }
   const btn = $("e-save"); btn.disabled = true; btn.textContent = "Speichert …";
@@ -1418,16 +1428,24 @@ function regsOf() { const id = $("rg-event").value; return D.registrations.filte
 function renderRegs() {
   const e = D.events.find((x) => x.id === $("rg-event").value);
   const r = regsOf(); const people = r.reduce((s, x) => s + (x.persons || 1), 0);
-  kpis("rg-kpis", [["Anmeldungen", r.length], ["Personen", people], ["Plätze", e?.capacity || "∞"], ["Noch frei", e?.capacity ? Math.max(0, e.capacity - people) : "∞", null, e?.capacity && people >= e.capacity]]);
+  const paidPeople = r.filter((x) => x.paidAt).reduce((s, x) => s + (x.persons || 1), 0);
+  kpis("rg-kpis", [["Anmeldungen", r.length], ["Personen", people], ["Plätze", e?.capacity || "∞"], ["Noch frei", e?.capacity ? Math.max(0, e.capacity - people) : "∞", null, e?.capacity && people >= e.capacity],
+    ...(e?.price > 0 ? [["Bezahlt", paidPeople + " / " + people], ["Eingenommen", (paidPeople * e.price).toFixed(2).replace(".", ",") + " €"]] : [])]);
   bars("rg-gender", count(r, (x) => x.gender || "keine Angabe"), { order: GENDERS });
   bars("rg-age", count(r, (x) => x.age || "keine Angabe"), { order: AGES });
   bars("rg-church", count(r, (x) => x.church || "keine Angabe"));
   const t = $("rg-table"); t.textContent = "";
   if (!r.length) { const tr = el("tr"); const td = el("td", "empty", "Noch keine Anmeldungen."); tr.appendChild(td); t.appendChild(tr); return; }
-  const head = el("tr"); ["#", "Ticket", "Name", "Pers.", "Geschlecht", "Alter", "Gemeinde", "E-Mail", "Angemeldet", ""].forEach((h) => head.appendChild(el("th", null, h))); t.appendChild(head);
+  const paidCol = !!(e && e.price > 0);
+  const head = el("tr"); ["#", "Ticket", "Name", "Pers.", "Geschlecht", "Alter", "Gemeinde", "E-Mail", "Angemeldet", ...(paidCol ? ["Bezahlt"] : []), ""].forEach((h) => head.appendChild(el("th", null, h))); t.appendChild(head);
   r.forEach((x, i) => {
     const tr = el("tr");
     [String(i + 1), x.code, x.name, String(x.persons), x.gender, x.age, x.church || "–", x.email || "–", fmtTs(x.createdAt)].forEach((v, j) => tr.appendChild(el("td", j === 3 ? "num" : j === 1 ? "code" : "", v)));
+    if (paidCol) { const td = el("td"); const lab = el("label", "check"); const cb = el("input"); cb.type = "checkbox"; cb.checked = !!x.paidAt; cb.disabled = RO();
+      const amt = (e.price * (x.persons || 1)).toFixed(2).replace(".", ",") + " €";
+      lab.append(cb, " " + (x.paidAt ? "✓ " + amt : amt)); lab.title = x.paidAt ? "Bestätigt von " + (x.paidBy || "?") + " am " + fmtTs(x.paidAt) : "Haken setzen, sobald das Geld da ist";
+      cb.onchange = async () => { try { const d = await api("setPaid", { key: x.key, paid: cb.checked }); Object.assign(x, d.entry); renderRegs(); toast(cb.checked ? "Als bezahlt markiert" : "Zahlung zurückgesetzt"); } catch { cb.checked = !cb.checked; toast("Speichern fehlgeschlagen"); } };
+      td.appendChild(lab); tr.appendChild(td); }
     const td = el("td", "noprint"); const del = el("button", "x", "Löschen"); del.type = "button";
     del.onclick = async () => { if (!confirm(`Anmeldung von ${x.name} (${x.code}) löschen? Der Platz wird wieder frei.`)) return;
       try { await api("deleteRegistration", { key: x.key }); await reload(); toast("Anmeldung gelöscht"); } catch { toast("Löschen fehlgeschlagen"); } };

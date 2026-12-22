@@ -1,5 +1,5 @@
 // POST /api/register – Anmeldung zu einem Event, mit Platzlimit
-import { json, readBody, clean, oneOf, GENDERS, AGES, loadEvents, isPast, publicEvent, takenSeats, store, ticketCode, sendTicketMail } from "../lib/core.mjs";
+import { json, readBody, clean, oneOf, GENDERS, AGES, loadEvents, isPast, publicEvent, takenSeats, store, ticketCode, sendTicketMail, loadDonate, payInfo } from "../lib/core.mjs";
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -45,6 +45,7 @@ export default async (req) => {
   let mailed = false;
   try { mailed = await sendTicketMail(entry, ev); } catch (err) { console.error("mail", err); }
   if (mailed) await st.setJSON(key, { ...entry, mailedAt: new Date().toISOString() });
-  return json({ ok: true, code, mailed, event: { title: ev.title, date: ev.date, time: ev.time, place: ev.place, address: ev.address } });
+  const pay = payInfo(ev, entry, await loadDonate());
+  return json({ ok: true, code, mailed, pay, event: { title: ev.title, date: ev.date, time: ev.time, place: ev.place, address: ev.address } });
 };
 export const config = { path: "/api/register" };

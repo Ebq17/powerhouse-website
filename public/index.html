@@ -120,6 +120,15 @@ legend{padding:0;margin-bottom:9px}
 .t-body dt{font:400 11px/1 var(--display);text-transform:uppercase;letter-spacing:.2em;color:var(--muted)}
 .t-body dd{margin:4px 0 0;font-weight:500;overflow-wrap:anywhere}
 .t-code{grid-column:1/-1;font:400 26px/1 var(--display);letter-spacing:.2em;padding-top:12px;border-top:1px solid var(--line)}
+.paybox{border:2px solid var(--ember);background:#fff;padding:18px 20px;display:grid;gap:12px;text-align:left}
+.paybox .k{font:500 11px/1.4 var(--display);letter-spacing:.22em;text-transform:uppercase;color:var(--ember);margin:0}
+.paybox .amt{font:300 28px/1.1 var(--display);margin:0}
+.paybox .pp{display:inline-flex;justify-content:center;align-items:center;padding:14px 20px;background:#0070BA;color:#fff;font:600 15px/1 Arial,sans-serif;text-decoration:none;border-radius:4px}
+.paybox dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14.5px}
+.paybox dt{color:#8A867F;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding-top:2px}.paybox dd{margin:0;word-break:break-word}
+.paybox .copy{background:none;border:1px solid var(--line);padding:3px 8px;font-size:12px;cursor:pointer;margin-left:6px}
+.paybox img{width:120px;height:120px}.paybox small{color:#6E6B66}
+.paybox .ok{color:#1F7A4D;font-weight:600}
 .after{display:grid;gap:14px;margin-top:20px}
 .after p{margin:0;color:#3D3A36}
 .btn.ghost{background:transparent;color:var(--ink)}
@@ -341,6 +350,7 @@ footer{background:var(--black);color:rgba(255,255,255,.75);padding-block:64px 40
             <div class="t-code" id="t-code"></div>
           </dl>
         </div>
+        <div class="paybox" id="t-pay" hidden style="margin-top:18px"></div>
         <div class="after">
           <p><b>Du bist dabei – Gott liebt dich!</b> <span id="t-mailnote">Mach am besten einen Screenshot von deinem Ticket.</span> Wir freuen uns auf dich.</p>
           <button class="btn ghost" type="button" id="again">Weitere Person anmelden</button>
@@ -503,6 +513,7 @@ function renderEvent(e) {
   const fact = (k, v, extra) => { const d = el("div"); d.append(el("dt", null, k)); const dd = el("dd", null, v); d.appendChild(dd); if (extra) d.appendChild(extra); dl.appendChild(d); return dd; };
   fact("Datum", fmtDate(e.date, true));
   fact("Beginn", e.time + " Uhr");
+  if (e.price > 0) fact("Beitrag", e.price.toFixed(2).replace(".", ",") + " € pro Person");
   if (e.place || e.address) { const a = el("a", null, "Route planen"); a.href = mapsUrl(e); a.target = "_blank"; a.rel = "noopener";
     const dd = fact("Ort", e.place || "", a); if (e.address) { dd.appendChild(el("br")); dd.append(e.address); } }
   t.append(dl, statusLine(e));
@@ -546,9 +557,10 @@ function setupForm() {
     an.placeholder = hasAge ? `${e.ageMin || ""}–${e.ageMax || ""}`.replace(/^–|–$/g, "") : "";
     const parts = []; if (who === "Frau") parts.push("nur für Frauen"); if (who === "Mann") parts.push("nur für Männer");
     if (e.ageMin && e.ageMax) parts.push(`von ${e.ageMin} bis ${e.ageMax} Jahren`); else if (e.ageMin) parts.push(`ab ${e.ageMin} Jahren`); else if (e.ageMax) parts.push(`bis ${e.ageMax} Jahre`);
-    $("f-rules").hidden = !parts.length && !e.info; $("f-rules").textContent = "";
+    $("f-rules").hidden = !parts.length && !e.info && !(e.price > 0); $("f-rules").textContent = "";
     if (parts.length) { $("f-rules").append(el("b", null, "Dieses Programm ist " + parts.join(", ") + ".")); }
-    if (e.info) { if (parts.length) $("f-rules").append(" "); $("f-rules").append(e.info); }
+    if (e.price > 0) { if (parts.length) $("f-rules").append(" "); $("f-rules").append("Teilnahmebeitrag " + e.price.toFixed(2).replace(".", ",") + " € pro Person – bezahlen kannst du direkt nach der Anmeldung per PayPal oder Überweisung."); }
+    if (e.info) { $("f-rules").append(" " + e.info); }
     [...document.querySelectorAll('input[name=personen]')].forEach((r) => { const dis = e.left != null && Number(r.value) > e.left; r.disabled = dis; r.nextElementSibling.style.opacity = dis ? .35 : 1; if (dis && r.checked) $("p1").checked = true; });
   };
   sel.onchange = upd; upd();
@@ -571,6 +583,21 @@ async function load() {
 }
 load();
 
+
+function renderPay(box, pay) {
+  box.textContent = ""; box.hidden = !pay; if (!pay) return;
+  box.appendChild(el("p", "k", "Teilnahmebeitrag"));
+  box.appendChild(el("p", "amt", pay.amountFmt + (pay.persons > 1 ? " (" + pay.persons + " Personen)" : "")));
+  if (pay.paid) { box.appendChild(el("p", "ok", "✓ Bezahlt – danke!")); return; }
+  if (pay.note) box.appendChild(el("p", null, pay.note));
+  const cp = (txt) => { const b = el("button", "copy", "Kopieren"); b.type = "button"; b.onclick = () => navigator.clipboard.writeText(txt).then(() => { b.textContent = "Kopiert ✓"; }); return b; };
+  if (pay.paypal && /^https:\/\//.test(pay.paypal)) { const a = el("a", "pp", "Mit PayPal bezahlen"); a.href = pay.paypal; a.target = "_blank"; a.rel = "noopener"; box.appendChild(a);
+    const s = el("small", null, (pay.paypalAmountInLink ? "" : "Betrag: " + pay.amountFmt + " · ") + "Als Nachricht bitte angeben: "); s.appendChild(el("b", null, pay.purpose)); box.appendChild(s); }
+  if (pay.bank) { box.appendChild(el("b", null, pay.paypal ? "Oder per Überweisung" : "Per Überweisung")); const dl = el("dl");
+    const row = (k, v, copy) => { dl.appendChild(el("dt", null, k)); const dd = el("dd", null, v); if (copy) dd.appendChild(cp(copy)); dl.appendChild(dd); };
+    row("Empfänger", pay.bank.holder); row("IBAN", pay.bank.ibanFmt, pay.bank.iban); if (pay.bank.bic) row("BIC", pay.bank.bic); row("Betrag", pay.amountFmt); row("Zweck", pay.purpose, pay.purpose);
+    box.appendChild(dl); }
+}
 const ERR = { name: "Bitte trag deinen Namen ein.", ausgebucht: "Leider sind inzwischen alle Plätze vergeben.", geschlossen: "Die Anmeldung ist leider geschlossen.",
   zu_wenig_plaetze: "So viele Plätze sind nicht mehr frei.", email: "Bitte gib deine E-Mail-Adresse an, damit wir dir dein Ticket schicken können.",
   nur_frauen: "Dieses Programm ist nur für Frauen.", nur_maenner: "Dieses Programm ist nur für Männer.", alter: "Dieses Programm ist für eine bestimmte Altersgruppe. Schau gern bei unseren anderen Events vorbei!", event: "Dieses Event gibt es nicht mehr." };
@@ -600,14 +627,16 @@ $("ticket-form").addEventListener("submit", async (e) => {
     $("t-event").textContent = d.event.title; $("t-date").textContent = fmtDate(d.event.date);
     $("t-time").textContent = d.event.time + " Uhr"; $("t-place").textContent = [d.event.place, d.event.address].filter(Boolean).join(", ") || "wird bekannt gegeben";
     $("t-code").textContent = d.code;
+    renderPay($("t-pay"), d.pay);
+    if (d.pay && d.pay.bank) { const g = el("img"); g.src = "/api/girocode?c=" + encodeURIComponent(d.code); g.alt = "GiroCode"; const w = el("div"); w.append(g, el("small", null, " Mit der Banking-App scannen – alles ist schon ausgefüllt.")); $("t-pay").appendChild(w); }
     $("t-mailnote").textContent = d.mailed ? "Dein Ticket ist auch auf dem Weg in dein E-Mail-Postfach (schau sonst im Spam-Ordner nach)." : "Mach am besten einen Screenshot von deinem Ticket.";
     $("form-view").hidden = true; $("done-view").hidden = false;
     const showTicket = () => $("ticket-box").scrollIntoView({ behavior: "smooth", block: "center" });
     if (window.phCelebrate) {
       window.phCelebrate({ kicker: "Anmeldung bestätigt", title: "Danke, " + name.split(" ")[0],
-        text: "Dein Platz für „" + d.event.title + "“ am " + fmtDate(d.event.date) + " ist gesichert. Wir freuen uns riesig auf dich!",
+        text: "Dein Platz für „" + d.event.title + "“ am " + fmtDate(d.event.date) + " ist gesichert." + (d.pay ? " Den Teilnahmebeitrag (" + d.pay.amountFmt + ") kannst du direkt unter deinem Ticket bezahlen." : " Wir freuen uns riesig auf dich!"),
         code: d.code, verse: "Ich habe dich je und je geliebt.", ref: "Jeremia 31,3",
-        actions: [{ label: "Mein Ticket ansehen", onClick: showTicket }] });
+        actions: [{ label: d.pay ? "Ticket & Bezahlen" : "Mein Ticket ansehen", onClick: showTicket }] });
     } else showTicket();
     load();
   } catch {

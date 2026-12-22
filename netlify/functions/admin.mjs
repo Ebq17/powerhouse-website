@@ -491,6 +491,9 @@ export default async (req) => {
         who: oneOf(e.who, ["alle", "Frau", "Mann"], "alle"),
         ageMin: (() => { const n = parseInt(e.ageMin, 10); return n > 0 && n < 120 ? n : null; })(),
         ageMax: (() => { const n = parseInt(e.ageMax, 10); return n > 0 && n < 120 ? n : null; })(),
+        price: (() => { const n = Math.round(parseFloat(String(e.price || "").replace(",", ".")) * 100) / 100; return n > 0 && n <= 1000 ? n : 0; })(),
+        payPaypal: e.payPaypal !== false, payBank: e.payBank !== false, payNote: clean(e.payNote, 200),
+        paypalLink: /^https:\/\/(www\.)?paypal\.(me|com)\//i.test(clean(e.paypalLink, 200)) ? clean(e.paypalLink, 200) : "",
         capacity: Number.isFinite(cap) && cap > 0 ? cap : null,
         published: e.published !== false,
         image: old?.image || "",
@@ -511,6 +514,15 @@ export default async (req) => {
       const next = old ? list.map((x) => (x.id === ev.id ? ev : x)) : [...list, ev];
       await saveEvents(next);
       return json({ ok: true, event: ev });
+    }
+
+    case "setPaid": {
+      const rst = await store("registrations");
+      const entry = await rst.get(clean(b.key, 300), { type: "json" });
+      if (!entry) return json({ error: "nicht_gefunden" }, 404);
+      const next = { ...entry, paidAt: b.paid ? new Date().toISOString() : "", paidBy: b.paid ? me.name : "", paidVia: b.paid ? clean(b.via, 20) : "" };
+      await rst.setJSON(b.key, next);
+      return json({ ok: true, entry: { ...next, key: b.key } });
     }
 
     case "resendTicket": {

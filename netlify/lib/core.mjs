@@ -118,6 +118,7 @@ export function publicEvent(e, taken) {
     place: e.place, address: e.address, description: e.description, verse: e.verse, verseRef: e.verseRef,
     image: e.image, status, capacity: cap, left, regUntil: e.regUntil || "", info: e.info || "",
     who: e.who || "alle", ageMin: e.ageMin || null, ageMax: e.ageMax || null,
+    price: e.price || 0, payNote: e.payNote || "", payPaypal: e.payPaypal !== false, payBank: e.payBank !== false,
   };
 }
 
@@ -361,7 +362,7 @@ function gcalUrl(ev) {
   return "https://calendar.google.com/calendar/render?" + q.toString();
 }
 
-export function ticketMail(entry, ev) {
+export function ticketMail(entry, ev, pay = null) {
   const first = esc(entry.name.split(" ")[0]);
   const place = [ev.place, ev.address].filter(Boolean).join(", ") || "wird rechtzeitig bekannt gegeben";
   const img = ev.image && ev.image.startsWith("/") ? SITE + ev.image : "";
@@ -402,6 +403,7 @@ export function ticketMail(entry, ev) {
       </td></tr>
     </table>
   </td></tr>
+  ${pay ? payMailBlock(pay, entry) : ""}
   <tr><td align="center" style="padding:0 28px 32px">${btn(ticketUrl(entry.code), "Ticket online ansehen", true)}${btn(gcalUrl(ev), "In den Kalender", false)}</td></tr>
   <tr><td style="padding:0 32px 36px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F1EF"><tr><td style="padding:20px 22px;font:400 14px/1.7 Arial,sans-serif;color:#4A4743">
     <b style="color:#161616">Gut zu wissen</b><br>
@@ -421,7 +423,7 @@ export function ticketMail(entry, ev) {
 export async function sendTicketMail(entry, ev) {
   const key = env("BREVO_API_KEY");
   if (!key || !entry.email) return false;
-  const m = ticketMail(entry, ev);
+  const m = ticketMail(entry, ev, payInfo(ev, entry, await loadDonate()));
   const entryMail = entry.email;
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
@@ -528,3 +530,47 @@ export function simpleMail({ kicker, title, paragraphs = [], button, buttonUrl, 
   return { html, text };
 }
 export const adminInbox = () => env("ADMIN_NOTIFY_EMAIL") || "powerrhouseministries@gmail.com";
+
+/* ── Teilnahmebeitrag: PayPal & Überweisung mit Verwendungszweck ── */
+export async function loadDonate() {
+  return (await (await store("settings")).get("donate", { type: "json" })) || {};
+}
+const DEFAULT_PAYPAL_LINK = "https://www.paypal.com/qrcodes/p2pqrc/3P5CPM2BR7JDU";
+export const euro = (n) => Number(n).toFixed(2).replace(".", ",") + " €";
+export function payInfo(ev, entry, donate = {}) {
+  const price = Number(ev.price) || 0;
+  if (price <= 0) return null;
+  const persons = Math.max(1, parseInt(entry?.persons, 10) || 1);
+  const amount = Math.round(price * persons * 100) / 100;
+  const purpose = `${ev.title} ${entry?.code || ""} ${entry?.name || ""}`.replace(/[^\p{L}\p{N} .,\-+/]/gu, "").replace(/\s+/g, " ").trim().slice(0, 140);
+  let paypal = "";
+  if (ev.payPaypal !== false) {
+    const base = (ev.paypalLink || donate.paypal || DEFAULT_PAYPAL_LINK).replace(/\/+$/, "");
+    paypal = /paypal\.me\//i.test(base) ? `${base}/${amount.toFixed(2)}EUR` : base;
+  }
+  const bank = ev.payBank !== false && donate.iban ? { holder: donate.holder || "POWERHOUSE", iban: donate.iban, ibanFmt: donate.iban.replace(/(.{4})/g, "$1 ").trim(), bic: donate.bic || "", bank: donate.bank || "" } : null;
+  if (!paypal && !bank) return null;
+  return { price, persons, amount, amountFmt: euro(amount), purpose, paypal, paypalAmountInLink: /paypal\.me\//i.test(paypal), bank, note: ev.payNote || "", paid: !!entry?.paidAt };
+}
+// EPC-QR („GiroCode“) für Banking-Apps
+export function epcPayload(pay) {
+  if (!pay?.bank) return "";
+  return ["BCD", "002", "1", "SCT", pay.bank.bic || "", pay.bank.holder.slice(0, 70), pay.bank.iban, "EUR" + pay.amount.toFixed(2), "", "", pay.purpose.slice(0, 140)].join("\n");
+}
+function payMailBlock(pay, entry) {
+  const e = (t) => esc(t);
+  const r = (k, v) => `<tr><td style="padding:8px 0;font:500 11px/1.4 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8A867F;width:38%;vertical-align:top">${k}</td><td style="padding:8px 0;font:400 15px/1.5 Arial,sans-serif;color:#161616">${v}</td></tr>`;
+  return `<tr><td style="padding:0 32px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid #C8102E">
+    <tr><td style="padding:18px 22px 6px">
+      <p style="margin:0;font:500 11px/1.4 Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#C8102E">Teilnahmebeitrag</p>
+      <p style="margin:6px 0 4px;font:300 26px/1.2 Arial,sans-serif;color:#161616">${e(pay.amountFmt)}${pay.persons > 1 ? ` <span style="font-size:14px;color:#6E6B66">(${pay.persons} × ${e(euro(pay.price))})</span>` : ""}</p>
+      ${pay.note ? `<p style="margin:0 0 6px;font:400 14px/1.6 Arial,sans-serif;color:#4A4743">${e(pay.note)}</p>` : ""}
+    </td></tr>
+    ${pay.paypal ? `<tr><td style="padding:10px 22px 4px"><a href="${e(pay.paypal)}" style="display:inline-block;padding:14px 22px;background:#0070BA;color:#FFFFFF;font:600 14px/1 Arial,sans-serif;text-decoration:none;border-radius:4px">Mit PayPal bezahlen</a>
+      <p style="margin:8px 0 0;font:400 13px/1.6 Arial,sans-serif;color:#6E6B66">${pay.paypalAmountInLink ? "" : `Betrag: <b>${e(pay.amountFmt)}</b> · `}Als Nachricht bitte angeben: <b>${e(pay.purpose)}</b></p></td></tr>` : ""}
+    ${pay.bank ? `<tr><td style="padding:14px 22px 18px"><p style="margin:0 0 4px;font:600 14px/1.5 Arial,sans-serif;color:#161616">${pay.paypal ? "Oder per Überweisung" : "Per Überweisung"}</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${r("Empfänger", e(pay.bank.holder))}${r("IBAN", `<span style="font-family:'Courier New',monospace">${e(pay.bank.ibanFmt)}</span>`)}${pay.bank.bic ? r("BIC", e(pay.bank.bic)) : ""}${r("Betrag", e(pay.amountFmt))}${r("Verwendungszweck", `<b>${e(pay.purpose)}</b>`)}</table>
+      <img src="${SITE}/api/girocode?c=${encodeURIComponent(entry.code)}" width="130" height="130" alt="GiroCode" style="display:block;border:0;margin:10px 0 4px">
+      <p style="margin:0;font:400 12px/1.5 Arial,sans-serif;color:#8A867F">Mit der Banking-App scannen, dann ist alles schon ausgefüllt.</p></td></tr>` : ""}
+  </table></td></tr>`;
+}
