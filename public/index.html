@@ -195,6 +195,8 @@ footer{background:var(--black);color:rgba(255,255,255,.75);padding-block:64px 40
 .seg3 input:checked + label{background:var(--ink);color:var(--white);border-color:var(--ink);position:relative}
 .seg3 input:focus-visible + label{outline:2px solid var(--ember);outline-offset:2px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rules{margin:0;padding:14px 16px;background:#FBEDEF;border-left:2px solid var(--ember);font-size:14.5px;line-height:1.6;color:#3D3A36}
+.rules b{color:var(--ink)}
 .privacy{display:flex;gap:14px;align-items:flex-start;background:var(--paper);border-left:2px solid var(--ember);padding:16px 18px;font-size:14px;line-height:1.6;color:#3D3A36;margin:0}
 .privacy svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--ink)}
 .privacy b{color:var(--ink);font-weight:500}
@@ -300,7 +302,8 @@ footer{background:var(--black);color:rgba(255,255,255,.75);padding-block:64px 40
             </div>
           </fieldset>
 
-          <fieldset>
+          <p class="rules" id="f-rules" hidden></p>
+          <fieldset id="f-gender-wrap">
             <legend>Du bist</legend>
             <div class="seg3">
               <input type="radio" name="gender" id="g1" value="Frau"><label for="g1">Frau</label>
@@ -310,7 +313,10 @@ footer{background:var(--black);color:rgba(255,255,255,.75);padding-block:64px 40
           </fieldset>
 
           <div class="two">
-            <label for="f-age">Altersgruppe
+            <label for="f-agenum" id="f-agenum-wrap" hidden>Dein Alter
+              <input id="f-agenum" type="number" inputmode="numeric" placeholder="z. B. 22">
+            </label>
+            <label for="f-age" id="f-age-wrap">Altersgruppe
               <select id="f-age">
                 <option>keine Angabe</option><option>unter 16</option><option>16–20</option><option>21–25</option><option>26–30</option><option>31–40</option><option>über 40</option>
               </select>
@@ -523,6 +529,18 @@ function setupForm() {
   const upd = () => { const e = open.find((x) => x.id === sel.value) || open[0];
     $("a-eyebrow").textContent = e.title + " · " + fmtDate(e.date);
     $("a-seats").textContent = ""; if (e.left != null) { $("a-seats").append("Noch "); $("a-seats").appendChild(el("b", null, String(e.left))); $("a-seats").append(" Plätze frei"); }
+    const who = e.who || "alle", hasAge = !!(e.ageMin || e.ageMax);
+    $("f-gender-wrap").hidden = who !== "alle";
+    if (who !== "alle") { const r = document.querySelector(`input[name=gender][value="${who}"]`); if (r) r.checked = true; }
+    else if (!document.querySelector("input[name=gender]:checked")) $("g3").checked = true;
+    $("f-agenum-wrap").hidden = !hasAge; $("f-age-wrap").hidden = hasAge;
+    const an = $("f-agenum"); an.min = e.ageMin || ""; an.max = e.ageMax || ""; an.required = hasAge;
+    an.placeholder = hasAge ? `${e.ageMin || ""}–${e.ageMax || ""}`.replace(/^–|–$/g, "") : "";
+    const parts = []; if (who === "Frau") parts.push("nur für Frauen"); if (who === "Mann") parts.push("nur für Männer");
+    if (e.ageMin && e.ageMax) parts.push(`von ${e.ageMin} bis ${e.ageMax} Jahren`); else if (e.ageMin) parts.push(`ab ${e.ageMin} Jahren`); else if (e.ageMax) parts.push(`bis ${e.ageMax} Jahre`);
+    $("f-rules").hidden = !parts.length && !e.info; $("f-rules").textContent = "";
+    if (parts.length) { $("f-rules").append(el("b", null, "Dieses Programm ist " + parts.join(", ") + ".")); }
+    if (e.info) { if (parts.length) $("f-rules").append(" "); $("f-rules").append(e.info); }
     [...document.querySelectorAll('input[name=personen]')].forEach((r) => { const dis = e.left != null && Number(r.value) > e.left; r.disabled = dis; r.nextElementSibling.style.opacity = dis ? .35 : 1; if (dis && r.checked) $("p1").checked = true; });
   };
   sel.onchange = upd; upd();
@@ -546,7 +564,8 @@ async function load() {
 load();
 
 const ERR = { name: "Bitte trag deinen Namen ein.", ausgebucht: "Leider sind inzwischen alle Plätze vergeben.", geschlossen: "Die Anmeldung ist leider geschlossen.",
-  zu_wenig_plaetze: "So viele Plätze sind nicht mehr frei.", email: "Bitte gib deine E-Mail-Adresse an, damit wir dir dein Ticket schicken können.", event: "Dieses Event gibt es nicht mehr." };
+  zu_wenig_plaetze: "So viele Plätze sind nicht mehr frei.", email: "Bitte gib deine E-Mail-Adresse an, damit wir dir dein Ticket schicken können.",
+  nur_frauen: "Dieses Programm ist nur für Frauen.", nur_maenner: "Dieses Programm ist nur für Männer.", alter: "Dieses Programm ist für eine bestimmte Altersgruppe. Schau gern bei unseren anderen Events vorbei!", event: "Dieses Event gibt es nicht mehr." };
 
 $("ticket-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -556,8 +575,14 @@ $("ticket-form").addEventListener("submit", async (e) => {
   const mail = $("f-mail");
   if (!mail.value.trim() || !mail.checkValidity()) { msg.className = "msg err"; msg.textContent = mail.value.trim() ? "Die E-Mail-Adresse sieht nicht richtig aus. Bitte korrigiere sie." : ERR.email; mail.focus(); return; }
   const persons = document.querySelector('input[name="personen"]:checked').value;
+  const evSel = EVENTS.find((x) => x.id === $("f-event").value) || EVENTS.find((x) => x.status === "anmeldung");
+  if (evSel && (evSel.ageMin || evSel.ageMax)) {
+    const n = parseInt($("f-agenum").value, 10);
+    if (!Number.isFinite(n) || (evSel.ageMin && n < evSel.ageMin) || (evSel.ageMax && n > evSel.ageMax)) {
+      msg.className = "msg err"; msg.textContent = Number.isFinite(n) ? `Dieses Programm ist für ${evSel.ageMin || ""}${evSel.ageMin && evSel.ageMax ? "–" : ""}${evSel.ageMax || ""} Jahre. Schau gern bei unseren anderen Events vorbei!` : "Bitte gib dein Alter an."; $("f-agenum").focus(); return; }
+  }
   const body = { eventId: $("f-event").value, name, persons, gender: document.querySelector('input[name="gender"]:checked').value,
-    age: $("f-age").value, church: $("f-church").value, email: mail.value.trim(), website: e.target.website.value };
+    age: $("f-age").value, ageNum: $("f-agenum").value, church: $("f-church").value, email: mail.value.trim(), website: e.target.website.value };
   const btn = $("f-submit"); btn.disabled = true; btn.textContent = "Wird gesendet …";
   try {
     const res = await fetch("/api/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });

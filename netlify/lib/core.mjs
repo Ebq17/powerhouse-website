@@ -117,6 +117,7 @@ export function publicEvent(e, taken) {
     id: e.id, title: e.title, subtitle: e.subtitle, date: e.date, time: e.time, endTime: e.endTime,
     place: e.place, address: e.address, description: e.description, verse: e.verse, verseRef: e.verseRef,
     image: e.image, status, capacity: cap, left, regUntil: e.regUntil || "", info: e.info || "",
+    who: e.who || "alle", ageMin: e.ageMin || null, ageMax: e.ageMax || null,
   };
 }
 

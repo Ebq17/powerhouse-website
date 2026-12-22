@@ -19,12 +19,21 @@ export default async (req) => {
   if (pub.status !== "anmeldung") return json({ error: pub.status }, 409);
   if (pub.left != null && persons > pub.left) return json({ error: "zu_wenig_plaetze", left: pub.left }, 409);
 
+  // Teilnahme-Regeln des Events (z. B. nur Frauen, 18–30 Jahre)
+  const who = ev.who || "alle";
+  if (who !== "alle" && b.gender !== who) return json({ error: who === "Frau" ? "nur_frauen" : "nur_maenner" }, 400);
+  let ageVal = oneOf(b.age, AGES, "keine Angabe");
+  if (ev.ageMin || ev.ageMax) {
+    const n = parseInt(b.ageNum, 10);
+    if (!Number.isFinite(n) || (ev.ageMin && n < ev.ageMin) || (ev.ageMax && n > ev.ageMax)) return json({ error: "alter", ageMin: ev.ageMin, ageMax: ev.ageMax }, 400);
+    ageVal = String(n);
+  }
   const code = ticketCode();
   const now = new Date().toISOString();
   const entry = {
     code, eventId: ev.id, name, persons,
-    gender: oneOf(b.gender, GENDERS, "keine Angabe"),
-    age: oneOf(b.age, AGES, "keine Angabe"),
+    gender: who !== "alle" ? who : oneOf(b.gender, GENDERS, "keine Angabe"),
+    age: ageVal,
     church: clean(b.church, 60),
     email,
     phone: clean(b.phone, 40),
