@@ -9,6 +9,7 @@ export default async (req) => {
   const topics = Array.isArray(b.topics) ? [...new Set(b.topics.filter((t) => TOPICS.includes(t)))] : [];
   const own = clean(b.own, 120), text = clean(b.text, 2000);
   if (!topics.length && !own && !text) return json({ error: "empty" }, 400);
+  if (b.consent !== true) return json({ error: "consent" }, 400); // ausdrückliche Einwilligung (Art. 9 DSGVO)
   const anonymous = b.anonymous !== false;
   const now = new Date().toISOString();
   const entry = {
@@ -19,6 +20,7 @@ export default async (req) => {
     pray: !!b.pray,
     gender: oneOf(b.gender, GENDERS, "keine Angabe"),
     age: oneOf(b.age, AGES, "keine Angabe"),
+    consentAt: now,
     createdAt: now,
   };
   const st = await store("prayers");

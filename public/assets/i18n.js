@@ -10,7 +10,9 @@
     "Nächstes Event": "Next event", "Gebetsanliegen": "Prayer requests", "Hauptmenü": "Main menu",
     "POWERHOUSE Logo": "POWERHOUSE logo", "Weiter nach unten": "Scroll down", "Auf dieser Seite": "On this page",
     "Zur Startseite": "Back to home", "Schließen": "Close", "Wird gesendet …": "Sending …",
-    "Nicht ausfüllen": "Do not fill in", "Danke": "Thank you", "Gott liebt dich": "God loves you",
+    "Nicht ausfüllen": "Do not fill in", "Impressum": "Legal notice", "Datenschutz": "Privacy", "Datenschutzerklärung": "Privacy policy",
+    "Ich willige ein, dass POWERHOUSE mein Anliegen und meine Angaben, auch zu Gesundheit oder Glauben, zum Beten speichert und an das Gebetsteam weitergibt. Ich kann das jederzeit widerrufen.": "I agree that POWERHOUSE stores my request and details, including on health or faith, for prayer and shares them with the prayer team. I can withdraw this at any time.",
+    "Bitte bestätige die Einwilligung, damit wir dein Anliegen speichern dürfen.": "Please confirm your consent so we may store your request.", "Danke": "Thank you", "Gott liebt dich": "God loves you",
 
     // Über uns & Glaube
     "Wofür wir stehen und was wir glauben": "What we stand for and what we believe",
@@ -137,8 +139,8 @@
     "So sehen wir, wen wir erreichen, und können gezielter beten.": "This shows us who we reach so we can pray more specifically.",
     "Ich möchte auch für andere mitbeten und einer Gebetsgruppe beitreten.": "I’d also like to pray for others and join a prayer group.",
     "Gebetsanliegen senden": "Send prayer request",
-    "Mit dem Absenden vertraust du uns dein Anliegen an. Wir gehen sorgsam damit um und löschen es auf Wunsch jederzeit, schreib uns dafür einfach auf Instagram.":
-      "By sending, you entrust us with your request. We handle it with care and delete it any time you ask – just message us on Instagram.",
+    "Mit dem Absenden vertraust du uns dein Anliegen an. Wir gehen sorgsam damit um und löschen es auf Wunsch jederzeit, schreib uns dafür einfach auf Instagram oder an service@powerhouseministries.de.":
+      "By sending, you entrust us with your request. We handle it with care and delete it any time you ask – just message us on Instagram or email service@powerhouseministries.de.",
     "Danke – Gott liebt dich": "Thank you – God loves you",
     "Dein Anliegen ist angekommen und wir beten für dich. „Alle eure Sorge werft auf ihn; denn er sorgt für euch.“ (1. Petrus 5,7)":
       "Your request has arrived and we are praying for you. “Casting all your care upon him; for he careth for you.” (1 Peter 5:7)",
