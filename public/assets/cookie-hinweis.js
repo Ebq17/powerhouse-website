@@ -14,6 +14,10 @@
  *   titel, text : eigener Titel/Text für den Info-Hinweis (z. B. wenn die Seite eine cookielose Statistik hat)
  *   titelEn, textEn : dasselbe auf Englisch (wird genutzt, wenn <html lang="en…">)
  *   dunkel      : true = dunkle Karte (für dunkle Seiten)
+ *   stil        : "karte" (Standard, kleine Karte) oder "leiste" (breite Leiste unten über die ganze Breite)
+ *   logo, logoAlt, logoHoehe : Bild-Logo oben in der Leiste (nur stil "leiste")
+ *   logoText    : Text-Logo (allein oder neben dem Bild, z. B. "Emmanuel.")
+ *   impressum, impressumEn : Link zum Impressum (wird neben dem Datenschutz-Link gezeigt)
  *   farbe       : Akzentfarbe (Standard: currentColor der Seite / #1F66E0)
  *   version     : bei Änderung der Kategorien hochzählen -> Hinweis erscheint neu
  *
@@ -94,6 +98,20 @@
     ".ewch.ewch-dunkel{background:#111418;color:#f2f4f7;border-color:rgba(255,255,255,.16);box-shadow:0 10px 40px rgba(0,0,0,.6)}" +
     ".ewch.ewch-dunkel button{background:transparent}.ewch.ewch-dunkel button.ewch-voll{background:" + akzent + ";color:#fff}" +
     ".ewch.ewch-dunkel button:focus-visible{outline-color:#fff}" +
+    ".ewch.ewch-leiste{left:0;right:0;bottom:0;max-width:none;margin:0;border-radius:16px 16px 0 0;border-width:1px 0 0;" +
+    "padding:24px max(20px,calc((100% - 1240px)/2)) calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 40px rgba(0,0,0,.22)}" +
+    ".ewch-logo{display:flex;align-items:center;gap:12px;margin:0 0 14px;line-height:0}" +
+    ".ewch-logo img{display:block;height:var(--ewch-logo,44px);width:auto;max-width:220px;object-fit:contain}" +
+    ".ewch-logo span{display:inline-block;line-height:1.1;font-size:22px;font-weight:800;letter-spacing:-.02em}" +
+    ".ewch-leiste .ewch-t{font-size:18px}" +
+    ".ewch-leiste p{max-width:900px}" +
+    ".ewch-fuss{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:4px}" +
+    ".ewch-links{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px}" +
+    ".ewch .ewch-links a{color:inherit;opacity:.8}" +
+    ".ewch-leiste .ewch-btns{flex:0 1 320px}" +
+    "@media (max-width:640px){.ewch.ewch-leiste{padding:20px 18px calc(16px + env(safe-area-inset-bottom,0px))}" +
+    ".ewch-fuss{flex-direction:column-reverse;align-items:stretch}.ewch-leiste .ewch-btns{flex:none}.ewch-links{justify-content:center}" +
+    ".ewch-logo img{height:calc(var(--ewch-logo,44px)*.85)}}" +
     "@media print{.ewch{display:none}}";
 
   var box = null, letzterFokus = null;
@@ -116,7 +134,8 @@
       var st = document.createElement("style"); st.id = "ewch-css"; st.textContent = css; document.head.appendChild(st);
     }
     box = document.createElement("div");
-    box.className = "ewch" + (cfg.dunkel ? " ewch-dunkel" : cfg.dunkelAuto ? " ewch-auto" : "");
+    box.className = "ewch" + (cfg.stil === "leiste" ? " ewch-leiste" : "") + (cfg.dunkel ? " ewch-dunkel" : cfg.dunkelAuto ? " ewch-auto" : "");
+    if (cfg.logoHoehe) box.style.setProperty("--ewch-logo", cfg.logoHoehe + "px");
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-modal", "false");
     box.setAttribute("aria-labelledby", "ewch-titel");
@@ -126,10 +145,21 @@
       var titel = en ? (cfg.titelEn || "No cookies, no tracking") : (cfg.titel || "Keine Cookies, kein Tracking");
       var text = en ? (cfg.textEn || "This website sets no cookies and uses no analytics or advertising services.")
                     : (cfg.text || "Diese Website setzt keine Cookies und nutzt keine Analyse- oder Werbedienste.");
-      html = '<h2 class="ewch-t" id="ewch-titel">' + esc(titel) + "</h2>" +
-        "<p>" + esc(text) + " " + (en ? "More in the " : "Mehr dazu in der ") +
-        '<a href="' + esc(en && cfg.datenschutzEn ? cfg.datenschutzEn : ds) + '">' + (en ? "privacy policy" : "Datenschutzerklärung") + "</a>.</p>" +
-        '<div class="ewch-btns"><button type="button" class="ewch-voll" data-a="ok">' + (en ? "Got it" : "Verstanden") + "</button></div>";
+      var dsLink = esc(en && cfg.datenschutzEn ? cfg.datenschutzEn : ds);
+      var knopf = '<div class="ewch-btns"><button type="button" class="ewch-voll" data-a="ok">' + (en ? "Got it" : "Verstanden") + "</button></div>";
+      if (cfg.stil === "leiste") {
+        var logo = (cfg.logo || cfg.logoText) ? '<div class="ewch-logo">' +
+          (cfg.logo ? '<img src="' + esc(cfg.logo) + '" alt="' + esc(cfg.logoText ? "" : (cfg.logoAlt || "")) + '">' : "") +
+          (cfg.logoText ? "<span>" + esc(cfg.logoText) + "</span>" : "") + "</div>" : "";
+        var imp = en && cfg.impressumEn ? cfg.impressumEn : cfg.impressum;
+        html = logo + '<h2 class="ewch-t" id="ewch-titel">' + esc(titel) + "</h2><p>" + esc(text) + "</p>" +
+          '<div class="ewch-fuss"><div class="ewch-links"><a href="' + dsLink + '">' + (en ? "Privacy policy" : "Datenschutzerklärung") + "</a>" +
+          (imp ? '<a href="' + esc(imp) + '">' + (en ? "Legal notice" : "Impressum") + "</a>" : "") + "</div>" + knopf + "</div>";
+      } else {
+        html = '<h2 class="ewch-t" id="ewch-titel">' + esc(titel) + "</h2>" +
+          "<p>" + esc(text) + " " + (en ? "More in the " : "Mehr dazu in der ") +
+          '<a href="' + dsLink + '">' + (en ? "privacy policy" : "Datenschutzerklärung") + "</a>.</p>" + knopf;
+      }
     } else if (mitDetails) {
       html = '<h2 class="ewch-t" id="ewch-titel">Cookie-Einstellungen</h2><div class="ewch-liste">' +
         '<label class="ewch-kat"><input type="checkbox" checked disabled><span><strong>Notwendig</strong>' +
